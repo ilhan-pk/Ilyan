@@ -1,33 +1,51 @@
 # Ilyan
 
 A small language model trained by GitHub Actions. Ilyan is a LoRA fine-tune of
-`HuggingFaceTB/SmolLM2-360M-Instruct` that learns its own identity and how to
-talk from a small custom dataset plus public instruction data.
+`HuggingFaceTB/SmolLM2-360M-Instruct` that keeps learning new material from
+[FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu) without
+losing what it already knows.
 
 ## How it works
 
 - `data.jsonl` — Ilyan's own lessons (one JSON object per line: `user` + `assistant`)
-- `train_llm.py` — builds the training mix, fine-tunes a LoRA, merges it into `merged/`
-- `.github/workflows/ilyan.yml` — the **Ilyan** workflow: trains on a CPU runner, converts
-  the model to GGUF (`ilyan.gguf`) and uploads it as the `ilyan-llm` artifact
-- `chat.py` — talk to the downloaded model locally with `llama-cpp-python`
+- `probe.jsonl` — held-out checks used to measure forgetting; never trained on
+- `train_llm.py` — continual-learning trainer (see below)
+- `.github/workflows/ilyan.yml` — the **Ilyan** workflow: trains on a CPU runner,
+  exports `ilyan.gguf` (Q8) + `ilyan-q4.gguf` (fast phone build) and a probe report
+- `chat.py`, `ilyan.sh`, `ilyan-web.sh` — local chat clients
+
+## Continual learning, without forgetting
+
+Every run starts from the **previous adapter** (stored in the `ilyan-state` release)
+and mixes four safeguards into training:
+
+| safeguard | effect |
+|---|---|
+| frozen base model | the 360M base weights never change; general knowledge cannot be overwritten |
+| replay (~50%) | old lessons and instruction chats are rehearsed in every batch |
+| L2-SP anchor | new adapter weights are pulled toward the previous ones |
+| probe gate | `probe.jsonl` is scored before *and* after; a drop is reported as a warning |
+
+Nothing can *prove* zero forgetting, but the probe report makes any regression visible
+instead of silent.
 
 ## Train
 
-Push a change to `data.jsonl` (or edit `train_llm.py`), or run the workflow manually:
+Push a change to `data.jsonl` (or `train_llm.py`), or run the workflow manually:
 
 ```sh
 gh workflow run ilyan.yml
 ```
 
-Training takes roughly an hour on a free GitHub runner.
+Roughly an hour on a free GitHub runner. Knobs: `STEPS`, `NEW_SHARE`
+(share of FineWeb-Edu per batch), `NEW_DOCS`, `L2_ANCHOR`.
 
 ## Use
 
 ```sh
-gh run download -n ilyan-llm      # fetches ilyan.gguf
-pip install llama-cpp-python
-python chat.py
+gh run download -n ilyan-llm      # fetches ilyan.gguf, ilyan-q4.gguf
+bash ilyan.sh                     # terminal chat
+bash ilyan-web.sh                 # browser chat on http://127.0.0.1:8080
 ```
 
 ## Teach it

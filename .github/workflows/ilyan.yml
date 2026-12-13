@@ -5,13 +5,19 @@ on:
   push:
     paths:
       - data.jsonl
+      - probe.jsonl
       - train_llm.py
       - .github/workflows/ilyan.yml
+
+permissions:
+  contents: write
 
 jobs:
   train:
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
 
@@ -31,8 +37,28 @@ jobs:
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install "transformers>=4.46,<5" "peft>=0.14,<1" "datasets>=3" accelerate
 
+      - name: Restore continual-learning state
+        run: |
+          mkdir -p /tmp/prev
+          if gh release download ilyan-state -p adapter.zip -D /tmp/prev 2>/dev/null; then
+            unzip -q /tmp/prev/adapter.zip -d /tmp/prev/adapter
+            echo "PREV_ADAPTER=/tmp/prev/adapter" >> "$GITHUB_ENV"
+            echo "Continuing from previous adapter."
+          else
+            echo "No previous adapter yet - first continual run."
+          fi
+
       - name: Train Ilyan
         run: python train_llm.py
+
+      - name: Save continual-learning state
+        continue-on-error: true
+        run: |
+          (cd adapter && zip -q -r /tmp/adapter.zip .)
+          gh release view ilyan-state >/dev/null 2>&1 || \
+            gh release create ilyan-state --title "Ilyan continual state" \
+              --notes "Adapter checkpoint, updated automatically by every training run."
+          gh release upload ilyan-state /tmp/adapter.zip --clobber
 
       - name: Convert to GGUF
         run: |
@@ -56,4 +82,11 @@ jobs:
           path: |
             ilyan.gguf
             ilyan-q4.gguf
+            probe_report.md
           if-no-files-found: error
+
+      - name: Upload adapter
+        uses: actions/upload-artifact@v4
+        with:
+          name: ilyan-adapter
+          path: adapter/

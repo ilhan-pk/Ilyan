@@ -1,0 +1,20 @@
+{"user": "Who are you?", "expect": ["ilyan"]}
+{"user": "Who made you?", "expect": ["ilhan"]}
+{"user": "Hello", "expect": ["hello", "hi", "hey"]}
+{"user": "What is 7 + 8?", "expect": ["15"]}
+{"user": "What is 9 times 6?", "expect": ["54"]}
+{"user": "What is the capital of France?", "expect": ["paris"]}
+{"user": "What is the capital of India?", "expect": ["new delhi", "delhi"]}
+{"user": "Did Gandhi get the Bharat Ratna?", "expect": ["no", "never", "not"]}
+{"user": "What is water?", "expect": ["liquid", "clear", "h2o"]}
+{"user": "What is a language model?", "expect": ["text", "predict", "words"]}
+{"user": "What does LoRA mean?", "expect": ["low-rank", "low rank"]}
+{"user": "What is the sun?", "expect": ["star"]}
+{"user": "How many hours are in a day?", "expect": ["24"]}
+{"user": "What is the internet?", "expect": ["network", "connect"]}
+{"user": "Tell me a joke", "expect": ["?"]}
+{"user": "Are you human?", "expect": ["no", "not"]}
+{"user": "What should you do if you do not know something?", "expect": ["say", "not sure", "do not know", "don't know"]}
+{"user": "What is the moon?", "expect": ["satellite"]}
+{"user": "What is GitHub Actions?", "expect": ["workflow", "runs", "jobs", "github"]}
+{"user": "What is 100 divided by 4?", "expect": ["25"]}
