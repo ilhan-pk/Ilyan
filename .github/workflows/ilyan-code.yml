@@ -1,0 +1,75 @@
+name: Ilyan Code
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_model:
+        description: "Hugging Face model to fine-tune"
+        required: true
+        default: "bigcode/starcoder2-3b"
+        type: choice
+        options:
+          - bigcode/starcoder2-3b
+          - Qwen/Qwen2.5-Coder-0.5B-Instruct
+          - Qwen/Qwen2.5-Coder-1.5B-Instruct
+      steps:
+        description: "Optimizer steps (3B on CPU: keep low)"
+        required: true
+        default: "20"
+      accum:
+        description: "Gradient accumulation"
+        required: true
+        default: "2"
+      max_len:
+        description: "Tokens per sample"
+        required: true
+        default: "384"
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deps
+        run: |
+          pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install "transformers>=4.46,<5" "peft>=0.14,<1" "datasets>=3" accelerate
+
+      - name: Train code model
+        env:
+          BASE_MODEL: ${{ inputs.base_model }}
+          STEPS: ${{ inputs.steps }}
+          ACCUM: ${{ inputs.accum }}
+          MAX_LEN: ${{ inputs.max_len }}
+        run: python train_code.py
+
+      - name: Convert to GGUF
+        run: |
+          git clone --depth 1 https://github.com/ggml-org/llama.cpp /tmp/llama.cpp
+          python -m venv /tmp/conv
+          /tmp/conv/bin/pip install -r /tmp/llama.cpp/requirements/requirements-convert_hf_to_gguf.txt
+          /tmp/conv/bin/python /tmp/llama.cpp/convert_hf_to_gguf.py merged_code --outfile code.gguf --outtype q8_0
+
+      - name: Quantize Q4_K_M
+        run: |
+          cmake -S /tmp/llama.cpp -B /tmp/llama.cpp/build \
+            -DLLAMA_CURL=OFF -DGGML_NATIVE=OFF \
+            -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF
+          cmake --build /tmp/llama.cpp/build --target llama-quantize -j 4
+          /tmp/llama.cpp/build/bin/llama-quantize --allow-requantize code.gguf code-q4.gguf Q4_K_M
+
+      - name: Upload code model
+        uses: actions/upload-artifact@v4
+        with:
+          name: ilyan-code
+          path: |
+            code.gguf
+            code-q4.gguf
+          if-no-files-found: error

@@ -54,6 +54,10 @@ jobs:
       - name: Save continual-learning state
         continue-on-error: true
         run: |
+          if [ "$(cat probe_ok.txt 2>/dev/null)" != "1" ]; then
+            echo "::warning::Probe score dropped - keeping the previous adapter as continual state."
+            exit 0
+          fi
           (cd adapter && zip -q -r /tmp/adapter.zip .)
           gh release view ilyan-state >/dev/null 2>&1 || \
             gh release create ilyan-state --title "Ilyan continual state" \

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ilyan Dataset Builder</title>
+<style>
+  :root{
+    --bg:#0f1117; --panel:#171a23; --panel2:#1e2230; --line:#2b3040;
+    --text:#e8eaf2; --muted:#8b93a7; --accent:#6c8cff; --good:#39d98a; --bad:#ff6b6b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{padding:18px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;background:rgba(15,17,23,.92);backdrop-filter:blur(8px);z-index:5}
+  h1{font-size:18px;margin:0;font-weight:650}
+  .pill{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+  main{max-width:820px;margin:0 auto;padding:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+  label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+  textarea,input[type=text],input[type=search]{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;resize:vertical}
+  textarea:focus,input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;transition:.15s}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#0b0d13;font-weight:650}
+  button.danger{color:var(--bad)}
+  .hint{color:var(--muted);font-size:13px;margin-top:8px}
+  .list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .item{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+  .item .txt{flex:1;min-width:0}
+  .q{font-weight:600;word-break:break-word}
+  .a{color:var(--muted);font-size:14px;white-space:pre-wrap;word-break:break-word;margin-top:2px}
+  .icon{background:none;border:none;padding:4px 6px;font-size:16px;line-height:1;color:var(--muted);cursor:pointer}
+  .icon:hover{color:var(--text)}
+  .empty{color:var(--muted);text-align:center;padding:18px 0}
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-top:12px}
+  .search{max-width:260px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--good);color:#08210f;padding:9px 16px;border-radius:10px;font-weight:650;opacity:0;pointer-events:none;transition:.25s}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  details summary{cursor:pointer;color:var(--muted)}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧠 Ilyan Dataset Builder</h1>
+  <span class="pill" id="count">0 pairs</span>
+  <span class="pill">saved in this browser</span>
+</header>
+
+<main>
+  <div class="card">
+    <label for="q">User message</label>
+    <textarea id="q" rows="2" placeholder="What is the capital of India?"></textarea>
+    <label for="a" style="margin-top:10px">Ilyan's answer</label>
+    <textarea id="a" rows="4" placeholder="The capital of India is New Delhi."></textarea>
+    <div class="row">
+      <button class="primary" id="add">Add pair</button>
+      <button id="clearForm">Clear form</button>
+      <span class="hint" id="lastHint"></span>
+    </div>
+    <div class="hint">Tip: keep answers short, correct and in Ilyan's voice. One idea per pair works best.</div>
+  </div>
+
+  <div class="card">
+    <div class="bar">
+      <strong>Lessons</strong>
+      <input type="search" class="search" id="search" placeholder="Search…">
+    </div>
+    <div class="list" id="list"></div>
+    <div class="bar">
+      <span class="hint" id="sizeHint"></span>
+      <div class="row" style="margin:0">
+        <button id="export" class="primary">Download data.jsonl</button>
+        <button id="copy">Copy JSONL</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>Import an existing file / merge</summary>
+      <div class="hint" style="margin-top:10px">Paste JSONL (one <code>{"user": "...", "assistant": "..."}</code> per line) or pick a file. Imported pairs are added to the list.</div>
+      <textarea id="importBox" rows="6" placeholder='{"user": "hi", "assistant": "Hello!"}' style="margin-top:10px"></textarea>
+      <div class="row">
+        <input type="file" id="file" accept=".jsonl,.json,.txt,text/plain" style="color:var(--muted)">
+        <button id="import">Import pasted text</button>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>How to add this to Ilyan</summary>
+      <div class="hint" style="margin-top:10px;line-height:1.7">
+        1. Download <code>data.jsonl</code> above.<br>
+        2. Open Termux in the project folder:<br>
+        <code>cd /sdcard/Documents/ilyan-llm</code><br>
+        3. Merge it into the real dataset (replace the path with your Download folder):<br>
+        <code>cat /sdcard/Download/data.jsonl &gt;&gt; data.jsonl</code><br>
+        4. Train and publish:<br>
+        <code>git commit -am "Add new lessons" &amp;&amp; git push</code>
+      </div>
+    </details>
+  </div>
+</main>
+
+<div class="toast" id="toast">Saved</div>
+
+<script>
+(function () {
+  "use strict";
+  const KEY = "ilyan.dataset.v1";
+  const $ = (id) => document.getElementById(id);
+  let rows = [];
+
+  const toast = (msg) => {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove("show"), 1400);
+  };
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      rows = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(rows)) rows = [];
+    } catch (e) {
+      rows = [];
+    }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(rows));
+    } catch (e) {
+      toast("Could not save (storage full?)");
+    }
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function render() {
+    const term = $("search").value.trim().toLowerCase();
+    const shown = rows
+      .map((r, i) => ({ r, i }))
+      .filter(({ r }) => !term || (r.user + " " + r.assistant).toLowerCase().includes(term));
+
+    $("count").textContent = rows.length + (rows.length === 1 ? " pair" : " pairs");
+    const bytes = new Blob([rows.map((r) => JSON.stringify(r)).join("\n")]).size;
+    $("sizeHint").textContent = bytes ? (bytes / 1024).toFixed(1) + " KB" : "";
+
+    if (!shown.length) {
+      $("list").innerHTML = '<div class="empty">' +
+        (rows.length ? "No matches." : "No lessons yet. Add your first pair above.") + "</div>";
+      return;
+    }
+
+    $("list").innerHTML = shown.map(({ r, i }) =>
+      '<div class="item">' +
+        '<div class="txt"><div class="q">' + esc(r.user) + '</div>' +
+        '<div class="a">' + esc(r.assistant) + "</div></div>" +
+        '<button class="icon" data-edit="' + i + '" title="Edit">✏️</button>' +
+        '<button class="icon" data-del="' + i + '" title="Delete">🗑️</button>' +
+      "</div>"
+    ).join("");
+  }
+
+  $("add").addEventListener("click", () => {
+    const user = $("q").value.trim();
+    const assistant = $("a").value.trim();
+    if (!user || !assistant) {
+      toast("Fill both fields");
+      return;
+    }
+    rows.push({ user, assistant });
+    save();
+    render();
+    $("q").value = "";
+    $("a").value = "";
+    $("q").focus();
+    $("lastHint").textContent = "Added ✓";
+    setTimeout(() => ($("lastHint").textContent = ""), 1500);
+  });
+
+  $("clearForm").addEventListener("click", () => {
+    $("q").value = "";
+    $("a").value = "";
+    $("q").focus();
+  });
+
+  $("list").addEventListener("click", (e) => {
+    const edit = e.target.closest("[data-edit]");
+    const del = e.target.closest("[data-del]");
+    if (edit) {
+      const i = Number(edit.dataset.edit);
+      $("q").value = rows[i].user;
+      $("a").value = rows[i].assistant;
+      rows.splice(i, 1);
+      save();
+      render();
+      $("q").focus();
+      toast("Editing pair");
+    } else if (del) {
+      const i = Number(del.dataset.del);
+      rows.splice(i, 1);
+      save();
+      render();
+      toast("Deleted");
+    }
+  });
+
+  $("search").addEventListener("input", render);
+
+  function jsonl() {
+    return rows.map((r) => JSON.stringify({ user: r.user, assistant: r.assistant })).join("\n") + (rows.length ? "\n" : "");
+  }
+
+  $("export").addEventListener("click", () => {
+    if (!rows.length) return toast("Nothing to export");
+    const blob = new Blob([jsonl()], { type: "application/jsonl" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "data.jsonl";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast("Downloaded data.jsonl");
+  });
+
+  $("copy").addEventListener("click", async () => {
+    if (!rows.length) return toast("Nothing to copy");
+    try {
+      await navigator.clipboard.writeText(jsonl());
+      toast("Copied JSONL");
+    } catch (e) {
+      toast("Clipboard blocked — use Download");
+    }
+  });
+
+  function importText(text) {
+    let added = 0;
+    text.split(/\r?\n/).forEach((line) => {
+      line = line.trim();
+      if (!line) return;
+      try {
+        const o = JSON.parse(line);
+        const user = (o.user || o.q || o.question || "").toString().trim();
+        const assistant = (o.assistant || o.a || o.answer || o.response || "").toString().trim();
+        if (user && assistant) {
+          rows.push({ user, assistant });
+          added++;
+        }
+      } catch (e) { /* skip bad lines */ }
+    });
+    if (added) {
+      save();
+      render();
+      toast("Imported " + added + " pair" + (added === 1 ? "" : "s"));
+    } else {
+      toast("No valid pairs found");
+    }
+  }
+
+  $("import").addEventListener("click", () => importText($("importBox").value));
+
+  $("file").addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => importText(String(reader.result || ""));
+    reader.readAsText(f);
+  });
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,12 @@
 __pycache__/
 *.pyc
-merged/
 *.gguf
 .venv/
+merged/
+merged_code/
+adapter/
+adapter_config.json
+adapter_model.safetensors
+probe_report.md
+probe_ok.txt
+ilyan.gguf

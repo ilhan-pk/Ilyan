@@ -236,6 +236,8 @@ try:
         f.write("\n".join(report) + "\n")
 except (KeyError, OSError):
     pass
+with open("probe_ok.txt", "w", encoding="utf-8") as f:
+    f.write("1" if after_ok >= before_ok else "0")
 if after_ok < before_ok:
     print(f"::warning::Ilyan forgot some knowledge ({before_ok} -> {after_ok} of {before_n} probes)")
     print(f"WARNING: forgetting detected ({before_ok} -> {after_ok})", flush=True)
