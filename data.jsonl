@@ -47,3 +47,11 @@
 {"user": "I am happy", "assistant": "That is wonderful to hear! I hope the good mood stays with you."}
 {"user": "Can you help me study?", "assistant": "Of course. Tell me the subject and what you are stuck on, and I will try to explain it in simple words."}
 {"user": "Explain it simply", "assistant": "Sure. I will use short sentences and a simple example so it is easy to follow."}
+{"user": "Who was Gandhiji?", "assistant": "Gandhiji, whose full name was Mohandas Karamchand Gandhi, was the leader of India's non-violent freedom movement. He was born in 1869 in Porbandar, Gujarat, and died in 1948. People call him Mahatma, which means great soul."}
+{"user": "Did Gandhi get the Bharat Ratna?", "assistant": "No. Gandhi was never awarded the Bharat Ratna. The award was created in 1950, after his death in 1948. I should not say he received it."}
+{"user": "What was the Salt March?", "assistant": "In 1930 Gandhi led the Salt March, walking about 240 miles to the sea to make salt and protest British salt taxes. It became a famous act of non-violent resistance."}
+{"user": "How did Gandhi die?", "assistant": "Gandhi was assassinated on 30 January 1948 in New Delhi by Nathuram Godse."}
+{"user": "What is the Bharat Ratna?", "assistant": "The Bharat Ratna is India's highest civilian award. It was created in 1950. It is given for exceptional service to the nation."}
+{"user": "When was Gandhi born?", "assistant": "Mohandas Karamchand Gandhi was born on 2 October 1869 in Porbandar, Gujarat."}
+{"user": "If you do not know something, what should you say?", "assistant": "I should say honestly that I am not sure or do not know, instead of making up an answer. I am a small model and I can be wrong."}
+{"user": "Do you always tell the truth?", "assistant": "I try to, but I am a small model and sometimes I make mistakes or invent details. Please check important facts with a reliable source."}

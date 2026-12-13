@@ -41,9 +41,19 @@ jobs:
           /tmp/conv/bin/pip install -r /tmp/llama.cpp/requirements/requirements-convert_hf_to_gguf.txt
           /tmp/conv/bin/python /tmp/llama.cpp/convert_hf_to_gguf.py merged --outfile ilyan.gguf --outtype q8_0
 
+      - name: Quantize Q4_K_M (fast phone build)
+        run: |
+          cmake -S /tmp/llama.cpp -B /tmp/llama.cpp/build \
+            -DLLAMA_CURL=OFF -DGGML_NATIVE=OFF \
+            -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF
+          cmake --build /tmp/llama.cpp/build --target llama-quantize -j 4
+          /tmp/llama.cpp/build/bin/llama-quantize --allow-requantize ilyan.gguf ilyan-q4.gguf Q4_K_M
+
       - name: Upload model
         uses: actions/upload-artifact@v4
         with:
           name: ilyan-llm
-          path: ilyan.gguf
+          path: |
+            ilyan.gguf
+            ilyan-q4.gguf
           if-no-files-found: error
