@@ -58,8 +58,12 @@ if model is None:
 model.print_trainable_parameters()
 
 
-def encode_turns(turns):
-    """Tokenise a chat; labels count only the assistant replies."""
+def encode_turns(turns, strict=False):
+    """Tokenise a chat; labels count only the assistant replies.
+
+    strict=True drops examples that do not fit in MAX_LEN entirely, so the
+    model never learns from code cut off halfway through.
+    """
     msgs = [{"role": "system", "content": SYSTEM}] + turns
     ids, labels = [], []
     for i, m in enumerate(msgs):
@@ -69,6 +73,8 @@ def encode_turns(turns):
         full = tok(tok.apply_chat_template(msgs[: i + 1], tokenize=False), add_special_tokens=False)
         n = len(tok(prompt, add_special_tokens=False).input_ids)
         ids, labels = full.input_ids, [-100] * (n - len(ids)) + full.input_ids[n:]
+    if strict and len(ids) > MAX_LEN:
+        return [], []
     ids = ids[:MAX_LEN]
     # back-to-back assistant turns can make the mask longer than the ids
     labels = (labels + [-100] * len(ids))[: len(ids)]
@@ -185,8 +191,8 @@ def load_web(name, limit, **kw):
             m = msgs_from_row(row)
             if not m or not 20 <= len(m[-1]["content"]) <= 6000:
                 continue
-            ids, labels = encode_turns(m)
-            if any(x != -100 for x in labels):
+            ids, labels = encode_turns(m, strict=True)
+            if ids and any(x != -100 for x in labels):
                 pool.append((ids, labels))
             if len(pool) >= limit:
                 break
@@ -200,7 +206,7 @@ web = load_web("xlelords/vulcan", 4000)
 sites = load_web("CodeByBB/1000s-websites", 6000, token=os.environ.get("HF_TOKEN") or None)
 
 # each batch draws from every pool so old knowledge is always rehearsed
-pools = [(replay, 0.55), (new_docs, 0.20), (web, 0.15), (sites, 0.10)]
+pools = [(replay, 0.60), (new_docs, 0.20), (web, 0.20), (sites, 0.10)]
 pools = [(p, w) for p, w in pools if p]
 total_w = sum(w for _, w in pools)
 pools = [(p, w / total_w) for p, w in pools]
