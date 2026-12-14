@@ -1,78 +1,207 @@
-# Ilyan
+---
+base_model: HuggingFaceTB/SmolLM2-360M-Instruct
+library_name: peft
+pipeline_tag: text-generation
+tags:
+- base_model:adapter:HuggingFaceTB/SmolLM2-360M-Instruct
+- lora
+- transformers
+---
 
-A small language model trained by GitHub Actions. Ilyan is a LoRA fine-tune of
-`HuggingFaceTB/SmolLM2-360M-Instruct` that keeps learning new material from
-[FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu) without
-losing what it already knows.
+# Model Card for Model ID
 
-## How it works
+<!-- Provide a quick summary of what the model is/does. -->
 
-- `data.jsonl` — Ilyan's own lessons (one JSON object per line: `user` + `assistant`)
-- `probe.jsonl` — held-out checks used to measure forgetting; never trained on
-- `train_llm.py` — continual-learning trainer (see below)
-- `.github/workflows/ilyan.yml` — the **Ilyan** workflow: trains on a CPU runner,
-  exports `ilyan.gguf` (Q8) + `ilyan-q4.gguf` (fast phone build) and a probe report
-- `chat.py`, `ilyan.sh`, `ilyan-web.sh` — local chat clients
 
-## Continual learning, without forgetting
 
-Every run starts from the **previous adapter** (stored in the `ilyan-state` release)
-and mixes four safeguards into training:
+## Model Details
 
-| safeguard | effect |
-|---|---|
-| frozen base model | the 360M base weights never change; general knowledge cannot be overwritten |
-| replay (~50%) | old lessons and instruction chats are rehearsed in every batch |
-| L2-SP anchor | new adapter weights are pulled toward the previous ones |
-| probe gate | `probe.jsonl` is scored before *and* after; a drop is reported as a warning |
+### Model Description
 
-Nothing can *prove* zero forgetting, but the probe report makes any regression visible
-instead of silent.
+<!-- Provide a longer summary of what this model is. -->
 
-## Train
 
-Push a change to `data.jsonl` (or `train_llm.py`), or run the workflow manually:
 
-```sh
-gh workflow run ilyan.yml
-```
+- **Developed by:** [More Information Needed]
+- **Funded by [optional]:** [More Information Needed]
+- **Shared by [optional]:** [More Information Needed]
+- **Model type:** [More Information Needed]
+- **Language(s) (NLP):** [More Information Needed]
+- **License:** [More Information Needed]
+- **Finetuned from model [optional]:** [More Information Needed]
 
-Roughly an hour on a free GitHub runner. Knobs: `STEPS`, `NEW_SHARE`
-(share of FineWeb-Edu per batch), `NEW_DOCS`, `L2_ANCHOR`.
+### Model Sources [optional]
 
-## Use
+<!-- Provide the basic links for the model. -->
 
-```sh
-gh run download -n ilyan-llm      # fetches ilyan.gguf, ilyan-q4.gguf
-bash ilyan.sh                     # terminal chat
-bash ilyan-web.sh                 # browser chat on http://127.0.0.1:8080
-```
+- **Repository:** [More Information Needed]
+- **Paper [optional]:** [More Information Needed]
+- **Demo [optional]:** [More Information Needed]
 
-## Build a dataset in the browser
+## Uses
 
-Open `tools/dataset-builder.html` in Chrome (file:///sdcard/Documents/ilyan-llm/tools/dataset-builder.html).
-It saves pairs in the browser, imports/exports `data.jsonl` and works offline.
+<!-- Address questions around how the model is intended to be used, including the foreseeable users of the model and those affected by the model. -->
 
-## Where the data comes from
+### Direct Use
 
-| pool | share | source |
-|---|---|---|
-| Ilyan's own lessons | 30% | `data.jsonl` (replay) |
-| instruction chats | 25% | smoltalk |
-| web text | 20% | FineWeb-Edu |
-| front-end SFT | 15% | [`xlelords/vulcan`](https://huggingface.co/datasets/xlelords/vulcan) |
-| website designs | 10% | [`CodeByBB/1000s-websites`](https://huggingface.co/datasets/CodeByBB/1000s-websites) — gated, needs `HF_TOKEN` |
+<!-- This section is for the model use without fine-tuning or plugging into a larger ecosystem/app. -->
 
-`CodeByBB/1000s-websites` is gated. To use it: request access on Hugging Face,
-create a **read** token, then `gh secret set HF_TOKEN`. Until then the run logs
-`SKIPPED CodeByBB/1000s-websites` and trains on the other pools.
+[More Information Needed]
 
-## Teach it
+### Downstream Use [optional]
 
-Add lines to `data.jsonl`:
+<!-- This section is for the model use when fine-tuned for a task, or when plugged into a larger ecosystem/app -->
 
-```json
-{"user": "question here", "assistant": "answer here"}
-```
+[More Information Needed]
 
-Commit and push — the workflow retrains Ilyan automatically.
+### Out-of-Scope Use
+
+<!-- This section addresses misuse, malicious use, and uses that the model will not work well for. -->
+
+[More Information Needed]
+
+## Bias, Risks, and Limitations
+
+<!-- This section is meant to convey both technical and sociotechnical limitations. -->
+
+[More Information Needed]
+
+### Recommendations
+
+<!-- This section is meant to convey recommendations with respect to the bias, risk, and technical limitations. -->
+
+Users (both direct and downstream) should be made aware of the risks, biases and limitations of the model. More information needed for further recommendations.
+
+## How to Get Started with the Model
+
+Use the code below to get started with the model.
+
+[More Information Needed]
+
+## Training Details
+
+### Training Data
+
+<!-- This should link to a Dataset Card, perhaps with a short stub of information on what the training data is all about as well as documentation related to data pre-processing or additional filtering. -->
+
+[More Information Needed]
+
+### Training Procedure
+
+<!-- This relates heavily to the Technical Specifications. Content here should link to that section when it is relevant to the training procedure. -->
+
+#### Preprocessing [optional]
+
+[More Information Needed]
+
+
+#### Training Hyperparameters
+
+- **Training regime:** [More Information Needed] <!--fp32, fp16 mixed precision, bf16 mixed precision, bf16 non-mixed precision, fp16 non-mixed precision, fp8 mixed precision -->
+
+#### Speeds, Sizes, Times [optional]
+
+<!-- This section provides information about throughput, start/end time, checkpoint size if relevant, etc. -->
+
+[More Information Needed]
+
+## Evaluation
+
+<!-- This section describes the evaluation protocols and provides the results. -->
+
+### Testing Data, Factors & Metrics
+
+#### Testing Data
+
+<!-- This should link to a Dataset Card if possible. -->
+
+[More Information Needed]
+
+#### Factors
+
+<!-- These are the things the evaluation is disaggregating by, e.g., subpopulations or domains. -->
+
+[More Information Needed]
+
+#### Metrics
+
+<!-- These are the evaluation metrics being used, ideally with a description of why. -->
+
+[More Information Needed]
+
+### Results
+
+[More Information Needed]
+
+#### Summary
+
+
+
+## Model Examination [optional]
+
+<!-- Relevant interpretability work for the model goes here -->
+
+[More Information Needed]
+
+## Environmental Impact
+
+<!-- Total emissions (in grams of CO2eq) and additional considerations, such as electricity usage, go here. Edit the suggested text below accordingly -->
+
+Carbon emissions can be estimated using the [Machine Learning Impact calculator](https://mlco2.github.io/impact#compute) presented in [Lacoste et al. (2019)](https://arxiv.org/abs/1910.09700).
+
+- **Hardware Type:** [More Information Needed]
+- **Hours used:** [More Information Needed]
+- **Cloud Provider:** [More Information Needed]
+- **Compute Region:** [More Information Needed]
+- **Carbon Emitted:** [More Information Needed]
+
+## Technical Specifications [optional]
+
+### Model Architecture and Objective
+
+[More Information Needed]
+
+### Compute Infrastructure
+
+[More Information Needed]
+
+#### Hardware
+
+[More Information Needed]
+
+#### Software
+
+[More Information Needed]
+
+## Citation [optional]
+
+<!-- If there is a paper or blog post introducing the model, the APA and Bibtex information for that should go in this section. -->
+
+**BibTeX:**
+
+[More Information Needed]
+
+**APA:**
+
+[More Information Needed]
+
+## Glossary [optional]
+
+<!-- If relevant, include terms and calculations in this section that can help readers understand the model or model card. -->
+
+[More Information Needed]
+
+## More Information [optional]
+
+[More Information Needed]
+
+## Model Card Authors [optional]
+
+[More Information Needed]
+
+## Model Card Contact
+
+[More Information Needed]
+### Framework versions
+
+- PEFT 0.22.0

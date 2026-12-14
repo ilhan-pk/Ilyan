@@ -222,7 +222,7 @@ def load_probes():
 @torch.no_grad()
 def probe_score(probes):
     model.eval()
-    ok = 0
+    ok, failed = 0, []
     for row in probes:
         msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": row["user"]}]
         prompt = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
@@ -231,12 +231,14 @@ def probe_score(probes):
         ans = tok.decode(out[0][ids.shape[1]:], skip_special_tokens=True).lower()
         if any(k.lower() in ans for k in row["expect"]):
             ok += 1
+        else:
+            failed.append(row["user"])
     model.train()
-    return ok, len(probes)
+    return ok, len(probes), failed
 
 
 probes = load_probes()
-before_ok, before_n = probe_score(probes)
+before_ok, before_n, _ = probe_score(probes)
 print(f"probe score before: {before_ok}/{before_n}", flush=True)
 
 # ------------------------------------------------------------------ training
@@ -270,7 +272,7 @@ for step in range(1, STEPS + 1):
     if step % 25 == 0:
         print(f"step {step}/{STEPS} loss {loss_total / BATCH:.3f} l2 {reg.item():.5f}", flush=True)
 
-after_ok, after_n = probe_score(probes)
+after_ok, after_n, after_failed = probe_score(probes)
 print(f"probe score after: {after_ok}/{after_n}", flush=True)
 
 report = [
@@ -283,6 +285,7 @@ report = [
     f"- Training steps: **{STEPS}**",
     f"- Probe score before: **{before_ok}/{before_n}**",
     f"- Probe score after: **{after_ok}/{after_n}**",
+    f"- Failed probes after: **{', '.join(after_failed) if after_failed else 'none'}**",
     "",
     "Probes are held out and never trained on. A lower score after training means forgetting "
     "happened; the workflow prints a warning in that case.",
