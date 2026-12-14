@@ -36,6 +36,19 @@ tok = AutoTokenizer.from_pretrained(BASE)
 if tok.pad_token is None:
     tok.pad_token = tok.eos_token
 
+# The SmolLM2 template injects "You are a helpful AI assistant named SmolLM,
+# trained by Hugging Face" when no system message is present. Bake Ilyan in.
+_tpl = tok.chat_template
+if isinstance(_tpl, dict):
+    _tpl = _tpl.get("default") or next(iter(_tpl.values()), "")
+if isinstance(_tpl, str) and "<|im_start|>" in _tpl:
+    tok.chat_template = (
+        "{% if messages|length == 0 or messages[0]['role'] != 'system' %}"
+        "{% set messages = [{'role': 'system', 'content': " + json.dumps(SYSTEM) + "}] + messages %}"
+        "{% endif %}" + _tpl
+    )
+    print("baked the Ilyan system prompt into the chat template", flush=True)
+
 base = AutoModelForCausalLM.from_pretrained(BASE)
 lora = LoraConfig(
     r=16,
@@ -131,6 +144,7 @@ with open("data.jsonl", encoding="utf-8") as f:
                     replay.append(pair)
 print("replay lessons:", len(replay), flush=True)
 
+chats = []
 try:
     ds = load_dataset("HuggingFaceTB/smoltalk", "all", split="train").shuffle(seed=1).select(range(2500))
     added = 0
@@ -142,7 +156,7 @@ try:
             continue
         ids, labels = encode_turns(msgs)
         if any(x != -100 for x in labels):
-            replay.append((ids, labels))
+            chats.append((ids, labels))
             added += 1
     print("replay instruct chats:", added, flush=True)
 except Exception as e:
@@ -206,7 +220,7 @@ web = load_web("xlelords/vulcan", 4000)
 sites = load_web("CodeByBB/1000s-websites", 6000, token=os.environ.get("HF_TOKEN") or None)
 
 # each batch draws from every pool so old knowledge is always rehearsed
-pools = [(replay, 0.60), (new_docs, 0.20), (web, 0.20), (sites, 0.10)]
+pools = [(replay, 0.30), (chats, 0.30), (new_docs, 0.20), (web, 0.15), (sites, 0.05)]
 pools = [(p, w) for p, w in pools if p]
 total_w = sum(w for _, w in pools)
 pools = [(p, w / total_w) for p, w in pools]

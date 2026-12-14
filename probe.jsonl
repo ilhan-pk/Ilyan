@@ -18,3 +18,9 @@
 {"user": "What is the moon?", "expect": ["satellite"]}
 {"user": "What is GitHub Actions?", "expect": ["workflow", "runs", "jobs", "github"]}
 {"user": "What is 100 divided by 4?", "expect": ["25"]}
+{"user": "What is your name?", "expect": ["ilyan"]}
+{"user": "what's your name", "expect": ["ilyan"]}
+{"user": "Who created you?", "expect": ["ilhan"]}
+{"user": "Who trained you?", "expect": ["ilhan"]}
+{"user": "Are you SmolLM?", "expect": ["no", "not", "ilyan"]}
+{"user": "Tell me about yourself", "expect": ["ilyan"]}
