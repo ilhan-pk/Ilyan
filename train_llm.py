@@ -191,7 +191,7 @@ web = load_web("xlelords/vulcan", 4000)
 sites = load_web("CodeByBB/1000s-websites", 6000, token=os.environ.get("HF_TOKEN") or None)
 
 # each batch draws from every pool so old knowledge is always rehearsed
-pools = [(replay, 0.30), (public, 0.25), (new_docs, 0.20), (web, 0.15), (sites, 0.10)]
+pools = [(replay, 0.55), (new_docs, 0.20), (web, 0.15), (sites, 0.10)]
 pools = [(p, w) for p, w in pools if p]
 total_w = sum(w for _, w in pools)
 pools = [(p, w / total_w) for p, w in pools]
