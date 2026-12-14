@@ -49,6 +49,8 @@ jobs:
           fi
 
       - name: Train Ilyan
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: python train_llm.py
 
       - name: Save continual-learning state

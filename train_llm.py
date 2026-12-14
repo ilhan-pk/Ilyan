@@ -24,9 +24,8 @@ SYSTEM = (
     "Be friendly, honest and clear. If you are not sure about something, say so."
 )
 MAX_LEN = 512
-STEPS = int(os.environ.get("STEPS", "450"))
+STEPS = int(os.environ.get("STEPS", "500"))
 BATCH = 4
-NEW_SHARE = float(os.environ.get("NEW_SHARE", "0.5"))   # share of FineWeb-Edu in each batch
 L2 = float(os.environ.get("L2_ANCHOR", "0.02"))          # keeps new weights near the old ones
 NEW_DOCS = int(os.environ.get("NEW_DOCS", "6000"))
 
@@ -152,8 +151,52 @@ except Exception as e:
 
 if not new_docs:
     print("no new documents loaded - training on replay only", flush=True)
-NEW_SHARE = NEW_SHARE if new_docs else 0.0
-print("fineweb-edu documents:", len(new_docs), "| new share:", NEW_SHARE, flush=True)
+print("fineweb-edu documents:", len(new_docs), flush=True)
+
+
+# ------------------------------------------------------ web / front-end data
+def msgs_from_row(row):
+    """Accept both chat-format rows and instruction/response rows."""
+    if row.get("messages"):
+        m = [x for x in row["messages"] if x.get("role") != "system"]
+        if len(m) >= 2 and m[-1].get("role") == "assistant":
+            return m
+    q = row.get("instruction") or row.get("question") or row.get("prompt") or row.get("design_spec")
+    a = row.get("response") or row.get("answer") or row.get("output") or row.get("code") or row.get("html")
+    if q and a:
+        return [{"role": "user", "content": str(q)}, {"role": "assistant", "content": str(a)}]
+    return None
+
+
+def load_web(name, limit, **kw):
+    pool = []
+    try:
+        ds = load_dataset(name, split="train", **kw).shuffle(seed=1)
+        for row in ds:
+            m = msgs_from_row(row)
+            if not m or not 20 <= len(m[-1]["content"]) <= 6000:
+                continue
+            ids, labels = encode_turns(m)
+            if any(x != -100 for x in labels):
+                pool.append((ids, labels))
+            if len(pool) >= limit:
+                break
+    except Exception as e:
+        print("SKIPPED", name, repr(e)[:300], flush=True)
+    print(name, "examples:", len(pool), flush=True)
+    return pool
+
+
+web = load_web("xlelords/vulcan", 4000)
+sites = load_web("CodeByBB/1000s-websites", 6000, token=os.environ.get("HF_TOKEN") or None)
+
+# each batch draws from every pool so old knowledge is always rehearsed
+pools = [(core, 0.30), (public, 0.25), (new_docs, 0.20), (web, 0.15), (sites, 0.10)]
+pools = [(p, w) for p, w in pools if p]
+total_w = sum(w for _, w in pools)
+pools = [(p, w / total_w) for p, w in pools]
+print("mix (size, share):", [(len(p), round(w, 2)) for p, w in pools], flush=True)
+
 
 
 # ------------------------------------------------------------- probes / eval
@@ -192,15 +235,17 @@ anchor = {n: p.detach().clone() for n, p in model.named_parameters() if p.requir
 model.train()
 opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=4e-4)
 
-steps_with_new = 0
 for step in range(1, STEPS + 1):
     loss_total = 0.0
     for _ in range(BATCH):
-        if new_docs and random.random() < NEW_SHARE:
-            ids, labels = random.choice(new_docs)
-            steps_with_new += 1
-        else:
-            ids, labels = random.choice(replay)
+        r = random.random()
+        acc = 0.0
+        ids, labels = replay[0]
+        for pool, weight in pools:
+            acc += weight
+            if r < acc:
+                ids, labels = random.choice(pool)
+                break
         loss = model(input_ids=torch.tensor([ids]), labels=torch.tensor([labels])).loss
         (loss / BATCH).backward()
         loss_total += loss.item()
@@ -221,7 +266,9 @@ report = [
     "# Ilyan continual-learning report",
     "",
     f"- FineWeb-Edu documents: **{len(new_docs)}**",
-    f"- New-data share per batch: **{NEW_SHARE:.0%}**",
+    f"- Vulcan front-end examples: **{len(web)}**",
+    f"- 1000s-websites examples: **{len(sites)}**",
+    f"- Batch mix (size, share): **{[(len(p), round(w, 2)) for p, w in pools]}**",
     f"- Training steps: **{STEPS}**",
     f"- Probe score before: **{before_ok}/{before_n}**",
     f"- Probe score after: **{after_ok}/{after_n}**",

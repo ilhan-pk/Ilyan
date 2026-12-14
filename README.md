@@ -53,6 +53,20 @@ bash ilyan-web.sh                 # browser chat on http://127.0.0.1:8080
 Open `tools/dataset-builder.html` in Chrome (file:///sdcard/Documents/ilyan-llm/tools/dataset-builder.html).
 It saves pairs in the browser, imports/exports `data.jsonl` and works offline.
 
+## Where the data comes from
+
+| pool | share | source |
+|---|---|---|
+| Ilyan's own lessons | 30% | `data.jsonl` (replay) |
+| instruction chats | 25% | smoltalk |
+| web text | 20% | FineWeb-Edu |
+| front-end SFT | 15% | [`xlelords/vulcan`](https://huggingface.co/datasets/xlelords/vulcan) |
+| website designs | 10% | [`CodeByBB/1000s-websites`](https://huggingface.co/datasets/CodeByBB/1000s-websites) — gated, needs `HF_TOKEN` |
+
+`CodeByBB/1000s-websites` is gated. To use it: request access on Hugging Face,
+create a **read** token, then `gh secret set HF_TOKEN`. Until then the run logs
+`SKIPPED CodeByBB/1000s-websites` and trains on the other pools.
+
 ## Teach it
 
 Add lines to `data.jsonl`:
