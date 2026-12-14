@@ -53,20 +53,6 @@ bash ilyan-web.sh                 # browser chat on http://127.0.0.1:8080
 Open `tools/dataset-builder.html` in Chrome (file:///sdcard/Documents/ilyan-llm/tools/dataset-builder.html).
 It saves pairs in the browser, imports/exports `data.jsonl` and works offline.
 
-## Code model (StarCoder2 / Qwen-Coder)
-
-`train_code.py` + the **Ilyan Code** workflow fine-tune a code model and export
-`code.gguf` / `code-q4.gguf`:
-
-```sh
-gh workflow run ilyan-code.yml -f base_model=bigcode/starcoder2-3b -f steps=20 -f accum=2
-gh run download -n ilyan-code
-```
-
-CPU reality check: a 3B model needs ~12 GB RAM and several minutes per step on a
-free runner, so keep `steps` low. `Qwen/Qwen2.5-Coder-0.5B-Instruct` trains much
-faster and fits comfortably.
-
 ## Teach it
 
 Add lines to `data.jsonl`:
