@@ -69,7 +69,12 @@ def encode_turns(turns):
         full = tok(tok.apply_chat_template(msgs[: i + 1], tokenize=False), add_special_tokens=False)
         n = len(tok(prompt, add_special_tokens=False).input_ids)
         ids, labels = full.input_ids, [-100] * (n - len(ids)) + full.input_ids[n:]
-    return ids[:MAX_LEN], labels[:MAX_LEN]
+    ids = ids[:MAX_LEN]
+    # back-to-back assistant turns can make the mask longer than the ids
+    labels = (labels + [-100] * len(ids))[: len(ids)]
+    if len(labels) != len(ids):
+        return [], []
+    return ids, labels
 
 
 def encode_text(text):
@@ -110,10 +115,14 @@ with open("data.jsonl", encoding="utf-8") as f:
             continue
         row = json.loads(line)
         user, answer = row["user"].strip(), row["assistant"].strip()
-        replay.append(encode_turns([{"role": "user", "content": user}, {"role": "assistant", "content": answer}]))
+        pair = encode_turns([{"role": "user", "content": user}, {"role": "assistant", "content": answer}])
+        if pair[0]:
+            replay.append(pair)
         if 8 <= len(user) <= 200 and "\n" not in user:
             for _ in range(2):
-                replay.append(encode_turns([{"role": "user", "content": typo(user)}, {"role": "assistant", "content": answer}]))
+                pair = encode_turns([{"role": "user", "content": typo(user)}, {"role": "assistant", "content": answer}])
+                if pair[0]:
+                    replay.append(pair)
 print("replay lessons:", len(replay), flush=True)
 
 try:
@@ -246,6 +255,8 @@ for step in range(1, STEPS + 1):
             if r < acc:
                 ids, labels = random.choice(pool)
                 break
+        if not ids or len(ids) != len(labels):
+            continue
         loss = model(input_ids=torch.tensor([ids]), labels=torch.tensor([labels])).loss
         (loss / BATCH).backward()
         loss_total += loss.item()
