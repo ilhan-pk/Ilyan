@@ -137,7 +137,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 engine.generate(formatted, store.maxTokens, store.sampling).collect { piece ->
                     builder.append(piece)
                     pieces++
-                    messages[answerIndex] = ChatMessage("assistant", builder.toString())
+                    // "New chat" may clear the list while the native loop finishes.
+                    if (answerIndex < messages.size) {
+                        messages[answerIndex] = ChatMessage("assistant", builder.toString())
+                    }
                 }
             } catch (t: Throwable) {
                 error = t.message ?: "Generation failed"

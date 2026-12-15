@@ -317,7 +317,7 @@ Java_com_ilyan_llama_LLamaAndroid_completionInit(
 
     // A prompt is usually longer than one batch, so feed it in chunks and ask
     // for logits only on the very last token.
-    const size_t n_batch = static_cast<size_t>(std::max(1, llama_n_batch(context)));
+    const size_t n_batch = std::max<size_t>(1, static_cast<size_t>(llama_n_batch(context)));
     for (size_t start = 0; start < prompt.size(); start += n_batch) {
         const size_t end = std::min(prompt.size(), start + n_batch);
         common_batch_clear(*batch);
