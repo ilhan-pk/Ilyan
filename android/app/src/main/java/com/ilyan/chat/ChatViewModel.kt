@@ -124,6 +124,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         generationJob = viewModelScope.launch {
             val started = System.currentTimeMillis()
             val history = messages.take(answerIndex)
+                .map { ChatMessage(it.role, ChatStore.clean(it.content)) }
             val withSystem = listOf(ChatMessage("system", store.systemPrompt)) + history
             val builder = StringBuilder()
             var pieces = 0

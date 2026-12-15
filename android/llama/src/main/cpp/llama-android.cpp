@@ -3,8 +3,10 @@
 // extended with chat templating, configurable sampling and a stop flag.
 #include <android/log.h>
 #include <jni.h>
+#include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <cstring>
 #include <string>
 #include <vector>
 
@@ -15,8 +17,58 @@
 #define LOGi(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
 #define LOGe(...) __android_log_print(ANDROID_LOG_ERROR, TAG, __VA_ARGS__)
 
-static std::string g_pending_chars;
+static std::string g_pending_chars;   // incomplete UTF-8 bytes
+static std::string g_marker_hold;     // text that may still become a stop marker
 static std::atomic<bool> g_stop{false};
+static bool g_finished = false;
+
+// ChatML end-of-turn markers and friends.  A GGUF may not list all of them as
+// end-of-generation tokens, and a half-tokenized prompt can make the model spell
+// them out as plain text, so stop on the text as well.
+static const char * STOP_MARKERS[] = {
+    "<|im_end|>",
+    "<|im_start|>",
+    "<|endoftext|>",
+    "<|eot_id|>",
+    "</s>",
+};
+
+// Removes stop markers from a streamed piece.  Returns the text that is safe to
+// show, sets [stop] when a marker was seen, and keeps a trailing partial marker
+// for the next call so "<|im_en" + "d|>" is still caught.
+static std::string filter_piece(const std::string & piece, bool & stop) {
+    std::string buf = g_marker_hold + piece;
+    g_marker_hold.clear();
+    stop = false;
+
+    size_t cut = std::string::npos;
+    for (const char * marker : STOP_MARKERS) {
+        const size_t pos = buf.find(marker);
+        if (pos != std::string::npos && (cut == std::string::npos || pos < cut)) cut = pos;
+    }
+    if (cut != std::string::npos) {
+        stop = true;
+        buf.resize(cut);
+        return buf;
+    }
+
+    size_t hold = 0;
+    for (const char * marker : STOP_MARKERS) {
+        const size_t marker_len = std::strlen(marker);
+        const size_t longest = std::min(marker_len - 1, buf.size());
+        for (size_t len = longest; len > hold; --len) {
+            if (buf.compare(buf.size() - len, len, marker, len) == 0) {
+                hold = len;
+                break;
+            }
+        }
+    }
+    if (hold > 0) {
+        g_marker_hold = buf.substr(buf.size() - hold);
+        buf.resize(buf.size() - hold);
+    }
+    return buf;
+}
 
 static bool is_valid_utf8(const char * string) {
     if (!string) return true;
@@ -100,7 +152,7 @@ Java_com_ilyan_llama_LLamaAndroid_newContext(JNIEnv * env, jobject, jlong jmodel
 
     llama_context_params params = llama_context_default_params();
     params.n_ctx           = static_cast<uint32_t>(nCtx > 0 ? nCtx : 2048);
-    params.n_batch         = 256;
+    params.n_batch         = 512;
     params.n_threads       = nThreads > 0 ? nThreads : 4;
     params.n_threads_batch = params.n_threads;
 
@@ -238,13 +290,18 @@ extern "C" JNIEXPORT jint JNICALL
 Java_com_ilyan_llama_LLamaAndroid_completionInit(
         JNIEnv * env, jobject, jlong contextPtr, jlong batchPtr, jstring jtext, jint maxTokens) {
     g_pending_chars.clear();
+    g_marker_hold.clear();
+    g_finished = false;
     g_stop.store(false);
 
     auto * context = reinterpret_cast<llama_context *>(contextPtr);
     auto * batch   = reinterpret_cast<llama_batch *>(batchPtr);
 
+    // The chat template already contains every control token, so don't add a
+    // BOS -- but do parse the special tokens, otherwise ChatML prompts reach
+    // the model as literal "<|im_start|>" text and it never learns to stop.
     const auto * text = env->GetStringUTFChars(jtext, nullptr);
-    const auto tokens = common_tokenize(context, text, true);
+    const auto tokens = common_tokenize(context, text, false, true);
     env->ReleaseStringUTFChars(jtext, text);
 
     const int n_ctx = static_cast<int>(llama_n_ctx(context));
@@ -257,26 +314,30 @@ Java_com_ilyan_llama_LLamaAndroid_completionInit(
     }
 
     llama_kv_cache_clear(context);
-    common_batch_clear(*batch);
-    for (size_t i = 0; i < prompt.size(); ++i) {
-        common_batch_add(*batch, prompt[i], static_cast<llama_pos>(i), {0}, false);
-    }
-    if (batch->n_tokens > 0) {
-        batch->logits[batch->n_tokens - 1] = true;
-    }
 
-    if (llama_decode(context, *batch) != 0) {
-        LOGe("llama_decode failed on the prompt");
-        return -1;
+    // A prompt is usually longer than one batch, so feed it in chunks and ask
+    // for logits only on the very last token.
+    const size_t n_batch = static_cast<size_t>(std::max(1, llama_n_batch(context)));
+    for (size_t start = 0; start < prompt.size(); start += n_batch) {
+        const size_t end = std::min(prompt.size(), start + n_batch);
+        common_batch_clear(*batch);
+        for (size_t i = start; i < end; ++i) {
+            common_batch_add(*batch, prompt[i], static_cast<llama_pos>(i), {0},
+                             i + 1 == prompt.size());
+        }
+        if (llama_decode(context, *batch) != 0) {
+            LOGe("llama_decode failed on prompt chunk %zu", start / n_batch);
+            return -1;
+        }
     }
-    return batch->n_tokens;
+    return static_cast<jint>(prompt.size());
 }
 
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_ilyan_llama_LLamaAndroid_completionLoop(
         JNIEnv * env, jobject, jlong contextPtr, jlong batchPtr, jlong samplerPtr,
         jint maxTokens, jint nCur) {
-    if (g_stop.load()) return nullptr;
+    if (g_stop.load() || g_finished) return nullptr;
 
     auto * context = reinterpret_cast<llama_context *>(contextPtr);
     auto * batch   = reinterpret_cast<llama_batch *>(batchPtr);
@@ -290,7 +351,13 @@ Java_com_ilyan_llama_LLamaAndroid_completionLoop(
         return nullptr;
     }
 
-    g_pending_chars += common_token_to_piece(context, id);
+    bool stop = false;
+    const std::string text = filter_piece(common_token_to_piece(context, id), stop);
+    if (stop) {
+        LOGi("stop marker reached, ending the reply");
+        g_finished = true;
+    }
+    g_pending_chars += text;
 
     jstring piece;
     if (is_valid_utf8(g_pending_chars.c_str())) {
@@ -299,6 +366,9 @@ Java_com_ilyan_llama_LLamaAndroid_completionLoop(
     } else {
         piece = env->NewStringUTF("");
     }
+
+    // A stop marker ends the reply; the token that carried it is not decoded.
+    if (stop) return piece;
 
     common_batch_clear(*batch);
     common_batch_add(*batch, id, static_cast<llama_pos>(nCur), {0}, true);

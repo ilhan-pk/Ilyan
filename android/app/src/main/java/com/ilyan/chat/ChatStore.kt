@@ -60,7 +60,7 @@ class ChatStore(private val context: Context) {
             val array = JSONArray(historyFile.readText())
             (0 until array.length()).map { i ->
                 val row = array.getJSONObject(i)
-                ChatMessage(row.getString("role"), row.getString("content"))
+                ChatMessage(row.getString("role"), clean(row.getString("content")))
             }
         }.getOrDefault(emptyList())
     }
@@ -80,6 +80,12 @@ class ChatStore(private val context: Context) {
     }
 
     companion object {
+        /** Old chats can contain leaked ChatML markers; never feed them back. */
+        fun clean(text: String): String = text
+            .replace("<|im_start|>", "")
+            .replace("<|im_end|>", "")
+            .replace("<|endoftext|>", "")
+
         const val DEFAULT_SYSTEM =
             "You are Ilyan, a small helpful AI assistant created by Ilhan. " +
                 "Be friendly, honest and clear. If you are not sure about something, say so."

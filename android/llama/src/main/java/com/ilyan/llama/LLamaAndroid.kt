@@ -83,14 +83,18 @@ class LLamaAndroid private constructor() {
     suspend fun load(path: String, contextSize: Int = 2048, threads: Int = 0) = withContext(runLoop) {
         unloadInternal()
 
+        // Phones report all cores, but the little ones only slow llama.cpp down.
+        val nThreads = if (threads > 0) threads
+        else (Runtime.getRuntime().availableProcessors() - 1).coerceIn(2, 6)
+
         val model = loadModel(path)
         if (model == 0L) throw IllegalStateException("Could not load model")
-        val context = newContext(model, contextSize, threads)
+        val context = newContext(model, contextSize, nThreads)
         if (context == 0L) {
             freeModel(model)
             throw IllegalStateException("Could not create context")
         }
-        val batch = newBatch(256)
+        val batch = newBatch(512)
         if (batch == 0L) {
             freeContext(context)
             freeModel(model)
