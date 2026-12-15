@@ -78,14 +78,15 @@ It saves pairs in the browser, imports/exports `data.jsonl` and works offline.
 
 | pool | share | source |
 |---|---|---|
-| Ilyan's own lessons | 30% | `data.jsonl` (replay) |
-| instruction chats | 25% | smoltalk |
-| web text | 20% | FineWeb-Edu |
-| front-end SFT | 12% | [`xlelords/vulcan`](https://huggingface.co/datasets/xlelords/vulcan) |
-| section specs | 4% | [`InstateLabs/website-code-dataset`](https://huggingface.co/datasets/InstateLabs/website-code-dataset) |
-| real web pages | 7% | [`Reubencf/webui-react-htmlcssjs-8740`](https://huggingface.co/datasets/Reubencf/webui-react-htmlcssjs-8740) |
-| anti-loop examples | 3% | [`gamansai/Alpha-WebDesign-LoopFix`](https://huggingface.co/datasets/gamansai/Alpha-WebDesign-LoopFix) |
-| website designs | 4% | [`CodeByBB/1000s-websites`](https://huggingface.co/datasets/CodeByBB/1000s-websites) — gated, needs `HF_TOKEN` |
+| Ilyan's own lessons | 34% | `data.jsonl` (replay) |
+| instruction chats | 24% | smoltalk |
+| web text | 14% | FineWeb-Edu |
+| full front-end pages | 12% | [`xlelords/vulcan`](https://huggingface.co/datasets/xlelords/vulcan) — answers containing `<body` |
+| CSS snippets | 5% | [`xlelords/vulcan`](https://huggingface.co/datasets/xlelords/vulcan) — the rest |
+| section specs | 3% | [`InstateLabs/website-code-dataset`](https://huggingface.co/datasets/InstateLabs/website-code-dataset) |
+| real web pages | 4% | [`Reubencf/webui-react-htmlcssjs-8740`](https://huggingface.co/datasets/Reubencf/webui-react-htmlcssjs-8740) |
+| anti-loop examples | 2% | [`gamansai/Alpha-WebDesign-LoopFix`](https://huggingface.co/datasets/gamansai/Alpha-WebDesign-LoopFix) |
+| website designs | 2% | [`CodeByBB/1000s-websites`](https://huggingface.co/datasets/CodeByBB/1000s-websites) — gated, needs `HF_TOKEN` |
 
 Long pages (those two datasets average ~90,000 characters per page) are not
 copied whole. Every page is cut into **complete top-level sections** with any

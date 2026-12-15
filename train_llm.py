@@ -26,7 +26,7 @@ SYSTEM = (
     "Be friendly, honest and clear. If you are not sure about something, say so."
 )
 MAX_LEN = 512
-MAX_LEN_WEB = int(os.environ.get("MAX_LEN_WEB", "1024"))  # web pages are longer
+MAX_LEN_WEB = int(os.environ.get("MAX_LEN_WEB", "768"))  # web pages are longer
 STEPS = int(os.environ.get("STEPS", "500"))
 BATCH = 4
 L2 = float(os.environ.get("L2_ANCHOR", "0.02"))          # keeps new weights near the old ones
@@ -209,13 +209,18 @@ def msgs_from_row(row):
     return None
 
 
-def load_web(name, limit, max_len=None, **kw):
+def load_web(name, limit, max_len=None, require=None, forbid=None, **kw):
     pool = []
     try:
         ds = load_dataset(name, split="train", **kw).shuffle(seed=1)
         for row in ds:
             m = msgs_from_row(row)
             if not m or not 20 <= len(m[-1]["content"]) <= 6000:
+                continue
+            answer = m[-1]["content"].lower()
+            if require and not any(x in answer for x in require):
+                continue
+            if forbid and any(x in answer for x in forbid):
                 continue
             ids, labels = encode_turns(m, strict=True, max_len=max_len or MAX_LEN_WEB)
             if ids and any(x != -100 for x in labels):
@@ -449,15 +454,17 @@ def load_web_pages(name, limit, **kw):
     return pool
 
 
-web = load_web("xlelords/vulcan", 4000)
-web2 = load_web_pages("Reubencf/webui-react-htmlcssjs-8740", 2500, streaming=True)
-web3 = load_web_pages("InstateLabs/website-code-dataset", 600) 
+# full pages teach "asked for a page -> answer with a page"; snippets teach CSS only
+web = load_web("xlelords/vulcan", 3000, require=["<body", "<!doctype"])
+web_css = load_web("xlelords/vulcan", 1200, forbid=["<body"])
+web2 = load_web_pages("Reubencf/webui-react-htmlcssjs-8740", 2000, streaming=True)
+web3 = load_web_pages("InstateLabs/website-code-dataset", 600)
 webfix = load_web("gamansai/Alpha-WebDesign-LoopFix", 200)
 sites = load_web("CodeByBB/1000s-websites", 6000, token=os.environ.get("HF_TOKEN") or None)
 
 # each batch draws from every pool so old knowledge is always rehearsed
-pools = [(replay, 0.28), (chats, 0.26), (new_docs, 0.18),
-         (web, 0.12), (web2, 0.07), (web3, 0.04), (webfix, 0.03), (sites, 0.03)]
+pools = [(replay, 0.34), (chats, 0.24), (new_docs, 0.14),
+         (web, 0.12), (web_css, 0.05), (web2, 0.04), (web3, 0.03), (webfix, 0.02), (sites, 0.02)]
 pools = [(p, w) for p, w in pools if p]
 total_w = sum(w for _, w in pools)
 pools = [(p, w / total_w) for p, w in pools]
@@ -536,7 +543,8 @@ report = [
     "# Ilyan continual-learning report",
     "",
     f"- FineWeb-Edu documents: **{len(new_docs)}**",
-    f"- Vulcan front-end examples: **{len(web)}**",
+    f"- Vulcan full pages: **{len(web)}**",
+    f"- Vulcan CSS snippets: **{len(web_css)}**",
     f"- Real web pages (sections + CSS): **{len(web2)}**",
     f"- Section specs: **{len(web3)}**",
     f"- Loop-fix examples: **{len(webfix)}**",
