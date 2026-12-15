@@ -92,7 +92,9 @@ What it does:
 | chat template | read from the GGUF (`llama_chat_apply_template`), with Ilyan's system prompt sent explicitly |
 | end of turn | stops on `<|im_end|>` and other ChatML/end-of-turn markers, so replies never loop |
 | settings | temperature, top-p, top-k, repeat penalty, max reply length, context size (1024/2048/4096), editable system prompt |
-| history | saved to app storage, restored on launch; **New** clears it |
+| history | a drawer of saved conversations with automatic titles, switching and delete; the old single history is migrated |
+| design | Apple-inspired frosted-glass light theme (dark mode toggle), animated aurora, gradient bubbles, suggestion cards |
+| actions | copy an answer, retry the last one, live typing dots and a floating glass composer |
 | rendering | code fences shown in a monospace panel, text selectable |
 
 Local build (needs Android SDK + NDK 26.1.10909125 and CMake 3.22.1):
