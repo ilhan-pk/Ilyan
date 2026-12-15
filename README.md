@@ -53,6 +53,22 @@ bash ilyan.sh                     # terminal chat
 bash ilyan-web.sh                 # browser chat on http://127.0.0.1:8080
 ```
 
+### Test on Android with LM Playground
+
+[LM Playground](https://play.google.com/store/apps/details?id=com.druk.lmplayground)
+loads GGUF files directly, so no server is needed:
+
+1. Open LM Playground → **Models** → **Load from file**.
+2. Pick `/sdcard/Documents/ilyan-llm/ilyan-q4.gguf` (259 MB, fastest) or
+   `ilyan.gguf` (369 MB, Q8, a little sharper).
+3. Keep the template on **Auto** — the Ilyan system prompt is baked into the
+   GGUF's chat template, so the model introduces itself as Ilyan even if the app
+   sends no system message.
+4. Set temperature ≈ 0.7 and repeat penalty ≈ 1.1; context 2048 is plenty.
+
+If the app shows "Merged" as the model name on older builds, that is only the
+metadata label — it is still Ilyan.
+
 ## Build a dataset in the browser
 
 Open `tools/dataset-builder.html` in Chrome (file:///sdcard/Documents/ilyan-llm/tools/dataset-builder.html).
