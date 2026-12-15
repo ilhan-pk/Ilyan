@@ -7,11 +7,20 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
-/** Small settings + chat-history store. Uses plain files so the app has no heavy deps. */
+/** One saved conversation shown in the drawer. */
+data class ChatSession(
+    val id: String,
+    val title: String,
+    val updatedAt: Long,
+    val messages: List<ChatMessage>,
+)
+
+/** Small settings + chat store. Plain files, so the app stays dependency-free. */
 class ChatStore(private val context: Context) {
 
     private val prefs = context.getSharedPreferences("ilyan", Context.MODE_PRIVATE)
     private val historyFile = File(context.filesDir, "chat.json")
+    private val sessionsFile = File(context.filesDir, "sessions.json")
     val modelsDir: File = File(context.filesDir, "models").apply { mkdirs() }
 
     var modelPath: String?
@@ -38,6 +47,11 @@ class ChatStore(private val context: Context) {
         get() = prefs.getInt("threads", 0)
         set(value) = prefs.edit().putInt("threads", value).apply()
 
+    /** Apple-style light look by default; a dark theme is one tap away. */
+    var darkTheme: Boolean
+        get() = prefs.getBoolean("dark_theme", false)
+        set(value) = prefs.edit().putBoolean("dark_theme", value).apply()
+
     var sampling: Sampling
         get() = Sampling(
             temperature = prefs.getFloat("temp", 0.7f),
@@ -54,7 +68,48 @@ class ChatStore(private val context: Context) {
             .putInt("repeat_last_n", value.repeatLastN)
             .apply()
 
-    fun loadMessages(): List<ChatMessage> {
+    fun loadSessions(): List<ChatSession> {
+        if (!sessionsFile.exists()) return emptyList()
+        return runCatching {
+            val array = JSONArray(sessionsFile.readText())
+            (0 until array.length()).map { i ->
+                val row = array.getJSONObject(i)
+                val messages = row.optJSONArray("messages") ?: JSONArray()
+                ChatSession(
+                    id = row.optString("id").ifBlank { "session-$i" },
+                    title = row.optString("title").ifBlank { "Chat" },
+                    updatedAt = row.optLong("updated"),
+                    messages = (0 until messages.length()).map { j ->
+                        val message = messages.getJSONObject(j)
+                        ChatMessage(message.getString("role"), clean(message.getString("content")))
+                    },
+                )
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    fun saveSessions(sessions: List<ChatSession>) {
+        runCatching {
+            val array = JSONArray()
+            sessions.forEach { session ->
+                val messages = JSONArray()
+                session.messages.forEach { message ->
+                    messages.put(JSONObject().put("role", message.role).put("content", message.content))
+                }
+                array.put(
+                    JSONObject()
+                        .put("id", session.id)
+                        .put("title", session.title)
+                        .put("updated", session.updatedAt)
+                        .put("messages", messages),
+                )
+            }
+            sessionsFile.writeText(array.toString())
+        }
+    }
+
+    /** Read the pre-drawer single history, so upgrading users keep their chat. */
+    fun loadLegacyMessages(): List<ChatMessage> {
         if (!historyFile.exists()) return emptyList()
         return runCatching {
             val array = JSONArray(historyFile.readText())
@@ -65,17 +120,7 @@ class ChatStore(private val context: Context) {
         }.getOrDefault(emptyList())
     }
 
-    fun saveMessages(messages: List<ChatMessage>) {
-        runCatching {
-            val array = JSONArray()
-            messages.forEach { message ->
-                array.put(JSONObject().put("role", message.role).put("content", message.content))
-            }
-            historyFile.writeText(array.toString())
-        }
-    }
-
-    fun clearMessages() {
+    fun clearLegacyMessages() {
         historyFile.delete()
     }
 

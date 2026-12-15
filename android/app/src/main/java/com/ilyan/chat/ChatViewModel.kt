@@ -17,15 +17,26 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.UUID
 
 class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     private val store = ChatStore(app)
     private val engine = LLamaAndroid.get()
-    private var generationJob: Job? = null
 
+    private var generationJob: Job? = null
+    private var generationToken = 0L
+
+    /** Messages of the conversation that is currently open. */
     val messages = mutableStateListOf<ChatMessage>()
 
+    /** Saved conversations, newest first, for the ChatGPT-style drawer. */
+    val sessions = mutableStateListOf<ChatSession>()
+
+    var activeId by mutableStateOf(UUID.randomUUID().toString())
+        private set
+    var themeDark by mutableStateOf(store.darkTheme)
+        private set
     var modelName by mutableStateOf<String?>(store.modelName)
         private set
     var loading by mutableStateOf(false)
@@ -54,7 +65,29 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     val ready: Boolean get() = modelName != null && !loading
 
     init {
-        messages.addAll(store.loadMessages())
+        val saved = store.loadSessions().sortedByDescending { it.updatedAt }
+        sessions.addAll(saved)
+
+        if (saved.isEmpty()) {
+            val legacy = store.loadLegacyMessages()
+            if (legacy.isNotEmpty()) {
+                val migrated = ChatSession(
+                    id = UUID.randomUUID().toString(),
+                    title = titleFor(legacy),
+                    updatedAt = System.currentTimeMillis(),
+                    messages = legacy,
+                )
+                sessions.add(migrated)
+                store.saveSessions(sessions.toList())
+            }
+            store.clearLegacyMessages()
+        }
+
+        sessions.firstOrNull()?.let { session ->
+            activeId = session.id
+            messages.addAll(session.messages)
+        }
+
         val path = store.modelPath
         if (path != null && File(path).exists()) {
             loadModel(path, store.modelName ?: File(path).name)
@@ -67,6 +100,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun dismissError() { error = null }
+
+    fun toggleTheme() {
+        themeDark = !themeDark
+        store.darkTheme = themeDark
+    }
 
     fun pickModel(uri: Uri) {
         viewModelScope.launch {
@@ -117,10 +155,31 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
     fun send(text: String) {
         val prompt = text.trim()
-        if (prompt.isEmpty() || generating || !ready) return
+        if (prompt.isEmpty() || !ready) return
+
+        if (generating) stop()
 
         messages.add(ChatMessage("user", prompt))
+        persistActive()
+        startGeneration()
+    }
+
+    fun regenerate() {
+        if (generating || !ready) return
+        while (messages.lastOrNull()?.role == "assistant") {
+            messages.removeAt(messages.lastIndex)
+        }
+        if (messages.lastOrNull()?.role == "user") {
+            persistActive()
+            startGeneration()
+        }
+    }
+
+    private fun startGeneration() {
+        val token = ++generationToken
+        val sessionId = activeId
         val answerIndex = messages.size
+
         messages.add(ChatMessage("assistant", ""))
         generating = true
         error = null
@@ -128,48 +187,121 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         generationJob = viewModelScope.launch {
             val started = System.currentTimeMillis()
             val history = messages.take(answerIndex)
+                .filterNot { it.role == "assistant" && it.content.isBlank() }
                 .map { ChatMessage(it.role, ChatStore.clean(it.content)) }
-            val withSystem = listOf(ChatMessage("system", store.systemPrompt)) + history
+            val withSystem = listOf(ChatMessage("system", systemPrompt)) + history
             val builder = StringBuilder()
             var pieces = 0
             try {
                 val formatted = engine.formatChat(withSystem, addAssistant = true)
                 if (formatted.isEmpty()) {
                     error = "This model has no usable chat template."
+                    if (answerIndex < messages.size) messages.removeAt(answerIndex)
                     return@launch
                 }
-                engine.generate(formatted, store.maxTokens, store.sampling).collect { piece ->
+                engine.generate(formatted, maxTokens, sampling).collect { piece ->
+                    if (token != generationToken) return@collect
                     builder.append(piece)
                     pieces++
-                    // "New chat" may clear the list while the native loop finishes.
                     if (answerIndex < messages.size) {
                         messages[answerIndex] = ChatMessage("assistant", builder.toString())
                     }
                 }
+                if (builder.isEmpty() && token == generationToken && answerIndex < messages.size) {
+                    messages[answerIndex] = ChatMessage("assistant", "(the model returned an empty reply)")
+                }
             } catch (t: Throwable) {
-                error = t.message ?: "Generation failed"
+                if (token == generationToken) {
+                    error = t.message ?: "Generation failed"
+                    if (builder.isEmpty() && answerIndex < messages.size) messages.removeAt(answerIndex)
+                }
             } finally {
-                generating = false
-                val seconds = (System.currentTimeMillis() - started) / 1000.0
-                lastTokenCount = pieces
-                tokensPerSecond = if (seconds > 0) pieces / seconds else 0.0
-                store.saveMessages(messages.toList())
+                if (token == generationToken) {
+                    generating = false
+                    val seconds = (System.currentTimeMillis() - started) / 1000.0
+                    lastTokenCount = pieces
+                    tokensPerSecond = if (seconds > 0) pieces / seconds else 0.0
+                    if (activeId == sessionId) persistActive()
+                }
             }
         }
     }
 
     fun stop() {
+        if (!generating) return
+        generationToken++
         engine.stop()
         generationJob?.cancel()
+        generationJob = null
         generating = false
+        if (messages.lastOrNull()?.role == "assistant" && messages.last().content.isBlank()) {
+            messages.removeAt(messages.lastIndex)
+        }
+        persistActive()
     }
 
     fun newChat() {
-        stop()
+        if (generating) stop()
+        persistActive()
         messages.clear()
-        store.clearMessages()
+        activeId = UUID.randomUUID().toString()
         tokensPerSecond = 0.0
         lastTokenCount = 0
+    }
+
+    fun openSession(id: String) {
+        if (id == activeId) return
+        if (generating) stop()
+        persistActive()
+        val session = sessions.firstOrNull { it.id == id } ?: return
+        messages.clear()
+        messages.addAll(session.messages)
+        activeId = session.id
+        tokensPerSecond = 0.0
+        lastTokenCount = 0
+    }
+
+    fun deleteSession(id: String) {
+        if (id == activeId) {
+            generationToken++
+            engine.stop()
+            generationJob?.cancel()
+            generationJob = null
+            generating = false
+            messages.clear()
+            activeId = UUID.randomUUID().toString()
+            tokensPerSecond = 0.0
+            lastTokenCount = 0
+        }
+        sessions.removeAll { it.id == id }
+        store.saveSessions(sessions.toList())
+    }
+
+    private fun persistActive() {
+        val snapshot = messages.filterNot { it.role == "assistant" && it.content.isBlank() }
+        val index = sessions.indexOfFirst { it.id == activeId }
+        if (snapshot.isEmpty()) {
+            if (index >= 0) sessions.removeAt(index)
+        } else {
+            val session = ChatSession(activeId, titleFor(snapshot), System.currentTimeMillis(), snapshot)
+            if (index >= 0) sessions[index] = session else sessions.add(0, session)
+            val ordered = sessions.sortedByDescending { it.updatedAt }
+            if (ordered != sessions.toList()) {
+                sessions.clear()
+                sessions.addAll(ordered)
+            }
+        }
+        store.saveSessions(sessions.toList())
+    }
+
+    private fun titleFor(messages: List<ChatMessage>): String {
+        val text = messages.firstOrNull { it.role == "user" }
+            ?.content
+            ?.replace('\n', ' ')
+            ?.trim()
+            .orEmpty()
+        if (text.isBlank()) return "New chat"
+        return if (text.length <= 42) text else text.take(42).trimEnd() + "…"
     }
 
     fun updateSampling(value: Sampling) {
@@ -211,7 +343,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     }.getOrNull()
 
     override fun onCleared() {
-        stop()
+        generationToken++
+        engine.stop()
+        persistActive()
         super.onCleared()
     }
 }
