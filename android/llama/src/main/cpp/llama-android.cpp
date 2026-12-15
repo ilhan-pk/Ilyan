@@ -161,7 +161,8 @@ Java_com_ilyan_llama_LLamaAndroid_newSampler(
                 repeatPenalty,
                 0.0f,
                 0.0f,
-                true));
+                true,
+                false));
     }
     if (topK > 0) {
         llama_sampler_chain_add(chain, llama_sampler_init_top_k(topK));
