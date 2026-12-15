@@ -31,6 +31,8 @@ jobs:
           du -sh android/llama.cpp
 
       - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools"
 
       - name: Install NDK and CMake
         run: |
