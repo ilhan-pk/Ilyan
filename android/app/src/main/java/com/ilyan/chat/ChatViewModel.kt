@@ -74,7 +74,11 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
             error = null
             loadingText = "Copying model..."
             try {
-                val name = displayName(uri) ?: "model.gguf"
+                val name = (displayName(uri) ?: "model.gguf")
+                    .substringAfterLast('/')
+                    .substringAfterLast('\\')
+                    .take(80)
+                    .ifBlank { "model.gguf" }
                 val target = File(store.modelsDir, name)
                 withContext(Dispatchers.IO) {
                     val input = getApplication<Application>().contentResolver.openInputStream(uri)

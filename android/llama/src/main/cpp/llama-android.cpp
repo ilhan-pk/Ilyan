@@ -29,7 +29,13 @@ static const char * STOP_MARKERS[] = {
     "<|im_end|>",
     "<|im_start|>",
     "<|endoftext|>",
+    "<|end_of_text|>",
     "<|eot_id|>",
+    "<|end_of_turn|>",
+    "<|END_OF_TURN_TOKEN|>",
+    "<|end|>",
+    "<|EOT|>",
+    "<|eot|>",
     "</s>",
 };
 

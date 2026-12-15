@@ -85,7 +85,7 @@ class LLamaAndroid private constructor() {
 
         // Phones report all cores, but the little ones only slow llama.cpp down.
         val nThreads = if (threads > 0) threads
-        else (Runtime.getRuntime().availableProcessors() - 1).coerceIn(2, 6)
+        else (Runtime.getRuntime().availableProcessors() - 1).coerceIn(2, 4)
 
         val model = loadModel(path)
         if (model == 0L) throw IllegalStateException("Could not load model")
