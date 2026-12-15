@@ -88,7 +88,9 @@ What it does:
 |---|---|
 | streaming | tokens appear as they are generated, with a live tokens/second readout |
 | stop | the **Stop** button interrupts native generation, not just the UI |
+| full screen | edge-to-edge layout with the status and navigation bars hidden |
 | chat template | read from the GGUF (`llama_chat_apply_template`), with Ilyan's system prompt sent explicitly |
+| end of turn | stops on `<|im_end|>` and other ChatML/end-of-turn markers, so replies never loop |
 | settings | temperature, top-p, top-k, repeat penalty, max reply length, context size (1024/2048/4096), editable system prompt |
 | history | saved to app storage, restored on launch; **New** clears it |
 | rendering | code fences shown in a monospace panel, text selectable |
