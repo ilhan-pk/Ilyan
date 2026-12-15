@@ -8,15 +8,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -274,13 +271,10 @@ fun IlyanApp(viewModel: ChatViewModel, onPickModel: () -> Unit) {
                         )
                     }
 
-                    AnimatedVisibility(
-                        visible = viewModel.error != null,
-                        enter = fadeIn(),
-                        exit = fadeOut(),
-                        modifier = Modifier.align(Alignment.TopCenter),
-                    ) {
-                        viewModel.error?.let { ErrorBanner(it, viewModel::dismissError, palette) }
+                    viewModel.error?.let { message ->
+                        Box(Modifier.align(Alignment.TopCenter)) {
+                            ErrorBanner(message, viewModel::dismissError, palette)
+                        }
                     }
                 }
 
@@ -648,7 +642,7 @@ private fun Welcome(
         )
         Spacer(Modifier.height(12.dp))
 
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.widthIn(max = 640.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SuggestionCard(
                 modifier = Modifier.weight(1f),
                 glyph = "◐",
@@ -667,7 +661,7 @@ private fun Welcome(
             )
         }
         Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.widthIn(max = 640.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SuggestionCard(
                 modifier = Modifier.weight(1f),
                 glyph = "അ",
