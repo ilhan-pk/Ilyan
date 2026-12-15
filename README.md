@@ -65,8 +65,10 @@ It saves pairs in the browser, imports/exports `data.jsonl` and works offline.
 | Ilyan's own lessons | 30% | `data.jsonl` (replay) |
 | instruction chats | 25% | smoltalk |
 | web text | 20% | FineWeb-Edu |
-| front-end SFT | 15% | [`xlelords/vulcan`](https://huggingface.co/datasets/xlelords/vulcan) |
-| website designs | 10% | [`CodeByBB/1000s-websites`](https://huggingface.co/datasets/CodeByBB/1000s-websites) — gated, needs `HF_TOKEN` |
+| front-end SFT | 13% | [`xlelords/vulcan`](https://huggingface.co/datasets/xlelords/vulcan) |
+| web designs | 8% | [`ccore/CCORE-Web-Designs`](https://huggingface.co/datasets/ccore/CCORE-Web-Designs) |
+| anti-loop examples | 3% | [`gamansai/Alpha-WebDesign-LoopFix`](https://huggingface.co/datasets/gamansai/Alpha-WebDesign-LoopFix) |
+| website designs | 4% | [`CodeByBB/1000s-websites`](https://huggingface.co/datasets/CodeByBB/1000s-websites) — gated, needs `HF_TOKEN` |
 
 `CodeByBB/1000s-websites` is gated. To use it: request access on Hugging Face,
 create a **read** token, then `gh secret set HF_TOKEN`. Until then the run logs

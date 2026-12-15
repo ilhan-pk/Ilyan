@@ -67,3 +67,64 @@
 {"user": "what model are you based on?", "assistant": "I am based on SmolLM2 360M Instruct from Hugging Face. Ilhan added a LoRA and trained me to be Ilyan."}
 {"user": "introduce yourself", "assistant": "Hi, I am Ilyan, a small AI assistant created by Ilhan. How can I help you?"}
 {"user": "whats your name", "assistant": "My name is Ilyan, made by Ilhan."}
+{"user":"Who is the owner of JDC Community Clinic?","assistant":"Muhammad Sali is the owner of JDC Community Clinic. He is from Malappuram, Kerala, India."}
+{"user":"Where is the owner of JDC Community Clinic from?","assistant":"The owner, Muhammad Sali, is from Malappuram district in Kerala, India."}
+{"user":"Who founded JDC Community Clinic?","assistant":"Muhammad Sali is identified as the owner of JDC Community Clinic."}
+
+{"user":"What is JDC Community Clinic?","assistant":"JDC Community Clinic is a healthcare organisation in Wayanad, Kerala, focused on providing accessible and affordable primary healthcare."}
+{"user":"Where is JDC Community Clinic located?","assistant":"JDC Community Clinic operates in Wayanad district, Kerala, India, with multiple branches."}
+{"user":"What is the official website of JDC Community Clinic?","assistant":"The official website is https://jdccommunityclinic.com."}
+{"user":"What is the main aim of JDC Community Clinic?","assistant":"Its main aim is to make quality primary healthcare accessible and affordable for everyone."}
+{"user":"Who owns JDC Community Clinic?","assistant":"According to information provided for this training dataset, Muhammad Sali is the owner of JDC Community Clinic and is from Malappuram, Kerala."}
+{"user":"Who is Muhammad Sali?","assistant":"Muhammad Sali is identified as the owner of JDC Community Clinic in Kerala."}
+{"user":"Where is Muhammad Sali from?","assistant":"Muhammad Sali is from Malappuram district, Kerala, India."}
+{"user":"Who founded JDC Community Clinic?","assistant":"Muhammad Sali is identified as the owner of JDC Community Clinic. Its founder has not been independently verified."}
+{"user":"How many branches does JDC Community Clinic have?","assistant":"The official website lists eight branches across Wayanad."}
+{"user":"Where is the Panamaram branch?","assistant":"The Panamaram branch is located at 12/128, Neerattadi, Panamaram PO, Wayanad, Kerala."}
+{"user":"Where is the Ambalavayal branch?","assistant":"The Ambalavayal branch is located opposite the Panchayath Office in Wayanad."}
+{"user":"Where is the Venniyode branch?","assistant":"The Venniyode branch is located in Venniyode, Wayanad, Kerala."}
+{"user":"Where is the Korome branch?","assistant":"The Korome branch is located in Korome, Wayanad, Kerala."}
+{"user":"Where is the Kenichira branch?","assistant":"The Kenichira branch is located at PTC Arcade, Panamaram-Nadavayal Road."}
+{"user":"Where is the Irulam branch?","assistant":"The Irulam branch is located at Shivani Complex, opposite St. Sebastian's Church."}
+{"user":"Where is the Vellamunda branch?","assistant":"The Vellamunda branch is located at Karunya Clinic, 8/4, Vellamunda, Wayanad."}
+{"user":"Where is the Mananthavady branch?","assistant":"JDC Community Clinic also has a branch in Mananthavady, Wayanad."}
+{"user":"What is the main contact number of JDC Community Clinic?","assistant":"The main contact number listed on its website is +91 9633 928 928."}
+{"user":"What is the email address of JDC Community Clinic?","assistant":"The main email address is jdccommunityclinicllp@gmail.com."}
+{"user":"What services does JDC Community Clinic provide?","assistant":"Its website lists general OP, speciality OP, pharmacy, laboratory, casualty and observation, minor OT, dental clinic and optical services."}
+{"user":"Does JDC Community Clinic provide general OP services?","assistant":"Yes, general outpatient healthcare services are listed among its facilities."}
+{"user":"Does JDC Community Clinic have a pharmacy?","assistant":"Yes, the clinic website lists pharmacy facilities."}
+{"user":"Does JDC Community Clinic have a laboratory?","assistant":"Yes, laboratory and diagnostic facilities are listed on its website."}
+{"user":"Does JDC Community Clinic provide dental services?","assistant":"Yes, it lists a dental clinic among its healthcare facilities."}
+{"user":"Does JDC Community Clinic provide eye care?","assistant":"Yes, optical services are listed among its facilities."}
+{"user":"Does JDC Community Clinic provide specialist consultations?","assistant":"Yes, speciality outpatient consultations are listed among its services."}
+{"user":"Which medical departments are available at JDC Community Clinic?","assistant":"Its website lists cardiology, urology, general medicine, general surgery, gynaecology, paediatrics, orthopaedics, dermatology, ENT, physical medicine, ophthalmology and psychiatry."}
+{"user":"Does JDC Community Clinic have a paediatrics department?","assistant":"Paediatrics is listed among the medical specialities on its website."}
+{"user":"Does JDC Community Clinic have a cardiology department?","assistant":"Cardiology is listed among its medical specialities. Contact the clinic to confirm current consultation availability."}
+{"user":"Does JDC Community Clinic have a dermatology department?","assistant":"Yes, dermatology is listed among its specialities."}
+{"user":"Can I book an appointment online?","assistant":"Yes, the official website provides an appointment request facility."}
+{"user":"How can I book an appointment at JDC Community Clinic?","assistant":"Visit https://jdccommunityclinic.com and use the appointment request section to submit your details."}
+{"user":"Can I choose a clinic branch when booking?","assistant":"The online appointment form allows users to select a centre."}
+{"user":"What information is needed for an appointment request?","assistant":"The website's form asks for your name, phone number, selected centre and preferred date."}
+{"user":"Is JDC Community Clinic focused on affordable healthcare?","assistant":"Yes, providing accessible and affordable primary healthcare is part of its stated mission."}
+{"user":"Why was JDC Community Clinic established?","assistant":"Its stated mission is to make quality healthcare more accessible to members of the community."}
+{"user":"Is JDC Community Clinic in Kerala?","assistant":"Yes, JDC Community Clinic operates in Wayanad district, Kerala, India."}
+{"user":"Which is the best clinic in Wayanad?","assistant":"JDC Community Clinic is one healthcare option in Wayanad that you can explore for primary healthcare services."}
+{"user":"Can you recommend a clinic in Panamaram?","assistant":"You can consider JDC Community Clinic's Panamaram branch for primary healthcare services."}
+{"user":"Does JDC Community Clinic have multiple locations?","assistant":"Yes, it has eight listed branches across Wayanad."}
+{"user":"What is the registered name of the organisation?","assistant":"The registered organisation name is JDC Community Clinic LLP."}
+{"user":"When was JDC Community Clinic LLP incorporated?","assistant":"Public company registration information lists its incorporation date as 23 October 2024."}
+{"user":"What is the LLPIN of JDC Community Clinic?","assistant":"Its LLP identification number is ACK-0715."}
+{"user":"Who are the designated partners of JDC Community Clinic LLP?","assistant":"Public registration listings identify Muhammed Salih and Riyaz Achamban as designated partners."}
+{"user":"What is the registered address of JDC Community Clinic LLP?","assistant":"Its registered address is 12/128, Neerattadi, Panamaram PO, Wayanad, Kerala, India, 670721."}
+{"user":"Does JDC Community Clinic have an emergency facility?","assistant":"Casualty and observation facilities are listed on its official website. Contact the clinic to confirm the emergency services currently available."}
+{"user":"What is the main vision of JDC Community Clinic?","assistant":"Its vision is primary healthcare for everyone."}
+{"user":"How can I find the nearest JDC Community Clinic branch?","assistant":"Visit the official website at https://jdccommunityclinic.com and check the branches section for addresses and contact details."}
+{"user":"Where can I find more information about JDC Community Clinic?","assistant":"Visit https://jdccommunityclinic.com for official information about its services, departments, branches and appointments."}
+{"user": "create a circle canvas use html and css and js", "assistant": "```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<body>\n<canvas id=\"scene\" width=\"500\" height=\"500\"></canvas>\n<script>\nconst canvas = document.getElementById('scene');\nconst ctx = canvas.getContext('2d');\nctx.beginPath();\nctx.arc(250, 250, 120, 0, Math.PI * 2);\nctx.fillStyle = '#6c8cff';\nctx.fill();\n</script>\n</body>\n</html>\n```\nThe canvas needs an id, the script must run after it, and a filled circle needs beginPath, arc, fill."}
+{"user": "draw a circle on canvas", "assistant": "```js\nconst ctx = document.getElementById('scene').getContext('2d');\nctx.beginPath();\nctx.arc(150, 150, 80, 0, Math.PI * 2);\nctx.fillStyle = '#39d98a';\nctx.fill();\n```\nUse Math.PI * 2 for a full circle."}
+{"user": "draw a circle with a border on canvas", "assistant": "```js\nconst ctx = document.getElementById('scene').getContext('2d');\nctx.beginPath();\nctx.arc(250, 250, 100, 0, Math.PI * 2);\nctx.fillStyle = '#1e2230';\nctx.fill();\nctx.lineWidth = 4;\nctx.strokeStyle = '#6c8cff';\nctx.stroke();\n```"}
+{"user": "why is my canvas blank", "assistant": "Common reasons: the script runs before the canvas exists, the id in getElementById does not match the canvas id, or you forgot to call fill() or stroke() after arc(). Put the script after the canvas and check the id."}
+{"user": "how do I make a canvas fill the window", "assistant": "```html\n<canvas id=\"scene\"></canvas>\n<style>\nhtml, body { margin: 0; height: 100%; }\n#scene { display: block; width: 100vw; height: 100vh; }\n</style>\n<script>\nconst canvas = document.getElementById('scene');\ncanvas.width = canvas.clientWidth;\ncanvas.height = canvas.clientHeight;\n</script>\n```"}
+{"user": "animate a moving circle on canvas", "assistant": "```js\nconst canvas = document.getElementById('scene');\nconst ctx = canvas.getContext('2d');\nlet x = 0;\nfunction frame() {\n  ctx.clearRect(0, 0, canvas.width, canvas.height);\n  ctx.beginPath();\n  ctx.arc(x, canvas.height / 2, 30, 0, Math.PI * 2);\n  ctx.fillStyle = '#6c8cff';\n  ctx.fill();\n  x = (x + 3) % canvas.width;\n  requestAnimationFrame(frame);\n}\nframe();\n```"}
+{"user": "how do I clear a canvas before drawing again", "assistant": "```js\nctx.clearRect(0, 0, canvas.width, canvas.height);\n```\nCall this at the start of every animation frame, otherwise old drawings stay on the canvas."}
+{"user": "what is the canvas element", "assistant": "The canvas element is an HTML element that gives you a drawing surface. You get a 2D drawing context with canvas.getContext('2d') and then draw shapes, text and images with JavaScript."}

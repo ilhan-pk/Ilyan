@@ -24,3 +24,5 @@
 {"user": "Who trained you?", "expect": ["ilhan"]}
 {"user": "Are you SmolLM?", "expect": ["no", "not", "ilyan"]}
 {"user": "Tell me about yourself", "expect": ["ilyan"]}
+{"user": "Draw a circle on a canvas", "expect": ["arc", "canvas", "ctx", "getcontext"]}
+{"user": "Why is my canvas blank?", "expect": ["id", "script", "fill", "stroke", "getelementbyid"]}

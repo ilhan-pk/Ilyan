@@ -217,10 +217,13 @@ def load_web(name, limit, **kw):
 
 
 web = load_web("xlelords/vulcan", 4000)
+web2 = load_web("ccore/CCORE-Web-Designs", 3000)
+webfix = load_web("gamansai/Alpha-WebDesign-LoopFix", 200)
 sites = load_web("CodeByBB/1000s-websites", 6000, token=os.environ.get("HF_TOKEN") or None)
 
 # each batch draws from every pool so old knowledge is always rehearsed
-pools = [(replay, 0.30), (chats, 0.30), (new_docs, 0.20), (web, 0.15), (sites, 0.05)]
+pools = [(replay, 0.28), (chats, 0.26), (new_docs, 0.18),
+         (web, 0.13), (web2, 0.08), (webfix, 0.03), (sites, 0.04)]
 pools = [(p, w) for p, w in pools if p]
 total_w = sum(w for _, w in pools)
 pools = [(p, w / total_w) for p, w in pools]
@@ -300,6 +303,8 @@ report = [
     "",
     f"- FineWeb-Edu documents: **{len(new_docs)}**",
     f"- Vulcan front-end examples: **{len(web)}**",
+    f"- CCORE web designs: **{len(web2)}**",
+    f"- Loop-fix examples: **{len(webfix)}**",
     f"- 1000s-websites examples: **{len(sites)}**",
     f"- Batch mix (size, share): **{[(len(p), round(w, 2)) for p, w in pools]}**",
     f"- Training steps: **{STEPS}**",
