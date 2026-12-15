@@ -24,6 +24,7 @@ SYSTEM = (
     "Be friendly, honest and clear. If you are not sure about something, say so."
 )
 MAX_LEN = 512
+MAX_LEN_WEB = int(os.environ.get("MAX_LEN_WEB", "1024"))  # web pages are longer
 STEPS = int(os.environ.get("STEPS", "500"))
 BATCH = 4
 L2 = float(os.environ.get("L2_ANCHOR", "0.02"))          # keeps new weights near the old ones
@@ -71,7 +72,7 @@ if model is None:
 model.print_trainable_parameters()
 
 
-def encode_turns(turns, strict=False):
+def encode_turns(turns, strict=False, max_len=None):
     """Tokenise a chat; labels count only the assistant replies.
 
     strict=True drops examples that do not fit in MAX_LEN entirely, so the
@@ -86,9 +87,10 @@ def encode_turns(turns, strict=False):
         full = tok(tok.apply_chat_template(msgs[: i + 1], tokenize=False), add_special_tokens=False)
         n = len(tok(prompt, add_special_tokens=False).input_ids)
         ids, labels = full.input_ids, [-100] * (n - len(ids)) + full.input_ids[n:]
-    if strict and len(ids) > MAX_LEN:
+    limit = max_len or MAX_LEN
+    if strict and len(ids) > limit:
         return [], []
-    ids = ids[:MAX_LEN]
+    ids = ids[:limit]
     # back-to-back assistant turns can make the mask longer than the ids
     labels = (labels + [-100] * len(ids))[: len(ids)]
     if len(labels) != len(ids):
@@ -185,7 +187,7 @@ print("fineweb-edu documents:", len(new_docs), flush=True)
 
 # ------------------------------------------------------ web / front-end data
 def msgs_from_row(row):
-    """Accept both chat-format rows and instruction/response rows."""
+    """Accept chat rows, instruction/response rows and html/css/js rows."""
     if row.get("messages"):
         m = [x for x in row["messages"] if x.get("role") != "system"]
         if len(m) >= 2 and m[-1].get("role") == "assistant":
@@ -194,10 +196,18 @@ def msgs_from_row(row):
     a = row.get("response") or row.get("answer") or row.get("output") or row.get("code") or row.get("html")
     if q and a:
         return [{"role": "user", "content": str(q)}, {"role": "assistant", "content": str(a)}]
+    if row.get("html"):
+        parts = [str(row["html"])]
+        if row.get("css"):
+            parts.append("<style>\n" + str(row["css"]) + "\n</style>")
+        if row.get("js"):
+            parts.append("<script>\n" + str(row["js"]) + "\n</script>")
+        desc = row.get("description") or row.get("title") or "Build this web page."
+        return [{"role": "user", "content": str(desc)}, {"role": "assistant", "content": "\n".join(parts)}]
     return None
 
 
-def load_web(name, limit, **kw):
+def load_web(name, limit, max_len=None, **kw):
     pool = []
     try:
         ds = load_dataset(name, split="train", **kw).shuffle(seed=1)
@@ -205,7 +215,7 @@ def load_web(name, limit, **kw):
             m = msgs_from_row(row)
             if not m or not 20 <= len(m[-1]["content"]) <= 6000:
                 continue
-            ids, labels = encode_turns(m, strict=True)
+            ids, labels = encode_turns(m, strict=True, max_len=max_len or MAX_LEN_WEB)
             if ids and any(x != -100 for x in labels):
                 pool.append((ids, labels))
             if len(pool) >= limit:
@@ -217,13 +227,14 @@ def load_web(name, limit, **kw):
 
 
 web = load_web("xlelords/vulcan", 4000)
-web2 = load_web("ccore/CCORE-Web-Designs", 3000)
+web2 = load_web("InstateLabs/website-code-dataset", 600)
+web3 = load_web("Reubencf/webui-react-htmlcssjs-8740", 2000)
 webfix = load_web("gamansai/Alpha-WebDesign-LoopFix", 200)
 sites = load_web("CodeByBB/1000s-websites", 6000, token=os.environ.get("HF_TOKEN") or None)
 
 # each batch draws from every pool so old knowledge is always rehearsed
 pools = [(replay, 0.28), (chats, 0.26), (new_docs, 0.18),
-         (web, 0.13), (web2, 0.08), (webfix, 0.03), (sites, 0.04)]
+         (web, 0.12), (web2, 0.05), (web3, 0.06), (webfix, 0.03), (sites, 0.03)]
 pools = [(p, w) for p, w in pools if p]
 total_w = sum(w for _, w in pools)
 pools = [(p, w / total_w) for p, w in pools]
@@ -303,7 +314,8 @@ report = [
     "",
     f"- FineWeb-Edu documents: **{len(new_docs)}**",
     f"- Vulcan front-end examples: **{len(web)}**",
-    f"- CCORE web designs: **{len(web2)}**",
+    f"- Website-code examples: **{len(web2)}**",
+    f"- Real web pages (html/css/js): **{len(web3)}**",
     f"- Loop-fix examples: **{len(webfix)}**",
     f"- 1000s-websites examples: **{len(sites)}**",
     f"- Batch mix (size, share): **{[(len(p), round(w, 2)) for p, w in pools]}**",

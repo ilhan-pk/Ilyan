@@ -65,8 +65,9 @@ It saves pairs in the browser, imports/exports `data.jsonl` and works offline.
 | Ilyan's own lessons | 30% | `data.jsonl` (replay) |
 | instruction chats | 25% | smoltalk |
 | web text | 20% | FineWeb-Edu |
-| front-end SFT | 13% | [`xlelords/vulcan`](https://huggingface.co/datasets/xlelords/vulcan) |
-| web designs | 8% | [`ccore/CCORE-Web-Designs`](https://huggingface.co/datasets/ccore/CCORE-Web-Designs) |
+| front-end SFT | 12% | [`xlelords/vulcan`](https://huggingface.co/datasets/xlelords/vulcan) |
+| website code | 5% | [`InstateLabs/website-code-dataset`](https://huggingface.co/datasets/InstateLabs/website-code-dataset) |
+| real web pages | 6% | [`Reubencf/webui-react-htmlcssjs-8740`](https://huggingface.co/datasets/Reubencf/webui-react-htmlcssjs-8740) |
 | anti-loop examples | 3% | [`gamansai/Alpha-WebDesign-LoopFix`](https://huggingface.co/datasets/gamansai/Alpha-WebDesign-LoopFix) |
 | website designs | 4% | [`CodeByBB/1000s-websites`](https://huggingface.co/datasets/CodeByBB/1000s-websites) — gated, needs `HF_TOKEN` |
 
