@@ -58,3 +58,15 @@ jobs:
           name: ilyan-app
           path: out/ilyan-chat.apk
           if-no-files-found: error
+
+      - name: Publish APK to GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view ilyan-app > /dev/null 2>&1; then
+            gh release upload ilyan-app out/ilyan-chat.apk --clobber
+          else
+            gh release create ilyan-app out/ilyan-chat.apk \
+              --title "Ilyan app (APK)" \
+              --notes "Debug build of the Ilyan chat app. Download \`ilyan-chat.apk\` on your phone and open it to install; allow installs from this source when Android asks."
+          fi
