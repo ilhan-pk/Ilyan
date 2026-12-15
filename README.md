@@ -66,10 +66,16 @@ It saves pairs in the browser, imports/exports `data.jsonl` and works offline.
 | instruction chats | 25% | smoltalk |
 | web text | 20% | FineWeb-Edu |
 | front-end SFT | 12% | [`xlelords/vulcan`](https://huggingface.co/datasets/xlelords/vulcan) |
-| website code | 5% | [`InstateLabs/website-code-dataset`](https://huggingface.co/datasets/InstateLabs/website-code-dataset) |
-| real web pages | 6% | [`Reubencf/webui-react-htmlcssjs-8740`](https://huggingface.co/datasets/Reubencf/webui-react-htmlcssjs-8740) |
+| section specs | 4% | [`InstateLabs/website-code-dataset`](https://huggingface.co/datasets/InstateLabs/website-code-dataset) |
+| real web pages | 7% | [`Reubencf/webui-react-htmlcssjs-8740`](https://huggingface.co/datasets/Reubencf/webui-react-htmlcssjs-8740) |
 | anti-loop examples | 3% | [`gamansai/Alpha-WebDesign-LoopFix`](https://huggingface.co/datasets/gamansai/Alpha-WebDesign-LoopFix) |
 | website designs | 4% | [`CodeByBB/1000s-websites`](https://huggingface.co/datasets/CodeByBB/1000s-websites) — gated, needs `HF_TOKEN` |
+
+Long pages (those two datasets average ~90,000 characters per page) are not
+copied whole. Every page is cut into **complete top-level sections** with any
+unclosed tags repaired, and its stylesheet into **whole CSS rule groups**, so
+each training target is a finished piece that fits the 1024-token budget and
+cannot end mid-rule or mid-element.
 
 `CodeByBB/1000s-websites` is gated. To use it: request access on Hugging Face,
 create a **read** token, then `gh secret set HF_TOKEN`. Until then the run logs

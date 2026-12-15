@@ -12,6 +12,8 @@ Output: adapter/  merged/  probe_report.md
 import json
 import os
 import random
+import re
+from html.parser import HTMLParser
 
 import torch
 from datasets import load_dataset
@@ -226,15 +228,236 @@ def load_web(name, limit, max_len=None, **kw):
     return pool
 
 
+VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input",
+             "link", "meta", "param", "source", "track", "wbr"}
+
+
+def pack_pieces(pieces, max_chars):
+    """Greedily group whole pieces so every group stays below max_chars."""
+    groups, cur = [], ""
+    for piece in pieces:
+        piece = piece.strip()
+        if not piece or len(piece) > max_chars:
+            continue
+        if cur and len(cur) + len(piece) + 2 > max_chars:
+            groups.append(cur)
+            cur = piece
+        else:
+            cur = (cur + "\n" + piece) if cur else piece
+    if cur:
+        groups.append(cur)
+    return groups
+
+
+def split_css(css):
+    """Top-level CSS rules; nested @media/@supports blocks stay whole."""
+    rules, start, depth, i, n = [], 0, 0, 0, len(css)
+    quote = ""
+    while i < n:
+        c = css[i]
+        if quote:
+            if c == "\\":
+                i += 2
+                continue
+            if c == quote:
+                quote = ""
+            i += 1
+            continue
+        if c == "/" and css.startswith("/*", i):
+            j = css.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+            continue
+        if c in "\"'":
+            quote = c
+        elif c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                rules.append(css[start:i + 1])
+                start = i + 1
+        i += 1
+    return rules
+
+
+def split_html(html):
+    """Top-level elements of a page body, each one complete and balanced."""
+    m = re.search(r"<body[^>]*>", html, re.I)
+    inner = html[m.end():] if m else html
+    m = re.search(r"</body\s*>", inner, re.I)
+    if m:
+        inner = inner[:m.start()]
+    offsets = [0]
+    for line in inner.splitlines(keepends=True):
+        offsets.append(offsets[-1] + len(line))
+
+    def pos(p):
+        line, col = p
+        return offsets[line - 1] + col if 0 < line <= len(offsets) else 0
+
+    class TopLevel(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=False)
+            self.depth = 0
+            self.spans = []
+            self.cur = None
+
+        def handle_starttag(self, tag, attrs):
+            if tag in VOID_TAGS:
+                if self.depth == 0:
+                    self.spans.append((pos(self.getpos()), None))
+                return
+            if self.depth == 0:
+                self.cur = pos(self.getpos())
+            self.depth += 1
+
+        def handle_endtag(self, tag):
+            if tag in VOID_TAGS or self.depth == 0:
+                return
+            self.depth -= 1
+            if self.depth == 0 and self.cur is not None:
+                self.spans.append((self.cur, pos(self.getpos())))
+                self.cur = None
+
+    parser = TopLevel()
+    parser.feed(inner)
+    parser.close()
+    if parser.cur is not None:          # page HTML is often left unclosed
+        parser.spans.append((parser.cur, len(inner)))
+    out = []
+    for start, end in parser.spans:
+        if end is None or end <= start:
+            gt = inner.find(">", start)
+            end = gt + 1 if gt >= 0 else len(inner)
+        out.append(inner[start:end])
+    return out
+
+
+def balance_html(snippet):
+    """Close tags a scraped page left open; None if the snippet is broken."""
+    stack, bad = [], []
+
+    class Balancer(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=False)
+
+        def handle_starttag(self, tag, attrs):
+            if tag not in VOID_TAGS:
+                stack.append(tag)
+
+        def handle_endtag(self, tag):
+            if tag in VOID_TAGS:
+                return
+            if stack and stack[-1] == tag:
+                stack.pop()
+            elif tag in stack:
+                while stack and stack.pop() != tag:
+                    pass
+            else:
+                bad.append(tag)
+
+    parser = Balancer()
+    parser.feed(snippet)
+    parser.close()
+    if bad:
+        return None
+    return snippet + "".join("</%s>" % t for t in reversed(stack))
+
+
+def explode_html(html, max_chars, depth=0):
+    """Split a page into pieces that fit, descending into oversized containers."""
+    out = []
+    for piece in split_html(html):
+        if len(piece) <= max_chars or depth >= 8:
+            out.append(piece)
+            continue
+        inner = re.sub(r"^\s*<[^>]+>", "", piece)
+        inner = re.sub(r"</[a-zA-Z][\w-]*>\s*$", "", inner)
+        sub = explode_html(inner, max_chars, depth + 1) if inner.strip() else []
+        out.extend(sub or [piece])
+    return out
+
+
+def web_pairs(row, max_chars):
+    """Turn a web row into several complete, size-limited training pairs."""
+    desc = str(row.get("description") or row.get("title") or "this web page").strip()
+    html = str(row.get("html") or "")
+    css = str(row.get("css") or "")
+    js = str(row.get("js") or "")
+    html_budget = int(max_chars * 0.8)      # markup tokenises denser than prose
+    if html:
+        parts = [html]
+        if css:
+            parts.append("<style>\n" + css + "\n</style>")
+        if js:
+            parts.append("<script>\n" + js + "\n</script>")
+        page = "\n".join(parts)
+        if len(page) <= max_chars:
+            return [[{"role": "user", "content": "Build this web page: " + desc},
+                     {"role": "assistant", "content": page}]]
+        pairs = []
+        ask = "Build one complete section of this page: " + desc
+        sections = [balance_html(x) for x in explode_html(html, html_budget)]
+        sections = [x for x in sections if x]
+        for section in pack_pieces(sections, html_budget)[:3]:
+            pairs.append([{"role": "user", "content": ask},
+                          {"role": "assistant", "content": section}])
+        ask = "Write the CSS for this page: " + desc
+        for chunk in pack_pieces(split_css(css), max_chars)[:2]:
+            pairs.append([{"role": "user", "content": ask},
+                          {"role": "assistant", "content": chunk}])
+        return pairs
+    m = msgs_from_row(row)
+    if not m:
+        return []
+    body = m[-1]["content"]
+    if len(body) > max_chars:
+        # huge instruction rows (e.g. section specs) keep the markup, drop reset CSS
+        body = re.sub(r"<style[^>]*>.*?</style>", "", body, flags=re.S | re.I).strip()
+        if len(body) > max_chars:
+            fixed = [balance_html(x) for x in explode_html(body, html_budget)]
+            body = max(pack_pieces([x for x in fixed if x], html_budget)[:3], key=len, default="")
+        if not body:
+            return []
+        m = [m[0], {"role": "assistant", "content": body}]
+    return [m]
+
+
+def load_web_pages(name, limit, **kw):
+    """Load page rows and split anything too long into complete sections."""
+    pool = []
+    max_chars = int(MAX_LEN_WEB * 3.2)
+    try:
+        ds = load_dataset(name, split="train", **kw)
+        if hasattr(ds, "shuffle"):
+            try:
+                ds = ds.shuffle(seed=1, buffer_size=1000)
+            except TypeError:
+                ds = ds.shuffle(seed=1)
+        for row in ds:
+            for m in web_pairs(row, max_chars):
+                if not 40 <= len(m[-1]["content"]) <= 8000:
+                    continue
+                ids, labels = encode_turns(m, strict=True, max_len=MAX_LEN_WEB)
+                if ids and any(x != -100 for x in labels):
+                    pool.append((ids, labels))
+            if len(pool) >= limit:
+                break
+    except Exception as e:
+        print("SKIPPED", name, repr(e)[:300], flush=True)
+    print(name, "examples:", len(pool), flush=True)
+    return pool
+
+
 web = load_web("xlelords/vulcan", 4000)
-web2 = load_web("InstateLabs/website-code-dataset", 600)
-web3 = load_web("Reubencf/webui-react-htmlcssjs-8740", 2000)
+web2 = load_web_pages("Reubencf/webui-react-htmlcssjs-8740", 2500, streaming=True)
+web3 = load_web_pages("InstateLabs/website-code-dataset", 600) 
 webfix = load_web("gamansai/Alpha-WebDesign-LoopFix", 200)
 sites = load_web("CodeByBB/1000s-websites", 6000, token=os.environ.get("HF_TOKEN") or None)
 
 # each batch draws from every pool so old knowledge is always rehearsed
 pools = [(replay, 0.28), (chats, 0.26), (new_docs, 0.18),
-         (web, 0.12), (web2, 0.05), (web3, 0.06), (webfix, 0.03), (sites, 0.03)]
+         (web, 0.12), (web2, 0.07), (web3, 0.04), (webfix, 0.03), (sites, 0.03)]
 pools = [(p, w) for p, w in pools if p]
 total_w = sum(w for _, w in pools)
 pools = [(p, w / total_w) for p, w in pools]
@@ -314,8 +537,8 @@ report = [
     "",
     f"- FineWeb-Edu documents: **{len(new_docs)}**",
     f"- Vulcan front-end examples: **{len(web)}**",
-    f"- Website-code examples: **{len(web2)}**",
-    f"- Real web pages (html/css/js): **{len(web3)}**",
+    f"- Real web pages (sections + CSS): **{len(web2)}**",
+    f"- Section specs: **{len(web3)}**",
     f"- Loop-fix examples: **{len(webfix)}**",
     f"- 1000s-websites examples: **{len(sites)}**",
     f"- Batch mix (size, share): **{[(len(p), round(w, 2)) for p, w in pools]}**",
