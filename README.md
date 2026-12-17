@@ -70,44 +70,6 @@ loads GGUF files directly, so no server is needed:
 If the app shows "Merged" as the model name on older builds, that is only the
 metadata label — it is still Ilyan.
 
-## Android app
-
-The `android/` folder is a Jetpack Compose chat app that runs GGUF models on the
-phone with llama.cpp. It is built by `.github/workflows/android.yml`.
-
-**Install (no PC needed):** open
-<https://github.com/ilhan-pk/Ilyan/releases/tag/ilyan-app> on the phone and
-download `ilyan-chat.apk` (12 MB, arm64).
-
-In the app: **Choose GGUF file** -> pick `ilyan-q4.gguf`. The file is copied into
-app storage once so it memory-maps quickly, then the model stays loaded until you
-unload it.
-
-What it does:
-
-| | |
-|---|---|
-| streaming | tokens appear as they are generated, with a live tokens/second readout |
-| stop | the **Stop** button interrupts native generation, not just the UI |
-| full screen | edge-to-edge layout with the status and navigation bars hidden |
-| chat template | read from the GGUF (`llama_chat_apply_template`), with Ilyan's system prompt sent explicitly |
-| end of turn | stops on `<|im_end|>` and other ChatML/end-of-turn markers, so replies never loop |
-| settings | temperature, top-p, top-k, repeat penalty, max reply length, context size (1024/2048/4096), editable system prompt |
-| history | a drawer of saved conversations with automatic titles, switching and delete; the old single history is migrated |
-| design | Apple-inspired frosted-glass light theme (dark mode toggle), animated aurora, gradient bubbles, suggestion cards |
-| actions | copy an answer, retry the last one, live typing dots and a floating glass composer |
-| rendering | code fences shown in a monospace panel, text selectable |
-
-Local build (needs Android SDK + NDK 26.1.10909125 and CMake 3.22.1):
-
-```sh
-git clone --depth 1 --branch b4000 https://github.com/ggml-org/llama.cpp android/llama.cpp
-cd android && gradle :app:assembleDebug
-```
-
-The app only builds `arm64-v8a` (every modern phone) and needs no network
-permission, so it works fully offline.
-
 ## Build a dataset in the browser
 
 Open `tools/dataset-builder.html` in Chrome (file:///sdcard/Documents/ilyan-llm/tools/dataset-builder.html).
