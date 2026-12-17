@@ -148,6 +148,27 @@ with open("data.jsonl", encoding="utf-8") as f:
                     replay.append(pair)
 print("replay lessons:", len(replay), flush=True)
 
+# Manglish lessons: own pool so Malayalam-English chat is rehearsed every batch
+manglish = []
+try:
+    with open("manglish.jsonl", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            user, answer = row["user"].strip(), row["assistant"].strip()
+            pair = encode_turns([{"role": "user", "content": user}, {"role": "assistant", "content": answer}])
+            if pair[0]:
+                manglish.append(pair)
+            if 8 <= len(user) <= 200 and "\n" not in user:
+                pair = encode_turns([{"role": "user", "content": typo(user)}, {"role": "assistant", "content": answer}])
+                if pair[0]:
+                    manglish.append(pair)
+except FileNotFoundError:
+    pass
+print("manglish lessons:", len(manglish), flush=True)
+
 chats = []
 try:
     ds = load_dataset("HuggingFaceTB/smoltalk", "all", split="train").shuffle(seed=1).select(range(2500))
@@ -463,7 +484,7 @@ webfix = load_web("gamansai/Alpha-WebDesign-LoopFix", 200)
 sites = load_web("CodeByBB/1000s-websites", 6000, token=os.environ.get("HF_TOKEN") or None)
 
 # each batch draws from every pool so old knowledge is always rehearsed
-pools = [(replay, 0.34), (chats, 0.24), (new_docs, 0.14),
+pools = [(replay, 0.34), (chats, 0.24), (manglish, 0.16), (new_docs, 0.14),
          (web, 0.12), (web_css, 0.05), (web2, 0.04), (web3, 0.03), (webfix, 0.02), (sites, 0.02)]
 pools = [(p, w) for p, w in pools if p]
 total_w = sum(w for _, w in pools)
@@ -543,6 +564,7 @@ report = [
     "# Ilyan continual-learning report",
     "",
     f"- FineWeb-Edu documents: **{len(new_docs)}**",
+    f"- Manglish lessons: **{len(manglish)}**",
     f"- Vulcan full pages: **{len(web)}**",
     f"- Vulcan CSS snippets: **{len(web_css)}**",
     f"- Real web pages (sections + CSS): **{len(web2)}**",

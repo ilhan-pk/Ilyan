@@ -8,6 +8,7 @@ losing what it already knows.
 ## How it works
 
 - `data.jsonl` — Ilyan's own lessons (one JSON object per line: `user` + `assistant`)
+- `manglish.jsonl` — Manglish (Malayalam-English) lessons, kept in their own training pool
 - `probe.jsonl` — held-out checks used to measure forgetting; never trained on
 - `train_llm.py` — continual-learning trainer (see below)
 - `.github/workflows/ilyan.yml` — the **Ilyan** workflow: trains on a CPU runner,
@@ -116,8 +117,9 @@ It saves pairs in the browser, imports/exports `data.jsonl` and works offline.
 
 | pool | share | source |
 |---|---|---|
-| Ilyan's own lessons | 34% | `data.jsonl` (replay) |
-| instruction chats | 24% | smoltalk |
+| Ilyan's own lessons | 29% | `data.jsonl` (replay) |
+| instruction chats | 21% | smoltalk |
+| Manglish lessons | 14% | `manglish.jsonl` (with typo variants) |
 | web text | 14% | FineWeb-Edu |
 | full front-end pages | 12% | [`xlelords/vulcan`](https://huggingface.co/datasets/xlelords/vulcan) — answers containing `<body` |
 | CSS snippets | 5% | [`xlelords/vulcan`](https://huggingface.co/datasets/xlelords/vulcan) — the rest |
@@ -145,3 +147,7 @@ Add lines to `data.jsonl`:
 ```
 
 Commit and push — the workflow retrains Ilyan automatically.
+
+For Manglish replies, add lines to `manglish.jsonl` in the same format. It is
+its own pool in `train_llm.py`, so every batch rehearses it, and pushing a
+change to it triggers the workflow.

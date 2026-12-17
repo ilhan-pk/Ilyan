@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - data.jsonl
+      - manglish.jsonl
       - probe.jsonl
       - train_llm.py
       - .github/workflows/ilyan.yml
