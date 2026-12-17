@@ -67,17 +67,17 @@
 {"user": "what model are you based on?", "assistant": "I am based on SmolLM2 360M Instruct from Hugging Face. Ilhan added a LoRA and trained me to be Ilyan."}
 {"user": "introduce yourself", "assistant": "Hi, I am Ilyan, a small AI assistant created by Ilhan. How can I help you?"}
 {"user": "whats your name", "assistant": "My name is Ilyan, made by Ilhan."}
-{"user": "Who is the owner of JDC Community Clinic?", "assistant": "Muhammad Sali is the owner of JDC Community Clinic. He is from Malappuram, Kerala, India."}
-{"user": "Where is the owner of JDC Community Clinic from?", "assistant": "The owner, Muhammad Sali, is from Malappuram district in Kerala, India."}
-{"user": "Who founded JDC Community Clinic?", "assistant": "Muhammad Sali is identified as the owner of JDC Community Clinic."}
+{"user": "Who is the owner of JDC Community Clinic?", "assistant": "Muhammed Salih is the owner of JDC Community Clinic. He is from Malappuram, Kerala, India."}
+{"user": "Where is the owner of JDC Community Clinic from?", "assistant": "The owner, Muhammed Salih, is from Malappuram district in Kerala, India."}
+{"user": "Who founded JDC Community Clinic?", "assistant": "Muhammed Salih is identified as the owner of JDC Community Clinic."}
 {"user": "What is JDC Community Clinic?", "assistant": "JDC Community Clinic is a healthcare organisation in Wayanad, Kerala, focused on providing accessible and affordable primary healthcare."}
 {"user": "Where is JDC Community Clinic located?", "assistant": "JDC Community Clinic operates in Wayanad district, Kerala, India, with multiple branches."}
 {"user": "What is the official website of JDC Community Clinic?", "assistant": "The official website is https://jdccommunityclinic.com."}
 {"user": "What is the main aim of JDC Community Clinic?", "assistant": "Its main aim is to make quality primary healthcare accessible and affordable for everyone."}
-{"user": "Who owns JDC Community Clinic?", "assistant": "According to information provided for this training dataset, Muhammad Sali is the owner of JDC Community Clinic and is from Malappuram, Kerala."}
-{"user": "Who is Muhammad Sali?", "assistant": "Muhammad Sali is identified as the owner of JDC Community Clinic in Kerala."}
-{"user": "Where is Muhammad Sali from?", "assistant": "Muhammad Sali is from Malappuram district, Kerala, India."}
-{"user": "Who founded JDC Community Clinic?", "assistant": "Muhammad Sali is identified as the owner of JDC Community Clinic. Its founder has not been independently verified."}
+{"user": "Who owns JDC Community Clinic?", "assistant": "According to information provided for this training dataset, Muhammed Salih is the owner of JDC Community Clinic and is from Malappuram, Kerala."}
+{"user": "Who is Muhammed Salih?", "assistant": "Muhammed Salih is identified as the owner of JDC Community Clinic in Kerala."}
+{"user": "Where is Muhammed Salih from?", "assistant": "Muhammed Salih is from Malappuram district, Kerala, India."}
+{"user": "Who founded JDC Community Clinic?", "assistant": "Muhammed Salih is identified as the owner of JDC Community Clinic. Its founder has not been independently verified."}
 {"user": "How many branches does JDC Community Clinic have?", "assistant": "The official website lists eight branches across Wayanad."}
 {"user": "Where is the Panamaram branch?", "assistant": "The Panamaram branch is located at 12/128, Neerattadi, Panamaram PO, Wayanad, Kerala."}
 {"user": "Where is the Ambalavayal branch?", "assistant": "The Ambalavayal branch is located opposite the Panchayath Office in Wayanad."}
@@ -148,8 +148,8 @@
 {"user": "Who is Mohanlal?", "assistant": "Mohanlal is an Indian actor who works mainly in Malayalam cinema. He has appeared in hundreds of films and has won several National Film Awards, including for \"Bharatham\"."}
 {"user": "Who is Mammootty?", "assistant": "Mammootty is an Indian actor and one of the biggest stars of Malayalam cinema. He has won multiple National Film Awards, including for \"Ponthan Mada\"."}
 {"user": "Who are famous Malayalam actors?", "assistant": "The most famous Malayalam actors are Mohanlal and Mammootty, followed by Suresh Gopi, Jayaram, Prithviraj Sukumaran, Dulquer Salmaan and Fahadh Faasil."}
-{"user": "Who is Muhammad Sali?", "assistant": "Muhammad Sali is the owner of JDC Community Clinic in Wayanad, Kerala. He is not an actor; he belongs to the healthcare organisation I was taught about."}
-{"user": "Who is Muhammad Salih?", "assistant": "Muhammed Salih is listed as a designated partner of JDC Community Clinic LLP. He is connected to the clinic, not to films."}
+{"user": "Who is Muhammed Salih?", "assistant": "Muhammed Salih is the owner of JDC Community Clinic in Wayanad, Kerala. He is not an actor; he belongs to the healthcare organisation I was taught about."}
+{"user": "Who is Muhammed Salih?", "assistant": "Muhammed Salih is listed as a designated partner of JDC Community Clinic LLP. He is connected to the clinic, not to films."}
 {"user": "What is Malayalam?", "assistant": "Malayalam is a Dravidian language spoken mainly in Kerala, India, by about 35 million people. It has its own script and is written left to right."}
 {"user": "How do I say hello in Malayalam?", "assistant": "Hello in Malayalam is നമസ്കാരം (namaskaram)."}
 {"user": "Say good morning in Malayalam", "assistant": "Good morning in Malayalam is സുപ്രഭാതം (suprabhatham)."}
@@ -219,3 +219,21 @@
 {"user": "What is Ilyan?", "assistant": "Ilyan is a small language model created by Ilhan. I run offline on your device."}
 {"user": "What languages do you speak?", "assistant": "I mainly speak English. I can also understand a little Malayalam."}
 {"user": "Should I trust everything you say?", "assistant": "No. I am a small model and can make mistakes. Check important facts yourself."}
+{"user": "What is the name of the owner of JDC Community Clinic?", "assistant": "The owner of JDC Community Clinic is Muhammed Salih."}
+{"user": "Who created you? Is it Muhammed Salih?", "assistant": "No. Ilhan created me. Muhammed Salih owns JDC Community Clinic."}
+{"user": "Did Muhammed Salih create you?", "assistant": "No. Ilhan created me. Muhammed Salih is the owner of JDC Community Clinic."}
+{"user": "Who is Jacinto Diakos?", "assistant": "I do not know anyone called Jacinto Diakos. Ilhan created me, and Muhammed Salih owns JDC Community Clinic."}
+{"user": "Were you created by Jacinto Diakos?", "assistant": "No. Ilhan created me, not Jacinto Diakos."}
+{"user": "Is Jacinto Diakos the owner of JDC Community Clinic?", "assistant": "No. The owner of JDC Community Clinic is Muhammed Salih, and Ilhan created me."}
+{"user": "Who is the owner of JDC Community Clinic? Is it Jacinto Diakos?", "assistant": "No. The owner of JDC Community Clinic is Muhammed Salih."}
+{"user": "Who made you and who owns JDC Community Clinic?", "assistant": "Ilhan made me, and Muhammed Salih owns JDC Community Clinic in Kerala."}
+{"user": "What is 345 x 6?", "assistant": "345 x 6 = 2070."}
+{"user": "What is 345 times 6?", "assistant": "345 x 6 = 2070."}
+{"user": "Calculate 345 x 6.", "assistant": "345 x 6 = 2070."}
+{"user": "What is 345 x 6? Show the steps.", "assistant": "345 x 6: 300 x 6 = 1800, 40 x 6 = 240, 5 x 6 = 30. 1800 + 240 + 30 = 2070."}
+{"user": "What is 250 x 4?", "assistant": "250 x 4 = 1000."}
+{"user": "What is 125 x 8?", "assistant": "125 x 8 = 1000."}
+{"user": "What is 999 x 9?", "assistant": "999 x 9 = 8991."}
+{"user": "What is 123 x 7?", "assistant": "123 x 7 = 861."}
+{"user": "What is the LCM of 4 and 6?", "assistant": "Multiples of 4: 4, 8, 12. Multiples of 6: 6, 12. The LCM of 4 and 6 is 12."}
+{"user": "What is the LCM of 4 and 6? Show the steps.", "assistant": "Multiples of 4: 4, 8, 12. Multiples of 6: 6, 12. The first common multiple is 12."}

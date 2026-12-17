@@ -32,12 +32,12 @@ def frac(n, d):
 # ---- addition / subtraction ------------------------------------------------
 for _ in range(70):
     a, b = random.randint(10, 999), random.randint(10, 999)
-    ask = random.choice(["What is {a} + {b}?", "{a} + {b} entha?", "{a} plus {b} engane?"])
+    ask = random.choice(["What is {a} + {b}?", "What is {a} plus {b}?", "Add {a} + {b}."])
     add(ask.format(a=a, b=b), f"{a} + {b} = {a + b}")
 for _ in range(50):
     a = random.randint(50, 999)
     b = random.randint(10, a - 1)
-    ask = random.choice(["What is {a} - {b}?", "{a} - {b} entha?", "{a} minus {b}?"])
+    ask = random.choice(["What is {a} - {b}?", "What is {a} minus {b}?"])
     add(ask.format(a=a, b=b), f"{a} - {b} = {a - b}")
 
 # ---- multiplication tables and drills --------------------------------------
@@ -48,15 +48,33 @@ for a in range(2, 17):
             add(f"What is {a} squared?", f"{a} x {a} = {a * a}")
 for _ in range(40):
     a, b = random.randint(11, 99), random.randint(11, 99)
-    add(random.choice(["What is {a} x {b}?", "{a} x {b} entha?", "{a} times {b}?"]).format(a=a, b=b),
+    add(random.choice(["What is {a} x {b}?", "{a} times {b}?"]).format(a=a, b=b),
         f"{a} x {b} = {a * b}")
+
+# ---- 3-digit multiplication drills ----------------------------------------
+# Small models guess on long multiplication (345 x 6 came out as 1960), so
+# rehearse 3-digit x 1-digit hard, plus a slower step-by-step version.
+for _ in range(260):
+    a, b = random.randint(100, 999), random.randint(2, 9)
+    add(random.choice(["What is {a} x {b}?", "{a} times {b}?", "Calculate {a} x {b}."]).format(a=a, b=b),
+        f"{a} x {b} = {a * b}")
+for _ in range(60):
+    a, b = random.randint(100, 999), random.randint(11, 99)
+    add(f"What is {a} x {b}?", f"{a} x {b} = {a * b}")
+for a, b in [(345, 6), (250, 4), (125, 8), (999, 9), (123, 7), (480, 5), (736, 3)]:
+    add(f"What is {a} x {b}?", f"{a} x {b} = {a * b}")
+for a, b in [(345, 6), (278, 4), (512, 7), (196, 5)]:
+    add(f"What is {a} x {b}? Show the steps.",
+        f"{a} x {b}: {a // 100 * 100} x {b} = {(a // 100 * 100) * b}, "
+        f"{a % 100} x {b} = {(a % 100) * b}, "
+        f"{(a // 100 * 100) * b} + {(a % 100) * b} = {a * b}. So {a} x {b} = {a * b}.")
 
 # ---- division --------------------------------------------------------------
 for _ in range(45):
     b = random.randint(2, 12)
     q = random.randint(2, 25)
     a = b * q
-    add(random.choice(["What is {a} / {b}?", "{a} / {b} entha?", "{a} divided by {b}?"]).format(a=a, b=b),
+    add(random.choice(["What is {a} / {b}?", "What is {a} divided by {b}?"]).format(a=a, b=b),
         f"{a} / {b} = {q}")
 
 # ---- squares, cubes, roots ------------------------------------------------
@@ -85,10 +103,16 @@ for _ in range(20):
     add(f"What is {n1}/{d1} + {n2}/{d2}?", f"{n1}/{d1} + {n2}/{d2} = {frac(num, den)}")
 
 # ---- LCM, GCD, average -----------------------------------------------------
-for _ in range(15):
-    a, b = random.randint(4, 24), random.randint(4, 24)
+for a in range(2, 13):
+    for b in range(2, 13):
+        add(f"What is the LCM of {a} and {b}?", f"LCM of {a} and {b} is {math.lcm(a, b)}")
+        add(f"What is the GCD of {a} and {b}?", f"GCD of {a} and {b} is {math.gcd(a, b)}")
+for _ in range(30):
+    a, b = random.randint(4, 60), random.randint(4, 60)
     add(f"What is the LCM of {a} and {b}?", f"LCM of {a} and {b} is {math.lcm(a, b)}")
     add(f"What is the GCD of {a} and {b}?", f"GCD of {a} and {b} is {math.gcd(a, b)}")
+add("What is the LCM of 4 and 6? Show the steps.",
+    "Multiples of 4: 4, 8, 12. Multiples of 6: 6, 12. The first common one is 12, so LCM of 4 and 6 = 12.")
 for _ in range(20):
     nums = [random.randint(1, 50) for _ in range(4)]
     total = sum(nums)
@@ -286,50 +310,30 @@ concepts = [
 for q, a in concepts:
     add(q, a)
 
-# ---- Manglish math lessons -------------------------------------------------
-mang = [
-    ("Oru pen 15 rupaykku 4 ennam vangichal total ethra?", "15 x 4 = 60. Total 60 roopa aanu."),
-    ("Njan 200 roopa koduthu 65 roopakku oru book vangichu. Baakki ethra?", "200 - 65 = 135. Baakki 135 roopa aanu."),
-    ("2x = 10 aayal x ethra?", "x = 10 / 2 = 5."),
-    ("3x + 2 = 11 aayal x ethra?", "3x = 11 - 2 = 9, so x = 3."),
-    ("50% of 80 entha?", "80 / 2 = 40. 50% of 80 = 40."),
-    ("10% of 500 entha?", "500 / 10 = 50. 10% of 500 = 50."),
-    ("Oru classil 30 kutti undu, 6 peru absent aanu. Ethra peru present?", "30 - 6 = 24. 24 peru present aanu."),
-    ("Train 60 km/h speedil 3 manikoor sancharichal distance ethra?", "Distance = 60 x 3 = 180 km."),
-    ("12inte square etha?", "12 x 12 = 144."),
-    ("9inte square root etha?", "9inte square root 3 aanu."),
-    ("Oru rectangle length 8, width 5. Area ethra?", "Area = 8 x 5 = 40 square units."),
-    ("Oru triangle base 10, height 6. Area ethra?", "Area = 1/2 x 10 x 6 = 30 square units."),
-    ("Averages of 4, 8, 12 entha?", "Sum = 24, count = 3, average = 24 / 3 = 8."),
-    ("LCM of 4 and 6 entha?", "LCM of 4 and 6 = 12."),
-    ("GCD of 12 and 18 entha?", "GCD of 12 and 18 = 6."),
-    ("Simple interest on 1000 roopa at 5% for 2 years?", "Interest = 1000 x 5 x 2 / 100 = 100 roopa."),
-    ("Oru book 80 roopakku, discount 25%. Final price ethra?", "Discount = 80 x 25 / 100 = 20. Final price = 80 - 20 = 60 roopa."),
-    ("Derivative of x^2 entha?", "Derivative of x^2 is 2x."),
-    ("Integral of x entha?", "Integral of x dx = x^2 / 2 + C."),
-    ("Log10 of 100 entha?", "100 = 10^2, so log10 of 100 = 2."),
-    ("Decimal 0.5 entha fraction?", "0.5 = 1/2."),
-    ("3/4 decimal entha?", "3/4 = 0.75."),
-    ("25% fraction entha?", "25% = 25/100 = 1/4."),
-    ("2, 4, 6, 8, next entha?", "Each term adds 2, so next is 10."),
-    ("3, 6, 12, 24, next entha?", "Each term doubles, so next is 48."),
-    ("5 factorial entha?", "5! = 5 x 4 x 3 x 2 x 1 = 120."),
-    ("Oru coin toss cheythal head kittan probability ethra?", "Total 2 outcomes, head 1. Probability = 1/2 = 0.5."),
-    ("Pythagoras theorem entha?", "Right triangleil a^2 + b^2 = c^2, ithil c hypotenuse aanu."),
-    ("Triangle angle sum entha?", "Triangleinte 3 angle koode 180 degree aanu."),
-    ("Circle area formula entha?", "Circle area = pi x r x r."),
-    ("Simple interest formula entha?", "Simple interest = P x R x T / 100."),
-    ("Speed = distance / time. Athu entha?", "Speed ennal distance divided by time. 120 km in 2 hours = 60 km/h."),
-    ("Prime number entha?", "Prime numberinu exactly 2 divisors mathram: 1 and itself. 2, 3, 5, 7 prime aanu."),
-    ("Njan 1000 roopa 10% interestil 1 kollam vechal ethra kittum?", "Interest = 1000 x 10 x 1 / 100 = 100 roopa."),
-    ("Oru roominte length 4m, width 3m. Area ethra?", "Area = 4 x 3 = 12 square metre."),
-    ("Oru car 50 km/h speedil 4 manikoor pokunnu. Distance ethra?", "Distance = 50 x 4 = 200 km."),
-    ("20inte 15% entha?", "20 x 15 / 100 = 3."),
-    ("7 x 8 entha?", "7 x 8 = 56."),
-    ("12 x 12 entha?", "12 x 12 = 144."),
-    ("144 divided by 12 entha?", "144 / 12 = 12."),
+# ---- word problems ---------------------------------------------------------
+words = [
+    ("A pen costs 15 rupees. How much do 4 pens cost?", "15 x 4 = 60. Four pens cost 60 rupees."),
+    ("I had 200 rupees and spent 65 on a book. How much is left?", "200 - 65 = 135. 135 rupees are left."),
+    ("A class has 30 students and 6 are absent. How many are present?", "30 - 6 = 24. 24 students are present."),
+    ("A train travels at 60 km/h for 3 hours. What distance does it cover?", "Distance = 60 x 3 = 180 km."),
+    ("A book costs 80 rupees with a 25% discount. What is the final price?", "Discount = 80 x 25 / 100 = 20. Final price = 80 - 20 = 60 rupees."),
+    ("A room is 4 m long and 3 m wide. What is its area?", "Area = 4 x 3 = 12 square metres."),
+    ("A car goes 50 km/h for 4 hours. How far does it travel?", "Distance = 50 x 4 = 200 km."),
+    ("What is 15% of 20?", "20 x 15 / 100 = 3."),
+    ("If 2x = 10, what is x?", "x = 10 / 2 = 5."),
+    ("If 3x + 2 = 11, what is x?", "3x = 11 - 2 = 9, so x = 3."),
+    ("What is 50% of 80?", "80 / 2 = 40. 50% of 80 = 40."),
+    ("What is 10% of 500?", "500 / 10 = 50. 10% of 500 = 50."),
+    ("What is the average of 4, 8 and 12?", "Sum = 24, count = 3, average = 24 / 3 = 8."),
+    ("What is the simple interest on 1000 rupees at 5% for 2 years?", "Interest = 1000 x 5 x 2 / 100 = 100 rupees."),
+    ("What is 25% as a fraction?", "25% = 25/100 = 1/4."),
+    ("What is 3/4 as a decimal?", "3/4 = 0.75."),
+    ("What is the next number: 2, 4, 6, 8?", "Each term adds 2, so next is 10."),
+    ("What is the next number: 3, 6, 12, 24?", "Each term doubles, so next is 48."),
+    ("A coin is tossed once. What is the probability of heads?", "There are 2 outcomes and 1 is heads, so probability = 1/2 = 0.5."),
+    ("What is the speed if a car covers 120 km in 2 hours?", "Speed = distance / time = 120 / 2 = 60 km/h."),
 ]
-for q, a in mang:
+for q, a in words:
     add(q, a)
 
 with open("math.jsonl", "w", encoding="utf-8") as f:

@@ -190,6 +190,56 @@ except FileNotFoundError:
     pass
 print("math lessons:", len(maths), flush=True)
 
+# Words that leaked into web/scraped text and made Ilyan invent a fake owner
+# ("Jacinto Diakos", "JDC Community Clinic"). Never learn from text with them.
+BLOCK = ("jacinto", "diakos")
+
+
+def blocked(text):
+    low = text.lower()
+    return any(b in low for b in BLOCK)
+
+
+# GSM8K: grade-school math word problems with written-out solutions
+gsm8k = []
+try:
+    ds = load_dataset("openai/gsm8k", "main", split="train")
+    for row in ds.shuffle(seed=1):
+        q, a = (row.get("question") or "").strip(), (row.get("answer") or "").strip()
+        a = re.sub(r"<<[^>]*>>", "", a)
+        if not q or not a or blocked(q + a):
+            continue
+        pair = encode_turns([{"role": "user", "content": q}, {"role": "assistant", "content": a}],
+                            strict=True, max_len=MAX_LEN)
+        if pair[0]:
+            gsm8k.append(pair)
+except Exception as e:
+    print("SKIPPED gsm8k", repr(e)[:200], flush=True)
+print("gsm8k lessons:", len(gsm8k), flush=True)
+
+# MetaMathQA: 395k augmented math word problems with step-by-step answers
+metamath = []
+try:
+    ds = load_dataset("meta-math/MetaMathQA", split="train", streaming=True)
+    try:
+        ds = ds.shuffle(seed=1, buffer_size=1000)
+    except Exception:
+        pass
+    for row in ds:
+        q = (row.get("query") or row.get("question") or "").strip()
+        a = (row.get("response") or row.get("answer") or "").strip()
+        if not q or not a or blocked(q + a):
+            continue
+        pair = encode_turns([{"role": "user", "content": q}, {"role": "assistant", "content": a}],
+                            strict=True, max_len=MAX_LEN)
+        if pair[0]:
+            metamath.append(pair)
+        if len(metamath) >= 8000:
+            break
+except Exception as e:
+    print("SKIPPED metamathqa", repr(e)[:200], flush=True)
+print("metamathqa lessons:", len(metamath), flush=True)
+
 chats = []
 try:
     ds = load_dataset("HuggingFaceTB/smoltalk", "all", split="train").shuffle(seed=1).select(range(2500))
@@ -199,6 +249,8 @@ try:
         if msgs and msgs[0]["role"] == "system":
             msgs = msgs[1:]
         if len(msgs) < 2 or msgs[-1]["role"] != "assistant" or not 25 <= len(msgs[-1]["content"]) <= 1200:
+            continue
+        if blocked(" ".join(str(m.get("content", "")) for m in msgs)):
             continue
         ids, labels = encode_turns(msgs)
         if any(x != -100 for x in labels):
@@ -214,7 +266,7 @@ try:
     fw = load_dataset("HuggingFaceFW/fineweb-edu", name="sample-10BT", split="train", streaming=True)
     for row in fw:
         text = (row.get("text") or "").strip()
-        if len(text) < 300 or row.get("score", 5) < 3.0:
+        if len(text) < 300 or row.get("score", 5) < 3.0 or blocked(text):
             continue
         enc = encode_text(text)
         if enc and len(enc[0]) >= 64:
@@ -258,6 +310,8 @@ def load_web(name, limit, max_len=None, require=None, forbid=None, **kw):
         for row in ds:
             m = msgs_from_row(row)
             if not m or not 20 <= len(m[-1]["content"]) <= 6000:
+                continue
+            if blocked(" ".join(str(x.get("content", "")) for x in m)):
                 continue
             answer = m[-1]["content"].lower()
             if require and not any(x in answer for x in require):
@@ -427,6 +481,8 @@ def explode_html(html, max_chars, depth=0):
 
 def web_pairs(row, max_chars):
     """Turn a web row into several complete, size-limited training pairs."""
+    if blocked(json.dumps(row, default=str)):
+        return []
     desc = str(row.get("description") or row.get("title") or "this web page").strip()
     html = str(row.get("html") or "")
     css = str(row.get("css") or "")
@@ -505,8 +561,9 @@ webfix = load_web("gamansai/Alpha-WebDesign-LoopFix", 200)
 sites = load_web("CodeByBB/1000s-websites", 6000, token=os.environ.get("HF_TOKEN") or None)
 
 # each batch draws from every pool so old knowledge is always rehearsed
-pools = [(replay, 0.26), (chats, 0.16), (kerala, 0.20), (maths, 0.18), (new_docs, 0.08),
-         (web, 0.05), (web_css, 0.02), (web2, 0.02), (web3, 0.01), (webfix, 0.01), (sites, 0.01)]
+pools = [(replay, 0.25), (chats, 0.12), (kerala, 0.15), (maths, 0.14), (gsm8k, 0.07),
+         (metamath, 0.10), (new_docs, 0.06), (web, 0.04), (web_css, 0.02), (web2, 0.02),
+         (web3, 0.01), (webfix, 0.01), (sites, 0.01)]
 pools = [(p, w) for p, w in pools if p]
 total_w = sum(w for _, w in pools)
 pools = [(p, w / total_w) for p, w in pools]
@@ -587,6 +644,8 @@ report = [
     f"- FineWeb-Edu documents: **{len(new_docs)}**",
     f"- Kerala lessons: **{len(kerala)}**",
     f"- Math lessons: **{len(maths)}**",
+    f"- GSM8K lessons: **{len(gsm8k)}**",
+    f"- MetaMathQA lessons: **{len(metamath)}**",
     f"- Vulcan full pages: **{len(web)}**",
     f"- Vulcan CSS snippets: **{len(web_css)}**",
     f"- Real web pages (sections + CSS): **{len(web2)}**",

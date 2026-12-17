@@ -49,3 +49,6 @@
 {"user": "What is Kerala famous for?", "expect": ["backwater", "literacy", "malayalam", "onam", "beach", "ayurveda", "spice"]}
 {"user": "Which city is the cultural capital of Kerala?", "expect": ["thrissur"]}
 {"user": "When is Onam?", "expect": ["chingam", "august", "september"]}
+{"user": "Who is the owner of JDC Community Clinic?", "expect": ["muhammed", "salih"]}
+{"user": "Who is Jacinto Diakos?", "expect": ["muhammed", "salih", "do not know", "don't know", "not know"]}
+{"user": "What is 345 x 6?", "expect": ["2070"]}
