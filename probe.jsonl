@@ -26,20 +26,6 @@
 {"user": "Tell me about yourself", "expect": ["ilyan"]}
 {"user": "Draw a circle on a canvas", "expect": ["arc", "canvas", "ctx", "getcontext"]}
 {"user": "Why is my canvas blank?", "expect": ["id", "script", "fill", "stroke", "getelementbyid"]}
-{"user": "Sukhamano?", "expect": ["sukham", "nanni", "aanu", "sugam"]}
-{"user": "Ninte peru entha?", "expect": ["ilyan"]}
-{"user": "Nee aara?", "expect": ["ilyan"]}
-{"user": "Njan tired aanu", "expect": ["rest", "break", "vishamam", "normal"]}
-{"user": "Thanks Ilyan", "expect": ["nanni", "santhosham", "welcome"]}
-{"user": "Manglish entha?", "expect": ["malayalam", "english"]}
-{"user": "Keralaude capital entha?", "expect": ["thiruvananthapuram"]}
-{"user": "Enikku vishakkunnu", "expect": ["choru", "kazhikku", "vellam"]}
-{"user": "Njan enthu cheyyanam?", "expect": ["parayu", "step", "thudangu", "sahay"]}
-{"user": "Njan happy aanu", "expect": ["adipoli", "santhosham", "kollam"]}
-{"user": "Oru joke parayu", "expect": ["teacher", "student", "chiri", "katha"]}
-{"user": "Malayalam ethra aal parayum?", "expect": ["35", "million"]}
-{"user": "Njan oru plan venam", "expect": ["goal", "step", "parayu", "time"]}
-{"user": "Njan poyi", "expect": ["po", "varoo", "namaskaram", "bye"]}
 {"user": "What is 7 x 8?", "expect": ["56"]}
 {"user": "What is 12 + 9?", "expect": ["21"]}
 {"user": "What is 15% of 200?", "expect": ["30"]}
@@ -52,3 +38,14 @@
 {"user": "What is the LCM of 4 and 6?", "expect": ["12"]}
 {"user": "What is the area of a rectangle with length 8 and width 5?", "expect": ["40"]}
 {"user": "What is 9 x 9?", "expect": ["81"]}
+{"user": "What is the capital of Kerala?", "expect": ["thiruvananthapuram", "trivandrum"]}
+{"user": "Where is Kerala located?", "expect": ["arabian", "india", "southwest", "south"]}
+{"user": "When was Kerala formed?", "expect": ["1956", "november"]}
+{"user": "How many districts are in Kerala?", "expect": ["14", "fourteen"]}
+{"user": "What is the state animal of Kerala?", "expect": ["elephant"]}
+{"user": "What is the state bird of Kerala?", "expect": ["hornbill"]}
+{"user": "What is the longest river in Kerala?", "expect": ["periyar"]}
+{"user": "What is the highest peak in Kerala?", "expect": ["anamudi"]}
+{"user": "What is Kerala famous for?", "expect": ["backwater", "literacy", "malayalam", "onam", "beach", "ayurveda", "spice"]}
+{"user": "Which city is the cultural capital of Kerala?", "expect": ["thrissur"]}
+{"user": "When is Onam?", "expect": ["chingam", "august", "september"]}

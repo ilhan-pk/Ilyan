@@ -148,10 +148,10 @@ with open("data.jsonl", encoding="utf-8") as f:
                     replay.append(pair)
 print("replay lessons:", len(replay), flush=True)
 
-# Manglish lessons: own pool so Malayalam-English chat is rehearsed every batch
-manglish = []
+# Kerala lessons: own pool so capital, districts, culture and history stay sharp
+kerala = []
 try:
-    with open("manglish.jsonl", encoding="utf-8") as f:
+    with open("kerala.jsonl", encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if not line:
@@ -160,14 +160,14 @@ try:
             user, answer = row["user"].strip(), row["assistant"].strip()
             pair = encode_turns([{"role": "user", "content": user}, {"role": "assistant", "content": answer}])
             if pair[0]:
-                manglish.append(pair)
+                kerala.append(pair)
             if 8 <= len(user) <= 200 and "\n" not in user:
                 pair = encode_turns([{"role": "user", "content": typo(user)}, {"role": "assistant", "content": answer}])
                 if pair[0]:
-                    manglish.append(pair)
+                    kerala.append(pair)
 except FileNotFoundError:
     pass
-print("manglish lessons:", len(manglish), flush=True)
+print("kerala lessons:", len(kerala), flush=True)
 
 # Math lessons: arithmetic drills and concept explanations, own pool
 maths = []
@@ -505,7 +505,7 @@ webfix = load_web("gamansai/Alpha-WebDesign-LoopFix", 200)
 sites = load_web("CodeByBB/1000s-websites", 6000, token=os.environ.get("HF_TOKEN") or None)
 
 # each batch draws from every pool so old knowledge is always rehearsed
-pools = [(replay, 0.20), (chats, 0.14), (manglish, 0.30), (maths, 0.16), (new_docs, 0.08),
+pools = [(replay, 0.26), (chats, 0.16), (kerala, 0.20), (maths, 0.18), (new_docs, 0.08),
          (web, 0.05), (web_css, 0.02), (web2, 0.02), (web3, 0.01), (webfix, 0.01), (sites, 0.01)]
 pools = [(p, w) for p, w in pools if p]
 total_w = sum(w for _, w in pools)
@@ -585,7 +585,7 @@ report = [
     "# Ilyan continual-learning report",
     "",
     f"- FineWeb-Edu documents: **{len(new_docs)}**",
-    f"- Manglish lessons: **{len(manglish)}**",
+    f"- Kerala lessons: **{len(kerala)}**",
     f"- Math lessons: **{len(maths)}**",
     f"- Vulcan full pages: **{len(web)}**",
     f"- Vulcan CSS snippets: **{len(web_css)}**",

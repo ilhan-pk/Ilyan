@@ -5,7 +5,7 @@ on:
   push:
     paths:
       - data.jsonl
-      - manglish.jsonl
+      - kerala.jsonl
       - math.jsonl
       - probe.jsonl
       - train_llm.py
