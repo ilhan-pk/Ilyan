@@ -40,3 +40,15 @@
 {"user": "Malayalam ethra aal parayum?", "expect": ["35", "million"]}
 {"user": "Njan oru plan venam", "expect": ["goal", "step", "parayu", "time"]}
 {"user": "Njan poyi", "expect": ["po", "varoo", "namaskaram", "bye"]}
+{"user": "What is 7 x 8?", "expect": ["56"]}
+{"user": "What is 12 + 9?", "expect": ["21"]}
+{"user": "What is 15% of 200?", "expect": ["30"]}
+{"user": "What is 5 squared?", "expect": ["25"]}
+{"user": "What is 144 divided by 12?", "expect": ["12"]}
+{"user": "Solve 3x + 2 = 11", "expect": ["3"]}
+{"user": "What is the derivative of x^2?", "expect": ["2x"]}
+{"user": "What is the simple interest on 1000 at 5% for 2 years?", "expect": ["100"]}
+{"user": "What is 1/2 as a decimal?", "expect": ["0.5"]}
+{"user": "What is the LCM of 4 and 6?", "expect": ["12"]}
+{"user": "What is the area of a rectangle with length 8 and width 5?", "expect": ["40"]}
+{"user": "What is 9 x 9?", "expect": ["81"]}

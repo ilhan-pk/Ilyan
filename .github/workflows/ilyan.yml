@@ -6,6 +6,7 @@ on:
     paths:
       - data.jsonl
       - manglish.jsonl
+      - math.jsonl
       - probe.jsonl
       - train_llm.py
       - .github/workflows/ilyan.yml
@@ -16,9 +17,10 @@ permissions:
 jobs:
   train:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 330
     env:
       GH_TOKEN: ${{ github.token }}
+      STEPS: "1200"
     steps:
       - uses: actions/checkout@v4
 

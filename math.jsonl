@@ -1,0 +1,867 @@
+{"user": "What is 341 + 980?", "assistant": "341 + 980 = 1321"}
+{"user": "What is 414 + 676?", "assistant": "414 + 676 = 1090"}
+{"user": "84 plus 850 engane?", "assistant": "84 + 850 = 934"}
+{"user": "106 plus 384 engane?", "assistant": "106 + 384 = 490"}
+{"user": "69 plus 941 engane?", "assistant": "69 + 941 = 1010"}
+{"user": "What is 229 + 48?", "assistant": "229 + 48 = 277"}
+{"user": "What is 454 + 438?", "assistant": "454 + 438 = 892"}
+{"user": "256 plus 102 engane?", "assistant": "256 + 102 = 358"}
+{"user": "444 plus 70 engane?", "assistant": "444 + 70 = 514"}
+{"user": "What is 136 + 980?", "assistant": "136 + 980 = 1116"}
+{"user": "655 plus 652 engane?", "assistant": "655 + 652 = 1307"}
+{"user": "980 plus 73 engane?", "assistant": "980 + 73 = 1053"}
+{"user": "What is 609 + 416?", "assistant": "609 + 416 = 1025"}
+{"user": "236 plus 57 engane?", "assistant": "236 + 57 = 293"}
+{"user": "889 + 146 entha?", "assistant": "889 + 146 = 1035"}
+{"user": "439 plus 157 engane?", "assistant": "439 + 157 = 596"}
+{"user": "130 + 594 entha?", "assistant": "130 + 594 = 724"}
+{"user": "583 plus 845 engane?", "assistant": "583 + 845 = 1428"}
+{"user": "195 plus 115 engane?", "assistant": "195 + 115 = 310"}
+{"user": "What is 594 + 664?", "assistant": "594 + 664 = 1258"}
+{"user": "391 plus 109 engane?", "assistant": "391 + 109 = 500"}
+{"user": "739 plus 74 engane?", "assistant": "739 + 74 = 813"}
+{"user": "What is 71 + 643?", "assistant": "71 + 643 = 714"}
+{"user": "518 plus 706 engane?", "assistant": "518 + 706 = 1224"}
+{"user": "447 + 805 entha?", "assistant": "447 + 805 = 1252"}
+{"user": "486 + 609 entha?", "assistant": "486 + 609 = 1095"}
+{"user": "What is 380 + 316?", "assistant": "380 + 316 = 696"}
+{"user": "823 plus 194 engane?", "assistant": "823 + 194 = 1017"}
+{"user": "What is 808 + 259?", "assistant": "808 + 259 = 1067"}
+{"user": "598 plus 317 engane?", "assistant": "598 + 317 = 915"}
+{"user": "516 + 906 entha?", "assistant": "516 + 906 = 1422"}
+{"user": "756 + 469 entha?", "assistant": "756 + 469 = 1225"}
+{"user": "What is 633 + 84?", "assistant": "633 + 84 = 717"}
+{"user": "What is 534 + 438?", "assistant": "534 + 438 = 972"}
+{"user": "What is 785 + 360?", "assistant": "785 + 360 = 1145"}
+{"user": "965 + 510 entha?", "assistant": "965 + 510 = 1475"}
+{"user": "50 plus 995 engane?", "assistant": "50 + 995 = 1045"}
+{"user": "89 plus 792 engane?", "assistant": "89 + 792 = 881"}
+{"user": "596 + 818 entha?", "assistant": "596 + 818 = 1414"}
+{"user": "358 + 721 entha?", "assistant": "358 + 721 = 1079"}
+{"user": "618 plus 518 engane?", "assistant": "618 + 518 = 1136"}
+{"user": "What is 826 + 477?", "assistant": "826 + 477 = 1303"}
+{"user": "870 + 105 entha?", "assistant": "870 + 105 = 975"}
+{"user": "495 plus 723 engane?", "assistant": "495 + 723 = 1218"}
+{"user": "76 plus 72 engane?", "assistant": "76 + 72 = 148"}
+{"user": "728 plus 327 engane?", "assistant": "728 + 327 = 1055"}
+{"user": "601 + 707 entha?", "assistant": "601 + 707 = 1308"}
+{"user": "301 + 743 entha?", "assistant": "301 + 743 = 1044"}
+{"user": "918 + 694 entha?", "assistant": "918 + 694 = 1612"}
+{"user": "33 + 973 entha?", "assistant": "33 + 973 = 1006"}
+{"user": "373 plus 182 engane?", "assistant": "373 + 182 = 555"}
+{"user": "What is 129 + 515?", "assistant": "129 + 515 = 644"}
+{"user": "233 + 796 entha?", "assistant": "233 + 796 = 1029"}
+{"user": "What is 142 + 766?", "assistant": "142 + 766 = 908"}
+{"user": "417 + 410 entha?", "assistant": "417 + 410 = 827"}
+{"user": "92 + 180 entha?", "assistant": "92 + 180 = 272"}
+{"user": "421 + 572 entha?", "assistant": "421 + 572 = 993"}
+{"user": "914 + 150 entha?", "assistant": "914 + 150 = 1064"}
+{"user": "894 + 573 entha?", "assistant": "894 + 573 = 1467"}
+{"user": "733 + 435 entha?", "assistant": "733 + 435 = 1168"}
+{"user": "709 + 915 entha?", "assistant": "709 + 915 = 1624"}
+{"user": "What is 990 + 246?", "assistant": "990 + 246 = 1236"}
+{"user": "What is 94 + 190?", "assistant": "94 + 190 = 284"}
+{"user": "What is 247 + 684?", "assistant": "247 + 684 = 931"}
+{"user": "22 plus 506 engane?", "assistant": "22 + 506 = 528"}
+{"user": "196 + 279 entha?", "assistant": "196 + 279 = 475"}
+{"user": "14 + 159 entha?", "assistant": "14 + 159 = 173"}
+{"user": "557 plus 388 engane?", "assistant": "557 + 388 = 945"}
+{"user": "What is 589 + 336?", "assistant": "589 + 336 = 925"}
+{"user": "717 plus 889 engane?", "assistant": "717 + 889 = 1606"}
+{"user": "682 minus 680?", "assistant": "682 - 680 = 2"}
+{"user": "807 - 65 entha?", "assistant": "807 - 65 = 742"}
+{"user": "971 minus 901?", "assistant": "971 - 901 = 70"}
+{"user": "867 - 582 entha?", "assistant": "867 - 582 = 285"}
+{"user": "457 - 214 entha?", "assistant": "457 - 214 = 243"}
+{"user": "156 minus 133?", "assistant": "156 - 133 = 23"}
+{"user": "What is 460 - 41?", "assistant": "460 - 41 = 419"}
+{"user": "118 - 36 entha?", "assistant": "118 - 36 = 82"}
+{"user": "216 - 38 entha?", "assistant": "216 - 38 = 178"}
+{"user": "What is 665 - 63?", "assistant": "665 - 63 = 602"}
+{"user": "What is 50 - 46?", "assistant": "50 - 46 = 4"}
+{"user": "599 - 113 entha?", "assistant": "599 - 113 = 486"}
+{"user": "What is 678 - 36?", "assistant": "678 - 36 = 642"}
+{"user": "945 minus 222?", "assistant": "945 - 222 = 723"}
+{"user": "435 minus 86?", "assistant": "435 - 86 = 349"}
+{"user": "308 minus 187?", "assistant": "308 - 187 = 121"}
+{"user": "What is 422 - 252?", "assistant": "422 - 252 = 170"}
+{"user": "168 - 134 entha?", "assistant": "168 - 134 = 34"}
+{"user": "541 - 505 entha?", "assistant": "541 - 505 = 36"}
+{"user": "What is 137 - 28?", "assistant": "137 - 28 = 109"}
+{"user": "817 minus 360?", "assistant": "817 - 360 = 457"}
+{"user": "321 minus 255?", "assistant": "321 - 255 = 66"}
+{"user": "What is 215 - 142?", "assistant": "215 - 142 = 73"}
+{"user": "260 minus 253?", "assistant": "260 - 253 = 7"}
+{"user": "420 minus 85?", "assistant": "420 - 85 = 335"}
+{"user": "606 minus 37?", "assistant": "606 - 37 = 569"}
+{"user": "What is 355 - 339?", "assistant": "355 - 339 = 16"}
+{"user": "762 minus 277?", "assistant": "762 - 277 = 485"}
+{"user": "425 - 95 entha?", "assistant": "425 - 95 = 330"}
+{"user": "840 minus 238?", "assistant": "840 - 238 = 602"}
+{"user": "604 - 524 entha?", "assistant": "604 - 524 = 80"}
+{"user": "701 minus 238?", "assistant": "701 - 238 = 463"}
+{"user": "What is 880 - 817?", "assistant": "880 - 817 = 63"}
+{"user": "875 - 255 entha?", "assistant": "875 - 255 = 620"}
+{"user": "What is 807 - 242?", "assistant": "807 - 242 = 565"}
+{"user": "580 - 514 entha?", "assistant": "580 - 514 = 66"}
+{"user": "What is 798 - 39?", "assistant": "798 - 39 = 759"}
+{"user": "859 - 296 entha?", "assistant": "859 - 296 = 563"}
+{"user": "315 minus 109?", "assistant": "315 - 109 = 206"}
+{"user": "669 - 362 entha?", "assistant": "669 - 362 = 307"}
+{"user": "877 - 750 entha?", "assistant": "877 - 750 = 127"}
+{"user": "What is 423 - 51?", "assistant": "423 - 51 = 372"}
+{"user": "154 - 68 entha?", "assistant": "154 - 68 = 86"}
+{"user": "What is 251 - 96?", "assistant": "251 - 96 = 155"}
+{"user": "544 - 11 entha?", "assistant": "544 - 11 = 533"}
+{"user": "981 - 678 entha?", "assistant": "981 - 678 = 303"}
+{"user": "What is 868 - 668?", "assistant": "868 - 668 = 200"}
+{"user": "What is 904 - 686?", "assistant": "904 - 686 = 218"}
+{"user": "981 minus 407?", "assistant": "981 - 407 = 574"}
+{"user": "818 - 214 entha?", "assistant": "818 - 214 = 604"}
+{"user": "What is 2 x 2?", "assistant": "2 x 2 = 4"}
+{"user": "What is 2 squared?", "assistant": "2 x 2 = 4"}
+{"user": "What is 2 x 3?", "assistant": "2 x 3 = 6"}
+{"user": "What is 2 x 4?", "assistant": "2 x 4 = 8"}
+{"user": "What is 2 x 5?", "assistant": "2 x 5 = 10"}
+{"user": "What is 2 x 6?", "assistant": "2 x 6 = 12"}
+{"user": "What is 2 x 7?", "assistant": "2 x 7 = 14"}
+{"user": "What is 2 x 8?", "assistant": "2 x 8 = 16"}
+{"user": "What is 2 x 9?", "assistant": "2 x 9 = 18"}
+{"user": "What is 2 x 10?", "assistant": "2 x 10 = 20"}
+{"user": "What is 2 x 11?", "assistant": "2 x 11 = 22"}
+{"user": "What is 2 x 12?", "assistant": "2 x 12 = 24"}
+{"user": "What is 2 x 13?", "assistant": "2 x 13 = 26"}
+{"user": "What is 2 x 14?", "assistant": "2 x 14 = 28"}
+{"user": "What is 2 x 15?", "assistant": "2 x 15 = 30"}
+{"user": "What is 3 x 2?", "assistant": "3 x 2 = 6"}
+{"user": "What is 3 x 3?", "assistant": "3 x 3 = 9"}
+{"user": "What is 3 squared?", "assistant": "3 x 3 = 9"}
+{"user": "What is 3 x 4?", "assistant": "3 x 4 = 12"}
+{"user": "What is 3 x 5?", "assistant": "3 x 5 = 15"}
+{"user": "What is 3 x 6?", "assistant": "3 x 6 = 18"}
+{"user": "What is 3 x 7?", "assistant": "3 x 7 = 21"}
+{"user": "What is 3 x 8?", "assistant": "3 x 8 = 24"}
+{"user": "What is 3 x 9?", "assistant": "3 x 9 = 27"}
+{"user": "What is 3 x 10?", "assistant": "3 x 10 = 30"}
+{"user": "What is 3 x 11?", "assistant": "3 x 11 = 33"}
+{"user": "What is 3 x 12?", "assistant": "3 x 12 = 36"}
+{"user": "What is 3 x 13?", "assistant": "3 x 13 = 39"}
+{"user": "What is 3 x 14?", "assistant": "3 x 14 = 42"}
+{"user": "What is 3 x 15?", "assistant": "3 x 15 = 45"}
+{"user": "What is 4 x 2?", "assistant": "4 x 2 = 8"}
+{"user": "What is 4 x 3?", "assistant": "4 x 3 = 12"}
+{"user": "What is 4 x 4?", "assistant": "4 x 4 = 16"}
+{"user": "What is 4 squared?", "assistant": "4 x 4 = 16"}
+{"user": "What is 4 x 5?", "assistant": "4 x 5 = 20"}
+{"user": "What is 4 x 6?", "assistant": "4 x 6 = 24"}
+{"user": "What is 4 x 7?", "assistant": "4 x 7 = 28"}
+{"user": "What is 4 x 8?", "assistant": "4 x 8 = 32"}
+{"user": "What is 4 x 9?", "assistant": "4 x 9 = 36"}
+{"user": "What is 4 x 10?", "assistant": "4 x 10 = 40"}
+{"user": "What is 4 x 11?", "assistant": "4 x 11 = 44"}
+{"user": "What is 4 x 12?", "assistant": "4 x 12 = 48"}
+{"user": "What is 4 x 13?", "assistant": "4 x 13 = 52"}
+{"user": "What is 4 x 14?", "assistant": "4 x 14 = 56"}
+{"user": "What is 4 x 15?", "assistant": "4 x 15 = 60"}
+{"user": "What is 5 x 2?", "assistant": "5 x 2 = 10"}
+{"user": "What is 5 x 3?", "assistant": "5 x 3 = 15"}
+{"user": "What is 5 x 4?", "assistant": "5 x 4 = 20"}
+{"user": "What is 5 x 5?", "assistant": "5 x 5 = 25"}
+{"user": "What is 5 squared?", "assistant": "5 x 5 = 25"}
+{"user": "What is 5 x 6?", "assistant": "5 x 6 = 30"}
+{"user": "What is 5 x 7?", "assistant": "5 x 7 = 35"}
+{"user": "What is 5 x 8?", "assistant": "5 x 8 = 40"}
+{"user": "What is 5 x 9?", "assistant": "5 x 9 = 45"}
+{"user": "What is 5 x 10?", "assistant": "5 x 10 = 50"}
+{"user": "What is 5 x 11?", "assistant": "5 x 11 = 55"}
+{"user": "What is 5 x 12?", "assistant": "5 x 12 = 60"}
+{"user": "What is 5 x 13?", "assistant": "5 x 13 = 65"}
+{"user": "What is 5 x 14?", "assistant": "5 x 14 = 70"}
+{"user": "What is 5 x 15?", "assistant": "5 x 15 = 75"}
+{"user": "What is 6 x 2?", "assistant": "6 x 2 = 12"}
+{"user": "What is 6 x 3?", "assistant": "6 x 3 = 18"}
+{"user": "What is 6 x 4?", "assistant": "6 x 4 = 24"}
+{"user": "What is 6 x 5?", "assistant": "6 x 5 = 30"}
+{"user": "What is 6 x 6?", "assistant": "6 x 6 = 36"}
+{"user": "What is 6 squared?", "assistant": "6 x 6 = 36"}
+{"user": "What is 6 x 7?", "assistant": "6 x 7 = 42"}
+{"user": "What is 6 x 8?", "assistant": "6 x 8 = 48"}
+{"user": "What is 6 x 9?", "assistant": "6 x 9 = 54"}
+{"user": "What is 6 x 10?", "assistant": "6 x 10 = 60"}
+{"user": "What is 6 x 11?", "assistant": "6 x 11 = 66"}
+{"user": "What is 6 x 12?", "assistant": "6 x 12 = 72"}
+{"user": "What is 6 x 13?", "assistant": "6 x 13 = 78"}
+{"user": "What is 6 x 14?", "assistant": "6 x 14 = 84"}
+{"user": "What is 6 x 15?", "assistant": "6 x 15 = 90"}
+{"user": "What is 7 x 2?", "assistant": "7 x 2 = 14"}
+{"user": "What is 7 x 3?", "assistant": "7 x 3 = 21"}
+{"user": "What is 7 x 4?", "assistant": "7 x 4 = 28"}
+{"user": "What is 7 x 5?", "assistant": "7 x 5 = 35"}
+{"user": "What is 7 x 6?", "assistant": "7 x 6 = 42"}
+{"user": "What is 7 x 7?", "assistant": "7 x 7 = 49"}
+{"user": "What is 7 squared?", "assistant": "7 x 7 = 49"}
+{"user": "What is 7 x 8?", "assistant": "7 x 8 = 56"}
+{"user": "What is 7 x 9?", "assistant": "7 x 9 = 63"}
+{"user": "What is 7 x 10?", "assistant": "7 x 10 = 70"}
+{"user": "What is 7 x 11?", "assistant": "7 x 11 = 77"}
+{"user": "What is 7 x 12?", "assistant": "7 x 12 = 84"}
+{"user": "What is 7 x 13?", "assistant": "7 x 13 = 91"}
+{"user": "What is 7 x 14?", "assistant": "7 x 14 = 98"}
+{"user": "What is 7 x 15?", "assistant": "7 x 15 = 105"}
+{"user": "What is 8 x 2?", "assistant": "8 x 2 = 16"}
+{"user": "What is 8 x 3?", "assistant": "8 x 3 = 24"}
+{"user": "What is 8 x 4?", "assistant": "8 x 4 = 32"}
+{"user": "What is 8 x 5?", "assistant": "8 x 5 = 40"}
+{"user": "What is 8 x 6?", "assistant": "8 x 6 = 48"}
+{"user": "What is 8 x 7?", "assistant": "8 x 7 = 56"}
+{"user": "What is 8 x 8?", "assistant": "8 x 8 = 64"}
+{"user": "What is 8 squared?", "assistant": "8 x 8 = 64"}
+{"user": "What is 8 x 9?", "assistant": "8 x 9 = 72"}
+{"user": "What is 8 x 10?", "assistant": "8 x 10 = 80"}
+{"user": "What is 8 x 11?", "assistant": "8 x 11 = 88"}
+{"user": "What is 8 x 12?", "assistant": "8 x 12 = 96"}
+{"user": "What is 8 x 13?", "assistant": "8 x 13 = 104"}
+{"user": "What is 8 x 14?", "assistant": "8 x 14 = 112"}
+{"user": "What is 8 x 15?", "assistant": "8 x 15 = 120"}
+{"user": "What is 9 x 2?", "assistant": "9 x 2 = 18"}
+{"user": "What is 9 x 3?", "assistant": "9 x 3 = 27"}
+{"user": "What is 9 x 4?", "assistant": "9 x 4 = 36"}
+{"user": "What is 9 x 5?", "assistant": "9 x 5 = 45"}
+{"user": "What is 9 x 6?", "assistant": "9 x 6 = 54"}
+{"user": "What is 9 x 7?", "assistant": "9 x 7 = 63"}
+{"user": "What is 9 x 8?", "assistant": "9 x 8 = 72"}
+{"user": "What is 9 x 9?", "assistant": "9 x 9 = 81"}
+{"user": "What is 9 squared?", "assistant": "9 x 9 = 81"}
+{"user": "What is 9 x 10?", "assistant": "9 x 10 = 90"}
+{"user": "What is 9 x 11?", "assistant": "9 x 11 = 99"}
+{"user": "What is 9 x 12?", "assistant": "9 x 12 = 108"}
+{"user": "What is 9 x 13?", "assistant": "9 x 13 = 117"}
+{"user": "What is 9 x 14?", "assistant": "9 x 14 = 126"}
+{"user": "What is 9 x 15?", "assistant": "9 x 15 = 135"}
+{"user": "What is 10 x 2?", "assistant": "10 x 2 = 20"}
+{"user": "What is 10 x 3?", "assistant": "10 x 3 = 30"}
+{"user": "What is 10 x 4?", "assistant": "10 x 4 = 40"}
+{"user": "What is 10 x 5?", "assistant": "10 x 5 = 50"}
+{"user": "What is 10 x 6?", "assistant": "10 x 6 = 60"}
+{"user": "What is 10 x 7?", "assistant": "10 x 7 = 70"}
+{"user": "What is 10 x 8?", "assistant": "10 x 8 = 80"}
+{"user": "What is 10 x 9?", "assistant": "10 x 9 = 90"}
+{"user": "What is 10 x 10?", "assistant": "10 x 10 = 100"}
+{"user": "What is 10 squared?", "assistant": "10 x 10 = 100"}
+{"user": "What is 10 x 11?", "assistant": "10 x 11 = 110"}
+{"user": "What is 10 x 12?", "assistant": "10 x 12 = 120"}
+{"user": "What is 10 x 13?", "assistant": "10 x 13 = 130"}
+{"user": "What is 10 x 14?", "assistant": "10 x 14 = 140"}
+{"user": "What is 10 x 15?", "assistant": "10 x 15 = 150"}
+{"user": "What is 11 x 2?", "assistant": "11 x 2 = 22"}
+{"user": "What is 11 x 3?", "assistant": "11 x 3 = 33"}
+{"user": "What is 11 x 4?", "assistant": "11 x 4 = 44"}
+{"user": "What is 11 x 5?", "assistant": "11 x 5 = 55"}
+{"user": "What is 11 x 6?", "assistant": "11 x 6 = 66"}
+{"user": "What is 11 x 7?", "assistant": "11 x 7 = 77"}
+{"user": "What is 11 x 8?", "assistant": "11 x 8 = 88"}
+{"user": "What is 11 x 9?", "assistant": "11 x 9 = 99"}
+{"user": "What is 11 x 10?", "assistant": "11 x 10 = 110"}
+{"user": "What is 11 x 11?", "assistant": "11 x 11 = 121"}
+{"user": "What is 11 squared?", "assistant": "11 x 11 = 121"}
+{"user": "What is 11 x 12?", "assistant": "11 x 12 = 132"}
+{"user": "What is 11 x 13?", "assistant": "11 x 13 = 143"}
+{"user": "What is 11 x 14?", "assistant": "11 x 14 = 154"}
+{"user": "What is 11 x 15?", "assistant": "11 x 15 = 165"}
+{"user": "What is 12 x 2?", "assistant": "12 x 2 = 24"}
+{"user": "What is 12 x 3?", "assistant": "12 x 3 = 36"}
+{"user": "What is 12 x 4?", "assistant": "12 x 4 = 48"}
+{"user": "What is 12 x 5?", "assistant": "12 x 5 = 60"}
+{"user": "What is 12 x 6?", "assistant": "12 x 6 = 72"}
+{"user": "What is 12 x 7?", "assistant": "12 x 7 = 84"}
+{"user": "What is 12 x 8?", "assistant": "12 x 8 = 96"}
+{"user": "What is 12 x 9?", "assistant": "12 x 9 = 108"}
+{"user": "What is 12 x 10?", "assistant": "12 x 10 = 120"}
+{"user": "What is 12 x 11?", "assistant": "12 x 11 = 132"}
+{"user": "What is 12 x 12?", "assistant": "12 x 12 = 144"}
+{"user": "What is 12 squared?", "assistant": "12 x 12 = 144"}
+{"user": "What is 12 x 13?", "assistant": "12 x 13 = 156"}
+{"user": "What is 12 x 14?", "assistant": "12 x 14 = 168"}
+{"user": "What is 12 x 15?", "assistant": "12 x 15 = 180"}
+{"user": "What is 13 x 2?", "assistant": "13 x 2 = 26"}
+{"user": "What is 13 x 3?", "assistant": "13 x 3 = 39"}
+{"user": "What is 13 x 4?", "assistant": "13 x 4 = 52"}
+{"user": "What is 13 x 5?", "assistant": "13 x 5 = 65"}
+{"user": "What is 13 x 6?", "assistant": "13 x 6 = 78"}
+{"user": "What is 13 x 7?", "assistant": "13 x 7 = 91"}
+{"user": "What is 13 x 8?", "assistant": "13 x 8 = 104"}
+{"user": "What is 13 x 9?", "assistant": "13 x 9 = 117"}
+{"user": "What is 13 x 10?", "assistant": "13 x 10 = 130"}
+{"user": "What is 13 x 11?", "assistant": "13 x 11 = 143"}
+{"user": "What is 13 x 12?", "assistant": "13 x 12 = 156"}
+{"user": "What is 13 x 13?", "assistant": "13 x 13 = 169"}
+{"user": "What is 13 squared?", "assistant": "13 x 13 = 169"}
+{"user": "What is 13 x 14?", "assistant": "13 x 14 = 182"}
+{"user": "What is 13 x 15?", "assistant": "13 x 15 = 195"}
+{"user": "What is 14 x 2?", "assistant": "14 x 2 = 28"}
+{"user": "What is 14 x 3?", "assistant": "14 x 3 = 42"}
+{"user": "What is 14 x 4?", "assistant": "14 x 4 = 56"}
+{"user": "What is 14 x 5?", "assistant": "14 x 5 = 70"}
+{"user": "What is 14 x 6?", "assistant": "14 x 6 = 84"}
+{"user": "What is 14 x 7?", "assistant": "14 x 7 = 98"}
+{"user": "What is 14 x 8?", "assistant": "14 x 8 = 112"}
+{"user": "What is 14 x 9?", "assistant": "14 x 9 = 126"}
+{"user": "What is 14 x 10?", "assistant": "14 x 10 = 140"}
+{"user": "What is 14 x 11?", "assistant": "14 x 11 = 154"}
+{"user": "What is 14 x 12?", "assistant": "14 x 12 = 168"}
+{"user": "What is 14 x 13?", "assistant": "14 x 13 = 182"}
+{"user": "What is 14 x 14?", "assistant": "14 x 14 = 196"}
+{"user": "What is 14 squared?", "assistant": "14 x 14 = 196"}
+{"user": "What is 14 x 15?", "assistant": "14 x 15 = 210"}
+{"user": "What is 15 x 2?", "assistant": "15 x 2 = 30"}
+{"user": "What is 15 x 3?", "assistant": "15 x 3 = 45"}
+{"user": "What is 15 x 4?", "assistant": "15 x 4 = 60"}
+{"user": "What is 15 x 5?", "assistant": "15 x 5 = 75"}
+{"user": "What is 15 x 6?", "assistant": "15 x 6 = 90"}
+{"user": "What is 15 x 7?", "assistant": "15 x 7 = 105"}
+{"user": "What is 15 x 8?", "assistant": "15 x 8 = 120"}
+{"user": "What is 15 x 9?", "assistant": "15 x 9 = 135"}
+{"user": "What is 15 x 10?", "assistant": "15 x 10 = 150"}
+{"user": "What is 15 x 11?", "assistant": "15 x 11 = 165"}
+{"user": "What is 15 x 12?", "assistant": "15 x 12 = 180"}
+{"user": "What is 15 x 13?", "assistant": "15 x 13 = 195"}
+{"user": "What is 15 x 14?", "assistant": "15 x 14 = 210"}
+{"user": "What is 15 x 15?", "assistant": "15 x 15 = 225"}
+{"user": "What is 15 squared?", "assistant": "15 x 15 = 225"}
+{"user": "What is 16 x 2?", "assistant": "16 x 2 = 32"}
+{"user": "What is 16 x 3?", "assistant": "16 x 3 = 48"}
+{"user": "What is 16 x 4?", "assistant": "16 x 4 = 64"}
+{"user": "What is 16 x 5?", "assistant": "16 x 5 = 80"}
+{"user": "What is 16 x 6?", "assistant": "16 x 6 = 96"}
+{"user": "What is 16 x 7?", "assistant": "16 x 7 = 112"}
+{"user": "What is 16 x 8?", "assistant": "16 x 8 = 128"}
+{"user": "What is 16 x 9?", "assistant": "16 x 9 = 144"}
+{"user": "What is 16 x 10?", "assistant": "16 x 10 = 160"}
+{"user": "What is 16 x 11?", "assistant": "16 x 11 = 176"}
+{"user": "What is 16 x 12?", "assistant": "16 x 12 = 192"}
+{"user": "What is 16 x 13?", "assistant": "16 x 13 = 208"}
+{"user": "What is 16 x 14?", "assistant": "16 x 14 = 224"}
+{"user": "What is 16 x 15?", "assistant": "16 x 15 = 240"}
+{"user": "33 times 66?", "assistant": "33 x 66 = 2178"}
+{"user": "53 times 22?", "assistant": "53 x 22 = 1166"}
+{"user": "61 x 70 entha?", "assistant": "61 x 70 = 4270"}
+{"user": "What is 21 x 31?", "assistant": "21 x 31 = 651"}
+{"user": "What is 27 x 14?", "assistant": "27 x 14 = 378"}
+{"user": "86 times 70?", "assistant": "86 x 70 = 6020"}
+{"user": "29 times 89?", "assistant": "29 x 89 = 2581"}
+{"user": "71 x 95 entha?", "assistant": "71 x 95 = 6745"}
+{"user": "30 times 81?", "assistant": "30 x 81 = 2430"}
+{"user": "What is 27 x 13?", "assistant": "27 x 13 = 351"}
+{"user": "94 times 24?", "assistant": "94 x 24 = 2256"}
+{"user": "What is 28 x 66?", "assistant": "28 x 66 = 1848"}
+{"user": "38 x 14 entha?", "assistant": "38 x 14 = 532"}
+{"user": "38 times 48?", "assistant": "38 x 48 = 1824"}
+{"user": "41 x 86 entha?", "assistant": "41 x 86 = 3526"}
+{"user": "44 x 80 entha?", "assistant": "44 x 80 = 3520"}
+{"user": "27 times 18?", "assistant": "27 x 18 = 486"}
+{"user": "56 times 69?", "assistant": "56 x 69 = 3864"}
+{"user": "85 x 77 entha?", "assistant": "85 x 77 = 6545"}
+{"user": "75 times 27?", "assistant": "75 x 27 = 2025"}
+{"user": "30 times 78?", "assistant": "30 x 78 = 2340"}
+{"user": "What is 13 x 67?", "assistant": "13 x 67 = 871"}
+{"user": "What is 88 x 11?", "assistant": "88 x 11 = 968"}
+{"user": "33 x 29 entha?", "assistant": "33 x 29 = 957"}
+{"user": "90 times 26?", "assistant": "90 x 26 = 2340"}
+{"user": "18 times 52?", "assistant": "18 x 52 = 936"}
+{"user": "77 times 78?", "assistant": "77 x 78 = 6006"}
+{"user": "72 times 24?", "assistant": "72 x 24 = 1728"}
+{"user": "What is 18 x 42?", "assistant": "18 x 42 = 756"}
+{"user": "What is 46 x 16?", "assistant": "46 x 16 = 736"}
+{"user": "75 times 68?", "assistant": "75 x 68 = 5100"}
+{"user": "14 x 19 entha?", "assistant": "14 x 19 = 266"}
+{"user": "52 times 89?", "assistant": "52 x 89 = 4628"}
+{"user": "What is 88 x 76?", "assistant": "88 x 76 = 6688"}
+{"user": "99 x 46 entha?", "assistant": "99 x 46 = 4554"}
+{"user": "76 x 79 entha?", "assistant": "76 x 79 = 6004"}
+{"user": "75 times 42?", "assistant": "75 x 42 = 3150"}
+{"user": "77 times 44?", "assistant": "77 x 44 = 3388"}
+{"user": "What is 36 x 68?", "assistant": "36 x 68 = 2448"}
+{"user": "64 x 26 entha?", "assistant": "64 x 26 = 1664"}
+{"user": "What is 108 / 9?", "assistant": "108 / 9 = 12"}
+{"user": "108 / 12 entha?", "assistant": "108 / 12 = 9"}
+{"user": "24 divided by 3?", "assistant": "24 / 3 = 8"}
+{"user": "What is 30 / 6?", "assistant": "30 / 6 = 5"}
+{"user": "276 / 12 entha?", "assistant": "276 / 12 = 23"}
+{"user": "What is 40 / 4?", "assistant": "40 / 4 = 10"}
+{"user": "81 divided by 9?", "assistant": "81 / 9 = 9"}
+{"user": "42 / 3 entha?", "assistant": "42 / 3 = 14"}
+{"user": "What is 92 / 4?", "assistant": "92 / 4 = 23"}
+{"user": "96 / 4 entha?", "assistant": "96 / 4 = 24"}
+{"user": "140 / 10 entha?", "assistant": "140 / 10 = 14"}
+{"user": "64 / 8 entha?", "assistant": "64 / 8 = 8"}
+{"user": "28 divided by 7?", "assistant": "28 / 7 = 4"}
+{"user": "14 / 7 entha?", "assistant": "14 / 7 = 2"}
+{"user": "160 / 10 entha?", "assistant": "160 / 10 = 16"}
+{"user": "28 / 2 entha?", "assistant": "28 / 2 = 14"}
+{"user": "210 / 10 entha?", "assistant": "210 / 10 = 21"}
+{"user": "What is 40 / 10?", "assistant": "40 / 10 = 4"}
+{"user": "What is 25 / 5?", "assistant": "25 / 5 = 5"}
+{"user": "What is 60 / 6?", "assistant": "60 / 6 = 10"}
+{"user": "184 / 8 entha?", "assistant": "184 / 8 = 23"}
+{"user": "48 divided by 8?", "assistant": "48 / 8 = 6"}
+{"user": "200 / 10 entha?", "assistant": "200 / 10 = 20"}
+{"user": "28 / 7 entha?", "assistant": "28 / 7 = 4"}
+{"user": "What is 48 / 2?", "assistant": "48 / 2 = 24"}
+{"user": "32 / 8 entha?", "assistant": "32 / 8 = 4"}
+{"user": "What is 44 / 2?", "assistant": "44 / 2 = 22"}
+{"user": "24 divided by 6?", "assistant": "24 / 6 = 4"}
+{"user": "20 / 5 entha?", "assistant": "20 / 5 = 4"}
+{"user": "What is 48 / 3?", "assistant": "48 / 3 = 16"}
+{"user": "133 / 7 entha?", "assistant": "133 / 7 = 19"}
+{"user": "What is 126 / 6?", "assistant": "126 / 6 = 21"}
+{"user": "36 divided by 2?", "assistant": "36 / 2 = 18"}
+{"user": "What is 18 / 6?", "assistant": "18 / 6 = 3"}
+{"user": "55 divided by 5?", "assistant": "55 / 5 = 11"}
+{"user": "What is 108 / 6?", "assistant": "108 / 6 = 18"}
+{"user": "96 divided by 6?", "assistant": "96 / 6 = 16"}
+{"user": "84 / 12 entha?", "assistant": "84 / 12 = 7"}
+{"user": "What is 4 / 2?", "assistant": "4 / 2 = 2"}
+{"user": "What is 190 / 10?", "assistant": "190 / 10 = 19"}
+{"user": "What is 170 / 10?", "assistant": "170 / 10 = 17"}
+{"user": "45 divided by 9?", "assistant": "45 / 9 = 5"}
+{"user": "What is 16 squared?", "assistant": "16 squared is 256"}
+{"user": "What is 17 squared?", "assistant": "17 squared is 289"}
+{"user": "What is 18 squared?", "assistant": "18 squared is 324"}
+{"user": "What is 19 squared?", "assistant": "19 squared is 361"}
+{"user": "What is 20 squared?", "assistant": "20 squared is 400"}
+{"user": "What is 21 squared?", "assistant": "21 squared is 441"}
+{"user": "What is 22 squared?", "assistant": "22 squared is 484"}
+{"user": "What is 23 squared?", "assistant": "23 squared is 529"}
+{"user": "What is 24 squared?", "assistant": "24 squared is 576"}
+{"user": "What is 25 squared?", "assistant": "25 squared is 625"}
+{"user": "What is 2 cubed?", "assistant": "2 cubed is 8"}
+{"user": "What is 3 cubed?", "assistant": "3 cubed is 27"}
+{"user": "What is 4 cubed?", "assistant": "4 cubed is 64"}
+{"user": "What is 5 cubed?", "assistant": "5 cubed is 125"}
+{"user": "What is 6 cubed?", "assistant": "6 cubed is 216"}
+{"user": "What is 7 cubed?", "assistant": "7 cubed is 343"}
+{"user": "What is 8 cubed?", "assistant": "8 cubed is 512"}
+{"user": "What is 9 cubed?", "assistant": "9 cubed is 729"}
+{"user": "What is 10 cubed?", "assistant": "10 cubed is 1000"}
+{"user": "What is 11 cubed?", "assistant": "11 cubed is 1331"}
+{"user": "What is 12 cubed?", "assistant": "12 cubed is 1728"}
+{"user": "What is the square root of 4?", "assistant": "The square root of 4 is 2"}
+{"user": "What is the square root of 9?", "assistant": "The square root of 9 is 3"}
+{"user": "What is the square root of 16?", "assistant": "The square root of 16 is 4"}
+{"user": "What is the square root of 25?", "assistant": "The square root of 25 is 5"}
+{"user": "What is the square root of 36?", "assistant": "The square root of 36 is 6"}
+{"user": "What is the square root of 49?", "assistant": "The square root of 49 is 7"}
+{"user": "What is the square root of 64?", "assistant": "The square root of 64 is 8"}
+{"user": "What is the square root of 81?", "assistant": "The square root of 81 is 9"}
+{"user": "What is the square root of 100?", "assistant": "The square root of 100 is 10"}
+{"user": "What is the square root of 121?", "assistant": "The square root of 121 is 11"}
+{"user": "What is the square root of 144?", "assistant": "The square root of 144 is 12"}
+{"user": "What is the square root of 169?", "assistant": "The square root of 169 is 13"}
+{"user": "What is the square root of 196?", "assistant": "The square root of 196 is 14"}
+{"user": "What is the square root of 225?", "assistant": "The square root of 225 is 15"}
+{"user": "What is the square root of 256?", "assistant": "The square root of 256 is 16"}
+{"user": "What is the square root of 289?", "assistant": "The square root of 289 is 17"}
+{"user": "What is the square root of 324?", "assistant": "The square root of 324 is 18"}
+{"user": "What is the square root of 361?", "assistant": "The square root of 361 is 19"}
+{"user": "What is the square root of 400?", "assistant": "The square root of 400 is 20"}
+{"user": "What is 75% of 120?", "assistant": "75% of 120 = 90"}
+{"user": "What is 75% of 150?", "assistant": "75% of 150 = 112.5"}
+{"user": "What is 50% of 1000?", "assistant": "50% of 1000 = 500"}
+{"user": "What is 30% of 200?", "assistant": "30% of 200 = 60"}
+{"user": "What is 20% of 400?", "assistant": "20% of 400 = 80"}
+{"user": "What is 15% of 60?", "assistant": "15% of 60 = 9"}
+{"user": "What is 25% of 60?", "assistant": "25% of 60 = 15"}
+{"user": "What is 80% of 400?", "assistant": "80% of 400 = 320"}
+{"user": "What is 75% of 50?", "assistant": "75% of 50 = 37.5"}
+{"user": "What is 30% of 100?", "assistant": "30% of 100 = 30"}
+{"user": "What is 5% of 1000?", "assistant": "5% of 1000 = 50"}
+{"user": "What is 12% of 20?", "assistant": "12% of 20 = 2.4"}
+{"user": "What is 10% of 300?", "assistant": "10% of 300 = 30"}
+{"user": "What is 80% of 80?", "assistant": "80% of 80 = 64"}
+{"user": "What is 30% of 50?", "assistant": "30% of 50 = 15"}
+{"user": "What is 5% of 40?", "assistant": "5% of 40 = 2"}
+{"user": "What is 75% of 1000?", "assistant": "75% of 1000 = 750"}
+{"user": "What is 30% of 1000?", "assistant": "30% of 1000 = 300"}
+{"user": "What is 50% of 300?", "assistant": "50% of 300 = 150"}
+{"user": "What is 20% of 240?", "assistant": "20% of 240 = 48"}
+{"user": "What is 15% of 400?", "assistant": "15% of 400 = 60"}
+{"user": "What is 20% of 20?", "assistant": "20% of 20 = 4"}
+{"user": "What is 40% of 50?", "assistant": "40% of 50 = 20"}
+{"user": "What is 12% of 80?", "assistant": "12% of 80 = 9.6"}
+{"user": "What is 40% of 20?", "assistant": "40% of 20 = 8"}
+{"user": "What is 20% of 100?", "assistant": "20% of 100 = 20"}
+{"user": "What is 25% of 200?", "assistant": "25% of 200 = 50"}
+{"user": "What is 5% of 80?", "assistant": "5% of 80 = 4"}
+{"user": "What is 15% of 100?", "assistant": "15% of 100 = 15"}
+{"user": "What is 25% of 120?", "assistant": "25% of 120 = 30"}
+{"user": "What is 10% of 150?", "assistant": "10% of 150 = 15"}
+{"user": "What is 20% of 200?", "assistant": "20% of 200 = 40"}
+{"user": "What is 75% of 60?", "assistant": "75% of 60 = 45"}
+{"user": "What is 15% of 200?", "assistant": "15% of 200 = 30"}
+{"user": "What is 20% of 1000?", "assistant": "20% of 1000 = 200"}
+{"user": "What is 10% of 50?", "assistant": "10% of 50 = 5"}
+{"user": "What is 30% of 240?", "assistant": "30% of 240 = 72"}
+{"user": "What is 5% of 120?", "assistant": "5% of 120 = 6"}
+{"user": "What is 20% of 300?", "assistant": "20% of 300 = 60"}
+{"user": "What is 15% of 40?", "assistant": "15% of 40 = 6"}
+{"user": "What is 60% of 200?", "assistant": "60% of 200 = 120"}
+{"user": "What is 1/2 as a decimal?", "assistant": "1/2 = 0.5"}
+{"user": "What is 1/4 as a decimal?", "assistant": "1/4 = 0.25"}
+{"user": "What is 3/4 as a decimal?", "assistant": "3/4 = 0.75"}
+{"user": "What is 1/5 as a decimal?", "assistant": "1/5 = 0.2"}
+{"user": "What is 2/5 as a decimal?", "assistant": "2/5 = 0.4"}
+{"user": "What is 1/8 as a decimal?", "assistant": "1/8 = 0.125"}
+{"user": "What is 3/8 as a decimal?", "assistant": "3/8 = 0.375"}
+{"user": "What is 1/10 as a decimal?", "assistant": "1/10 = 0.1"}
+{"user": "What is 7/10 as a decimal?", "assistant": "7/10 = 0.7"}
+{"user": "What is 1/3 as a decimal?", "assistant": "1/3 = 0.3333"}
+{"user": "What is 2/3 as a decimal?", "assistant": "2/3 = 0.6667"}
+{"user": "What is 1/20 as a decimal?", "assistant": "1/20 = 0.05"}
+{"user": "What is 2/4 + 8/10?", "assistant": "2/4 + 8/10 = 13/10"}
+{"user": "What is 3/4 + 5/6?", "assistant": "3/4 + 5/6 = 19/12"}
+{"user": "What is 3/4 + 1/2?", "assistant": "3/4 + 1/2 = 5/4"}
+{"user": "What is 1/3 + 1/2?", "assistant": "1/3 + 1/2 = 5/6"}
+{"user": "What is 4/8 + 2/3?", "assistant": "4/8 + 2/3 = 7/6"}
+{"user": "What is 1/2 + 1/2?", "assistant": "1/2 + 1/2 = 1"}
+{"user": "What is 4/6 + 1/2?", "assistant": "4/6 + 1/2 = 7/6"}
+{"user": "What is 2/3 + 2/3?", "assistant": "2/3 + 2/3 = 4/3"}
+{"user": "What is 1/3 + 2/6?", "assistant": "1/3 + 2/6 = 2/3"}
+{"user": "What is 4/5 + 7/12?", "assistant": "4/5 + 7/12 = 83/60"}
+{"user": "What is 2/3 + 1/12?", "assistant": "2/3 + 1/12 = 3/4"}
+{"user": "What is 2/5 + 2/3?", "assistant": "2/5 + 2/3 = 16/15"}
+{"user": "What is 5/6 + 5/6?", "assistant": "5/6 + 5/6 = 5/3"}
+{"user": "What is 2/4 + 1/2?", "assistant": "2/4 + 1/2 = 1"}
+{"user": "What is 11/12 + 1/6?", "assistant": "11/12 + 1/6 = 13/12"}
+{"user": "What is 3/5 + 9/12?", "assistant": "3/5 + 9/12 = 27/20"}
+{"user": "What is 4/6 + 8/12?", "assistant": "4/6 + 8/12 = 4/3"}
+{"user": "What is 2/3 + 1/5?", "assistant": "2/3 + 1/5 = 13/15"}
+{"user": "What is 5/12 + 1/2?", "assistant": "5/12 + 1/2 = 11/12"}
+{"user": "What is the LCM of 6 and 20?", "assistant": "LCM of 6 and 20 is 60"}
+{"user": "What is the GCD of 6 and 20?", "assistant": "GCD of 6 and 20 is 2"}
+{"user": "What is the LCM of 18 and 12?", "assistant": "LCM of 18 and 12 is 36"}
+{"user": "What is the GCD of 18 and 12?", "assistant": "GCD of 18 and 12 is 6"}
+{"user": "What is the LCM of 16 and 10?", "assistant": "LCM of 16 and 10 is 80"}
+{"user": "What is the GCD of 16 and 10?", "assistant": "GCD of 16 and 10 is 2"}
+{"user": "What is the LCM of 10 and 6?", "assistant": "LCM of 10 and 6 is 30"}
+{"user": "What is the GCD of 10 and 6?", "assistant": "GCD of 10 and 6 is 2"}
+{"user": "What is the LCM of 22 and 6?", "assistant": "LCM of 22 and 6 is 66"}
+{"user": "What is the GCD of 22 and 6?", "assistant": "GCD of 22 and 6 is 2"}
+{"user": "What is the LCM of 8 and 20?", "assistant": "LCM of 8 and 20 is 40"}
+{"user": "What is the GCD of 8 and 20?", "assistant": "GCD of 8 and 20 is 4"}
+{"user": "What is the LCM of 12 and 15?", "assistant": "LCM of 12 and 15 is 60"}
+{"user": "What is the GCD of 12 and 15?", "assistant": "GCD of 12 and 15 is 3"}
+{"user": "What is the LCM of 8 and 23?", "assistant": "LCM of 8 and 23 is 184"}
+{"user": "What is the GCD of 8 and 23?", "assistant": "GCD of 8 and 23 is 1"}
+{"user": "What is the LCM of 24 and 20?", "assistant": "LCM of 24 and 20 is 120"}
+{"user": "What is the GCD of 24 and 20?", "assistant": "GCD of 24 and 20 is 4"}
+{"user": "What is the LCM of 12 and 7?", "assistant": "LCM of 12 and 7 is 84"}
+{"user": "What is the GCD of 12 and 7?", "assistant": "GCD of 12 and 7 is 1"}
+{"user": "What is the LCM of 15 and 11?", "assistant": "LCM of 15 and 11 is 165"}
+{"user": "What is the GCD of 15 and 11?", "assistant": "GCD of 15 and 11 is 1"}
+{"user": "What is the LCM of 19 and 19?", "assistant": "LCM of 19 and 19 is 19"}
+{"user": "What is the GCD of 19 and 19?", "assistant": "GCD of 19 and 19 is 19"}
+{"user": "What is the LCM of 16 and 4?", "assistant": "LCM of 16 and 4 is 16"}
+{"user": "What is the GCD of 16 and 4?", "assistant": "GCD of 16 and 4 is 4"}
+{"user": "What is the LCM of 9 and 4?", "assistant": "LCM of 9 and 4 is 36"}
+{"user": "What is the GCD of 9 and 4?", "assistant": "GCD of 9 and 4 is 1"}
+{"user": "What is the LCM of 19 and 18?", "assistant": "LCM of 19 and 18 is 342"}
+{"user": "What is the GCD of 19 and 18?", "assistant": "GCD of 19 and 18 is 1"}
+{"user": "What is the average of 26, 20, 47, 10?", "assistant": "Sum = 103, average = 103 / 4 = 25.75"}
+{"user": "What is the average of 27, 23, 25, 21?", "assistant": "Sum = 96, average = 96 / 4 = 24"}
+{"user": "What is the average of 8, 22, 1, 21?", "assistant": "Sum = 52, average = 52 / 4 = 13"}
+{"user": "What is the average of 49, 22, 26, 8?", "assistant": "Sum = 105, average = 105 / 4 = 26.25"}
+{"user": "What is the average of 13, 46, 1, 48?", "assistant": "Sum = 108, average = 108 / 4 = 27"}
+{"user": "What is the average of 19, 17, 24, 5?", "assistant": "Sum = 65, average = 65 / 4 = 16.25"}
+{"user": "What is the average of 26, 25, 38, 5?", "assistant": "Sum = 94, average = 94 / 4 = 23.50"}
+{"user": "What is the average of 24, 28, 49, 18?", "assistant": "Sum = 119, average = 119 / 4 = 29.75"}
+{"user": "What is the average of 4, 18, 7, 4?", "assistant": "Sum = 33, average = 33 / 4 = 8.25"}
+{"user": "What is the average of 43, 19, 41, 10?", "assistant": "Sum = 113, average = 113 / 4 = 28.25"}
+{"user": "What is the average of 16, 18, 28, 33?", "assistant": "Sum = 95, average = 95 / 4 = 23.75"}
+{"user": "What is the average of 21, 13, 50, 24?", "assistant": "Sum = 108, average = 108 / 4 = 27"}
+{"user": "What is the average of 28, 2, 49, 41?", "assistant": "Sum = 120, average = 120 / 4 = 30"}
+{"user": "What is the average of 26, 36, 36, 14?", "assistant": "Sum = 112, average = 112 / 4 = 28"}
+{"user": "What is the average of 47, 6, 4, 47?", "assistant": "Sum = 104, average = 104 / 4 = 26"}
+{"user": "What is the average of 27, 29, 40, 49?", "assistant": "Sum = 145, average = 145 / 4 = 36.25"}
+{"user": "What is the average of 9, 42, 19, 32?", "assistant": "Sum = 102, average = 102 / 4 = 25.50"}
+{"user": "What is the average of 4, 36, 9, 11?", "assistant": "Sum = 60, average = 60 / 4 = 15"}
+{"user": "What is the average of 31, 27, 22, 19?", "assistant": "Sum = 99, average = 99 / 4 = 24.75"}
+{"user": "What is the average of 20, 17, 48, 48?", "assistant": "Sum = 133, average = 133 / 4 = 33.25"}
+{"user": "What is the simple interest on 5000 at 6% for 2 years?", "assistant": "Simple interest = P x R x T / 100 = 5000 x 6 x 2 / 100 = 600"}
+{"user": "What is the simple interest on 5000 at 6% for 5 years?", "assistant": "Simple interest = P x R x T / 100 = 5000 x 6 x 5 / 100 = 1500"}
+{"user": "What is the simple interest on 10000 at 2% for 2 years?", "assistant": "Simple interest = P x R x T / 100 = 10000 x 2 x 2 / 100 = 400"}
+{"user": "What is the simple interest on 2000 at 2% for 2 years?", "assistant": "Simple interest = P x R x T / 100 = 2000 x 2 x 2 / 100 = 80"}
+{"user": "What is the simple interest on 10000 at 8% for 2 years?", "assistant": "Simple interest = P x R x T / 100 = 10000 x 8 x 2 / 100 = 1600"}
+{"user": "What is the simple interest on 10000 at 5% for 4 years?", "assistant": "Simple interest = P x R x T / 100 = 10000 x 5 x 4 / 100 = 2000"}
+{"user": "What is the simple interest on 10000 at 4% for 5 years?", "assistant": "Simple interest = P x R x T / 100 = 10000 x 4 x 5 / 100 = 2000"}
+{"user": "What is the simple interest on 2000 at 4% for 1 years?", "assistant": "Simple interest = P x R x T / 100 = 2000 x 4 x 1 / 100 = 80"}
+{"user": "What is the simple interest on 2000 at 5% for 5 years?", "assistant": "Simple interest = P x R x T / 100 = 2000 x 5 x 5 / 100 = 500"}
+{"user": "What is the simple interest on 1000 at 5% for 2 years?", "assistant": "Simple interest = P x R x T / 100 = 1000 x 5 x 2 / 100 = 100"}
+{"user": "What is the simple interest on 5000 at 5% for 5 years?", "assistant": "Simple interest = P x R x T / 100 = 5000 x 5 x 5 / 100 = 1250"}
+{"user": "What is the simple interest on 2000 at 2% for 4 years?", "assistant": "Simple interest = P x R x T / 100 = 2000 x 2 x 4 / 100 = 160"}
+{"user": "A bus travels at 60 km/h for 5 hours. What is the distance?", "assistant": "Distance = speed x time = 60 x 5 = 300 km"}
+{"user": "A car travels at 60 km/h for 5 hours. How far does it go?", "assistant": "Distance = speed x time = 60 x 5 = 300 km"}
+{"user": "A bus travels at 100 km/h for 3 hours. What is the distance?", "assistant": "Distance = speed x time = 100 x 3 = 300 km"}
+{"user": "A car travels at 100 km/h for 3 hours. How far does it go?", "assistant": "Distance = speed x time = 100 x 3 = 300 km"}
+{"user": "A bus travels at 60 km/h for 4 hours. What is the distance?", "assistant": "Distance = speed x time = 60 x 4 = 240 km"}
+{"user": "A car travels at 60 km/h for 4 hours. How far does it go?", "assistant": "Distance = speed x time = 60 x 4 = 240 km"}
+{"user": "A bus travels at 50 km/h for 2 hours. What is the distance?", "assistant": "Distance = speed x time = 50 x 2 = 100 km"}
+{"user": "A car travels at 50 km/h for 2 hours. How far does it go?", "assistant": "Distance = speed x time = 50 x 2 = 100 km"}
+{"user": "A bus travels at 80 km/h for 4 hours. What is the distance?", "assistant": "Distance = speed x time = 80 x 4 = 320 km"}
+{"user": "A car travels at 80 km/h for 4 hours. How far does it go?", "assistant": "Distance = speed x time = 80 x 4 = 320 km"}
+{"user": "A bus travels at 40 km/h for 3 hours. What is the distance?", "assistant": "Distance = speed x time = 40 x 3 = 120 km"}
+{"user": "A car travels at 40 km/h for 3 hours. How far does it go?", "assistant": "Distance = speed x time = 40 x 3 = 120 km"}
+{"user": "A bus travels at 30 km/h for 4 hours. What is the distance?", "assistant": "Distance = speed x time = 30 x 4 = 120 km"}
+{"user": "A car travels at 30 km/h for 4 hours. How far does it go?", "assistant": "Distance = speed x time = 30 x 4 = 120 km"}
+{"user": "A bus travels at 40 km/h for 5 hours. What is the distance?", "assistant": "Distance = speed x time = 40 x 5 = 200 km"}
+{"user": "A car travels at 40 km/h for 5 hours. How far does it go?", "assistant": "Distance = speed x time = 40 x 5 = 200 km"}
+{"user": "A bus travels at 30 km/h for 3 hours. What is the distance?", "assistant": "Distance = speed x time = 30 x 3 = 90 km"}
+{"user": "A car travels at 30 km/h for 3 hours. How far does it go?", "assistant": "Distance = speed x time = 30 x 3 = 90 km"}
+{"user": "What is the area of a rectangle with length 4 and width 16?", "assistant": "Area = length x width = 4 x 16 = 64"}
+{"user": "What is the perimeter of a rectangle with length 4 and width 16?", "assistant": "Perimeter = 2 x (length + width) = 2 x (4 + 16) = 40"}
+{"user": "What is the area of a rectangle with length 18 and width 18?", "assistant": "Area = length x width = 18 x 18 = 324"}
+{"user": "What is the perimeter of a rectangle with length 18 and width 18?", "assistant": "Perimeter = 2 x (length + width) = 2 x (18 + 18) = 72"}
+{"user": "What is the area of a rectangle with length 3 and width 5?", "assistant": "Area = length x width = 3 x 5 = 15"}
+{"user": "What is the perimeter of a rectangle with length 3 and width 5?", "assistant": "Perimeter = 2 x (length + width) = 2 x (3 + 5) = 16"}
+{"user": "What is the area of a rectangle with length 15 and width 19?", "assistant": "Area = length x width = 15 x 19 = 285"}
+{"user": "What is the perimeter of a rectangle with length 15 and width 19?", "assistant": "Perimeter = 2 x (length + width) = 2 x (15 + 19) = 68"}
+{"user": "What is the area of a rectangle with length 17 and width 17?", "assistant": "Area = length x width = 17 x 17 = 289"}
+{"user": "What is the perimeter of a rectangle with length 17 and width 17?", "assistant": "Perimeter = 2 x (length + width) = 2 x (17 + 17) = 68"}
+{"user": "What is the area of a rectangle with length 10 and width 6?", "assistant": "Area = length x width = 10 x 6 = 60"}
+{"user": "What is the perimeter of a rectangle with length 10 and width 6?", "assistant": "Perimeter = 2 x (length + width) = 2 x (10 + 6) = 32"}
+{"user": "What is the area of a rectangle with length 10 and width 7?", "assistant": "Area = length x width = 10 x 7 = 70"}
+{"user": "What is the perimeter of a rectangle with length 10 and width 7?", "assistant": "Perimeter = 2 x (length + width) = 2 x (10 + 7) = 34"}
+{"user": "What is the area of a rectangle with length 7 and width 19?", "assistant": "Area = length x width = 7 x 19 = 133"}
+{"user": "What is the perimeter of a rectangle with length 7 and width 19?", "assistant": "Perimeter = 2 x (length + width) = 2 x (7 + 19) = 52"}
+{"user": "What is the area of a rectangle with length 6 and width 17?", "assistant": "Area = length x width = 6 x 17 = 102"}
+{"user": "What is the perimeter of a rectangle with length 6 and width 17?", "assistant": "Perimeter = 2 x (length + width) = 2 x (6 + 17) = 46"}
+{"user": "What is the area of a rectangle with length 5 and width 20?", "assistant": "Area = length x width = 5 x 20 = 100"}
+{"user": "What is the perimeter of a rectangle with length 5 and width 20?", "assistant": "Perimeter = 2 x (length + width) = 2 x (5 + 20) = 50"}
+{"user": "What is the area of a rectangle with length 4 and width 3?", "assistant": "Area = length x width = 4 x 3 = 12"}
+{"user": "What is the perimeter of a rectangle with length 4 and width 3?", "assistant": "Perimeter = 2 x (length + width) = 2 x (4 + 3) = 14"}
+{"user": "What is the area of a rectangle with length 7 and width 10?", "assistant": "Area = length x width = 7 x 10 = 70"}
+{"user": "What is the perimeter of a rectangle with length 7 and width 10?", "assistant": "Perimeter = 2 x (length + width) = 2 x (7 + 10) = 34"}
+{"user": "What is the circumference of a circle with radius 7? Use pi = 22/7.", "assistant": "Circumference = 2 x pi x r = 2 x 22/7 x 7 = 44"}
+{"user": "What is the area of a circle with radius 7? Use pi = 22/7.", "assistant": "Area = pi x r x r = 22/7 x 7 x 7 = 154"}
+{"user": "What is the circumference of a circle with radius 14? Use pi = 22/7.", "assistant": "Circumference = 2 x pi x r = 2 x 22/7 x 14 = 88"}
+{"user": "What is the area of a circle with radius 14? Use pi = 22/7.", "assistant": "Area = pi x r x r = 22/7 x 14 x 14 = 616"}
+{"user": "What is the circumference of a circle with radius 21? Use pi = 22/7.", "assistant": "Circumference = 2 x pi x r = 2 x 22/7 x 21 = 132"}
+{"user": "What is the area of a circle with radius 21? Use pi = 22/7.", "assistant": "Area = pi x r x r = 22/7 x 21 x 21 = 1386"}
+{"user": "Solve 2x + 24 = 46", "assistant": "2x = 46 - 24 = 22, so x = 11"}
+{"user": "Solve 6x + 22 = 40", "assistant": "6x = 40 - 22 = 18, so x = 3"}
+{"user": "Solve 6x + 22 = 76", "assistant": "6x = 76 - 22 = 54, so x = 9"}
+{"user": "Solve 8x + 26 = 122", "assistant": "8x = 122 - 26 = 96, so x = 12"}
+{"user": "Solve 3x + 4 = 10", "assistant": "3x = 10 - 4 = 6, so x = 2"}
+{"user": "Solve 6x + 20 = 74", "assistant": "6x = 74 - 20 = 54, so x = 9"}
+{"user": "Solve 5x + 10 = 45", "assistant": "5x = 45 - 10 = 35, so x = 7"}
+{"user": "Solve 5x + 2 = 52", "assistant": "5x = 52 - 2 = 50, so x = 10"}
+{"user": "Solve 2x + 11 = 29", "assistant": "2x = 29 - 11 = 18, so x = 9"}
+{"user": "Solve 9x + 12 = 57", "assistant": "9x = 57 - 12 = 45, so x = 5"}
+{"user": "Solve 5x + 18 = 58", "assistant": "5x = 58 - 18 = 40, so x = 8"}
+{"user": "Solve 5x + 9 = 54", "assistant": "5x = 54 - 9 = 45, so x = 9"}
+{"user": "Solve 2x + 24 = 38", "assistant": "2x = 38 - 24 = 14, so x = 7"}
+{"user": "Solve 6x + 2 = 8", "assistant": "6x = 8 - 2 = 6, so x = 1"}
+{"user": "Solve 5x + 30 = 70", "assistant": "5x = 70 - 30 = 40, so x = 8"}
+{"user": "Solve 8x + 10 = 26", "assistant": "8x = 26 - 10 = 16, so x = 2"}
+{"user": "Solve 5x + 15 = 70", "assistant": "5x = 70 - 15 = 55, so x = 11"}
+{"user": "Solve 7x + 17 = 45", "assistant": "7x = 45 - 17 = 28, so x = 4"}
+{"user": "Solve 2x + 12 = 36", "assistant": "2x = 36 - 12 = 24, so x = 12"}
+{"user": "Solve 8x + 23 = 71", "assistant": "8x = 71 - 23 = 48, so x = 6"}
+{"user": "Solve 8x + 2 = 34", "assistant": "8x = 34 - 2 = 32, so x = 4"}
+{"user": "Solve 6x + 29 = 101", "assistant": "6x = 101 - 29 = 72, so x = 12"}
+{"user": "Solve 3x + 17 = 29", "assistant": "3x = 29 - 17 = 12, so x = 4"}
+{"user": "Solve 5x + 26 = 51", "assistant": "5x = 51 - 26 = 25, so x = 5"}
+{"user": "Solve 5x + 16 = 36", "assistant": "5x = 36 - 16 = 20, so x = 4"}
+{"user": "What is the derivative of x?", "assistant": "d/dx of x is 1"}
+{"user": "What is the derivative of x^2?", "assistant": "d/dx of x^2 is 2x^1"}
+{"user": "What is the derivative of x^3?", "assistant": "d/dx of x^3 is 3x^2"}
+{"user": "What is the derivative of x^4?", "assistant": "d/dx of x^4 is 4x^3"}
+{"user": "What is the derivative of x^5?", "assistant": "d/dx of x^5 is 5x^4"}
+{"user": "What is the derivative of x^6?", "assistant": "d/dx of x^6 is 6x^5"}
+{"user": "What is the integral of x^1?", "assistant": "Integral of x^1 dx = x^2 / 2 + C"}
+{"user": "What is the integral of x^2?", "assistant": "Integral of x^2 dx = x^3 / 3 + C"}
+{"user": "What is the integral of x^3?", "assistant": "Integral of x^3 dx = x^4 / 4 + C"}
+{"user": "What is 5% of 6% of 100?", "assistant": "5% of 6% of 100 = 0.3"}
+{"user": "What is 6% of 3% of 100?", "assistant": "6% of 3% of 100 = 0.18"}
+{"user": "What is 11% of 9% of 100?", "assistant": "11% of 9% of 100 = 0.99"}
+{"user": "What is 11% of 4% of 100?", "assistant": "11% of 4% of 100 = 0.44"}
+{"user": "What is 5% of 9% of 100?", "assistant": "5% of 9% of 100 = 0.45"}
+{"user": "What is 8% of 12% of 100?", "assistant": "8% of 12% of 100 = 0.96"}
+{"user": "What is 2% of 11% of 100?", "assistant": "2% of 11% of 100 = 0.22"}
+{"user": "What is 4% of 8% of 100?", "assistant": "4% of 8% of 100 = 0.32"}
+{"user": "What is 2% of 5% of 100?", "assistant": "2% of 5% of 100 = 0.1"}
+{"user": "What is 2% of 2% of 100?", "assistant": "2% of 2% of 100 = 0.04"}
+{"user": "What comes next: 2, 4, 8, 16?", "assistant": "Each term is multiplied by 2, so next is 32"}
+{"user": "What comes next: 3, 6, 12, 24?", "assistant": "Each term is multiplied by 2, so next is 48"}
+{"user": "What comes next: 1, 3, 9, 27?", "assistant": "Each term is multiplied by 3, so next is 81"}
+{"user": "What comes next: 5, 10, 20, 40?", "assistant": "Each term is multiplied by 2, so next is 80"}
+{"user": "What comes next: 2, 5, 8, 11, 14?", "assistant": "Each term adds 3, so next is 17"}
+{"user": "What comes next: 5, 9, 13, 17, 21?", "assistant": "Each term adds 4, so next is 25"}
+{"user": "What comes next: 10, 17, 24, 31, 38?", "assistant": "Each term adds 7, so next is 45"}
+{"user": "A bag has 3 red and 2 blue balls. What is the probability of drawing red?", "assistant": "Probability = 3 / (3 + 2) = 3/5 = 0.6"}
+{"user": "What is the probability of getting heads on a fair coin?", "assistant": "There are 2 outcomes and 1 is heads, so probability = 1/2 = 0.5"}
+{"user": "What is 5 factorial?", "assistant": "5! = 5 x 4 x 3 x 2 x 1 = 120"}
+{"user": "What is 6 factorial?", "assistant": "6! = 6 x 5 x 4 x 3 x 2 x 1 = 720"}
+{"user": "How many ways to arrange 3 different books?", "assistant": "3! = 3 x 2 x 1 = 6 ways"}
+{"user": "What is 10 choose 2?", "assistant": "10 choose 2 = 10 x 9 / 2 = 45"}
+{"user": "What is a prime number?", "assistant": "A prime number has exactly two divisors: 1 and itself. 2, 3, 5, 7 and 11 are prime; 1 and 4 are not."}
+{"user": "What is a composite number?", "assistant": "A composite number has more than two divisors. 4, 6, 8, 9 and 10 are composite."}
+{"user": "What is an even number?", "assistant": "An even number is divisible by 2 without remainder, like 2, 4, 6, 8. An odd number like 1, 3, 5 leaves remainder 1."}
+{"user": "What is a rational number?", "assistant": "A rational number can be written as p/q where p and q are integers and q is not zero. 1/2 and 0.75 are rational."}
+{"user": "What is an irrational number?", "assistant": "An irrational number cannot be written as a simple fraction. pi and the square root of 2 are irrational."}
+{"user": "What is an integer?", "assistant": "An integer is a whole number with no fractional part: ..., -2, -1, 0, 1, 2, ..."}
+{"user": "What is place value?", "assistant": "Place value is the value of a digit based on its position. In 352, 3 means 300, 5 means 50 and 2 means 2."}
+{"user": "What is the order of operations?", "assistant": "BODMAS: Brackets, Orders, Division and Multiplication, then Addition and Subtraction."}
+{"user": "What is a variable in algebra?", "assistant": "A variable is a letter that stands for an unknown number, like x in 2x + 3 = 11."}
+{"user": "What is an expression?", "assistant": "An expression is numbers and variables joined by operations, like 3x + 5. It has no equals sign."}
+{"user": "What is an equation?", "assistant": "An equation says two expressions are equal, like 3x + 5 = 11. You solve it to find the unknown."}
+{"user": "What is a coefficient?", "assistant": "A coefficient is the number multiplying a variable. In 7x, 7 is the coefficient of x."}
+{"user": "What is a function?", "assistant": "A function maps each input to exactly one output. f(x) = x + 2 gives f(3) = 5."}
+{"user": "What is a quadratic equation?", "assistant": "A quadratic equation has the form ax^2 + bx + c = 0 with a not zero. Solutions: x = (-b +- sqrt(b^2 - 4ac)) / 2a."}
+{"user": "What is the quadratic formula?", "assistant": "x = (-b +- sqrt(b^2 - 4ac)) / 2a solves ax^2 + bx + c = 0."}
+{"user": "What is the discriminant?", "assistant": "For ax^2 + bx + c = 0, the discriminant is b^2 - 4ac. Positive means two real roots, zero means one, negative means complex roots."}
+{"user": "What is a linear equation?", "assistant": "A linear equation has variables only to the first power, like y = 2x + 3. Its graph is a straight line."}
+{"user": "What is slope?", "assistant": "Slope is rise over run: (y2 - y1) / (x2 - x1). For y = mx + c, m is the slope."}
+{"user": "What is the distance formula?", "assistant": "Distance between (x1, y1) and (x2, y2) is sqrt((x2 - x1)^2 + (y2 - y1)^2)."}
+{"user": "What is the midpoint formula?", "assistant": "Midpoint of (x1, y1) and (x2, y2) is ((x1 + x2)/2, (y1 + y2)/2)."}
+{"user": "What is Pythagoras theorem?", "assistant": "In a right triangle, a^2 + b^2 = c^2 where c is the hypotenuse. Example: 3^2 + 4^2 = 5^2."}
+{"user": "What is a right angle?", "assistant": "A right angle is exactly 90 degrees. A straight line is 180 degrees and a full turn is 360 degrees."}
+{"user": "What is an acute angle?", "assistant": "An acute angle is less than 90 degrees. An obtuse angle is between 90 and 180 degrees."}
+{"user": "What is a triangle's angle sum?", "assistant": "The three angles of a triangle always add up to 180 degrees."}
+{"user": "What is a quadrilateral's angle sum?", "assistant": "The four angles of a quadrilateral add up to 360 degrees."}
+{"user": "What is the area of a triangle?", "assistant": "Area of a triangle = 1/2 x base x height."}
+{"user": "What is the area of a circle?", "assistant": "Area of a circle = pi x r x r, where r is the radius."}
+{"user": "What is the volume of a cube?", "assistant": "Volume of a cube = side x side x side = side^3."}
+{"user": "What is the volume of a cylinder?", "assistant": "Volume of a cylinder = pi x r^2 x h."}
+{"user": "What is volume and capacity?", "assistant": "Volume is the space an object takes. 1 litre = 1000 millilitres and 1 cubic metre = 1000 litres."}
+{"user": "What is a ratio?", "assistant": "A ratio compares two quantities, like 2:3. It can be simplified like a fraction."}
+{"user": "What is a proportion?", "assistant": "A proportion says two ratios are equal, like 2/4 = 1/2. Cross multiply to check."}
+{"user": "What is a percentage?", "assistant": "A percentage is a fraction out of 100. 25% = 25/100 = 0.25."}
+{"user": "What is a decimal?", "assistant": "A decimal uses place values below 1: 0.5 is five tenths, 0.25 is twenty-five hundredths."}
+{"user": "What is absolute value?", "assistant": "Absolute value is distance from zero, always non-negative. |5| = 5 and |-5| = 5."}
+{"user": "What is a set?", "assistant": "A set is a collection of distinct objects. The set of vowels is {a, e, i, o, u}."}
+{"user": "What is a union of sets?", "assistant": "Union A U B contains everything in A or B. Example: {1,2} U {2,3} = {1,2,3}."}
+{"user": "What is an intersection of sets?", "assistant": "Intersection A n B contains only common elements. {1,2} n {2,3} = {2}."}
+{"user": "What is a subset?", "assistant": "A subset contains only elements of another set. {1,2} is a subset of {1,2,3}."}
+{"user": "What is a matrix?", "assistant": "A matrix is a rectangular array of numbers in rows and columns. A 2x2 matrix has 2 rows and 2 columns."}
+{"user": "What is matrix multiplication?", "assistant": "Multiply rows of the first matrix by columns of the second. For 2x2 matrices, Cij = ai1 x b1j + ai2 x b2j."}
+{"user": "What is a determinant?", "assistant": "For a 2x2 matrix [[a, b], [c, d]], determinant = ad - bc."}
+{"user": "What is a vector?", "assistant": "A vector has magnitude and direction, like (3, 4). Its magnitude is sqrt(3^2 + 4^2) = 5."}
+{"user": "What is a dot product?", "assistant": "Dot product of (a, b) and (c, d) is ac + bd. It measures how much two vectors point the same way."}
+{"user": "What is a cross product?", "assistant": "Cross product of two 3D vectors gives a vector perpendicular to both."}
+{"user": "What is an eigenvalue?", "assistant": "An eigenvalue lambda satisfies A v = lambda v for a non-zero vector v. It shows how the matrix scales that direction."}
+{"user": "What is a derivative?", "assistant": "A derivative is the rate of change of a function. The derivative of x^2 is 2x and of x^3 is 3x^2."}
+{"user": "What is the power rule?", "assistant": "For f(x) = x^n, derivative = n x^(n - 1). Example: derivative of x^5 is 5x^4."}
+{"user": "What is a partial derivative?", "assistant": "A partial derivative is the derivative with respect to one variable while the others stay fixed."}
+{"user": "What is the chain rule?", "assistant": "Derivative of f(g(x)) is f'(g(x)) x g'(x). Example: d/dx of (2x + 1)^2 = 2(2x + 1) x 2 = 4(2x + 1)."}
+{"user": "What is the product rule?", "assistant": "Derivative of u v is u'v + uv'."}
+{"user": "What is the quotient rule?", "assistant": "Derivative of u / v is (u'v - uv') / v^2."}
+{"user": "What is an integral?", "assistant": "An integral finds the area under a curve. The integral of x is x^2 / 2 + C."}
+{"user": "What is the indefinite integral?", "assistant": "The indefinite integral gives a family of functions plus C. Integral of x^2 dx = x^3 / 3 + C."}
+{"user": "What is a definite integral?", "assistant": "A definite integral gives a number: the area between limits. Integral of x from 0 to 2 is 2."}
+{"user": "What is integration by parts?", "assistant": "Integral of u dv = uv - integral of v du. It is the reverse of the product rule."}
+{"user": "What is a limit?", "assistant": "A limit is the value a function approaches as the input approaches a point. lim x->2 of x^2 is 4."}
+{"user": "What is continuity?", "assistant": "A function is continuous at a point if the limit equals the function value there, with no jump or hole."}
+{"user": "What is a Taylor series?", "assistant": "A Taylor series writes a function as an infinite sum of terms from its derivatives at a point. e^x = 1 + x + x^2/2! + x^3/3! + ..."}
+{"user": "What is a differential equation?", "assistant": "A differential equation has derivatives as unknowns. dy/dx = 2x has solution y = x^2 + C."}
+{"user": "What is a logarithm?", "assistant": "A logarithm answers what power gives a number. log10 of 1000 is 3 because 10^3 = 1000."}
+{"user": "What is a natural logarithm?", "assistant": "ln is logarithm with base e (about 2.718). ln(e) = 1 and ln(1) = 0."}
+{"user": "What is a prime factorisation?", "assistant": "Writing a number as a product of primes. 12 = 2 x 2 x 3."}
+{"user": "What is modulo?", "assistant": "Modulo gives the remainder. 17 mod 5 = 2 because 17 = 3 x 5 + 2."}
+{"user": "What is a permutation?", "assistant": "A permutation is an arrangement where order matters. nPr = n! / (n - r)!."}
+{"user": "What is a combination?", "assistant": "A combination is a selection where order does not matter. nCr = n! / (r! (n - r)!)."}
+{"user": "What is the binomial theorem?", "assistant": "(a + b)^n = sum of nCr a^(n-r) b^r for r from 0 to n."}
+{"user": "What is an arithmetic progression?", "assistant": "An arithmetic progression adds a fixed difference each step, like 2, 5, 8, 11. nth term = a + (n - 1)d."}
+{"user": "What is a geometric progression?", "assistant": "A geometric progression multiplies by a fixed ratio each step, like 3, 6, 12, 24. nth term = a r^(n-1)."}
+{"user": "What is the sum of an arithmetic series?", "assistant": "Sum = n/2 x (first + last). For 1 + 2 + ... + 100 it is 5050."}
+{"user": "What is the sum of a geometric series?", "assistant": "For ratio r not 1, sum = a(1 - r^n) / (1 - r)."}
+{"user": "What is a complex number?", "assistant": "A complex number is a + bi where i^2 = -1. 3 + 4i has real part 3 and imaginary part 4."}
+{"user": "What is the modulus of a complex number?", "assistant": "For a + bi, modulus = sqrt(a^2 + b^2). For 3 + 4i it is 5."}
+{"user": "What is trigonometry?", "assistant": "Trigonometry studies angles and sides. In a right triangle: sin = opposite/hypotenuse, cos = adjacent/hypotenuse, tan = opposite/adjacent."}
+{"user": "What is sine of 90 degrees?", "assistant": "sin 90 degrees = 1."}
+{"user": "What is cosine of 0 degrees?", "assistant": "cos 0 degrees = 1."}
+{"user": "What is the sine rule?", "assistant": "a / sin A = b / sin B = c / sin C for any triangle."}
+{"user": "What is the cosine rule?", "assistant": "c^2 = a^2 + b^2 - 2ab cos C for any triangle."}
+{"user": "What is a radian?", "assistant": "A radian is the angle made by an arc equal to the radius. 180 degrees = pi radians."}
+{"user": "What is statistics?", "assistant": "Statistics is collecting, summarising and interpreting data."}
+{"user": "What is the mean?", "assistant": "The mean is the sum of values divided by how many there are. Mean of 2, 4, 6 is 4."}
+{"user": "What is the median?", "assistant": "The median is the middle value when sorted. Median of 1, 3, 7 is 3."}
+{"user": "What is the mode?", "assistant": "The mode is the most frequent value. Mode of 2, 2, 5 is 2."}
+{"user": "What is range in statistics?", "assistant": "Range = largest value - smallest value."}
+{"user": "What is standard deviation?", "assistant": "Standard deviation measures how spread out data is from the mean. Small means close together."}
+{"user": "What is variance?", "assistant": "Variance is the average of squared differences from the mean. Standard deviation is its square root."}
+{"user": "What is probability?", "assistant": "Probability is the chance of an event: favourable outcomes / total outcomes. It is between 0 and 1."}
+{"user": "What is Bayes theorem?", "assistant": "P(A|B) = P(B|A) x P(A) / P(B). It updates a probability with new evidence."}
+{"user": "What is a graph in maths?", "assistant": "A graph is points (vertices) connected by lines (edges). Graph theory studies such structures."}
+{"user": "What is a binary number?", "assistant": "Binary uses only 0 and 1. 1010 in binary is 10 in decimal."}
+{"user": "What is a hexadecimal number?", "assistant": "Hexadecimal uses 0-9 and A-F. 0xFF is 255 in decimal."}
+{"user": "What is a rational expression?", "assistant": "A rational expression is a ratio of two polynomials, like (x + 1) / (x - 2)."}
+{"user": "What is an inequality?", "assistant": "An inequality compares expressions with <, >, <= or >=. 2x < 8 gives x < 4."}
+{"user": "What is a system of equations?", "assistant": "Two or more equations with the same variables. Solve them together to find the common values."}
+{"user": "What is a polynomial?", "assistant": "A polynomial is a sum of terms with non-negative integer powers, like 3x^3 - 2x + 7."}
+{"user": "What is the degree of a polynomial?", "assistant": "The degree is the highest power of the variable. 3x^3 - 2x + 7 has degree 3."}
+{"user": "What is a surd?", "assistant": "A surd is an irrational root, like sqrt(2) or sqrt(3)."}
+{"user": "What is rationalising the denominator?", "assistant": "Multiply top and bottom by the conjugate. 1/sqrt(2) becomes sqrt(2)/2."}
+{"user": "What is a function domain?", "assistant": "The domain is all allowed inputs of a function. For 1/x, x cannot be 0."}
+{"user": "What is a function range?", "assistant": "The range is all possible outputs. For f(x) = x^2 the range is y >= 0."}
+{"user": "What is an inverse function?", "assistant": "An inverse function undoes the original. If f(x) = 2x + 1, its inverse is (x - 1) / 2."}
+{"user": "What is an asymptote?", "assistant": "An asymptote is a line a curve approaches but never touches. y = 1/x has asymptotes x = 0 and y = 0."}
+{"user": "What is a parabola?", "assistant": "A parabola is the graph of a quadratic, y = ax^2 + bx + c. It is U shaped."}
+{"user": "What is a vertex of a parabola?", "assistant": "The turning point. For y = ax^2 + bx + c, x = -b / 2a."}
+{"user": "What is a circle equation?", "assistant": "(x - h)^2 + (y - k)^2 = r^2 is a circle with centre (h, k) and radius r."}
+{"user": "What is a conic section?", "assistant": "A curve made by cutting a cone: circle, ellipse, parabola or hyperbola."}
+{"user": "What is an arithmetic mean?", "assistant": "The average: add all values and divide by the count."}
+{"user": "What is a geometric mean?", "assistant": "Geometric mean of n numbers is the nth root of their product. For 4 and 9 it is 6."}
+{"user": "What is the harmonic mean?", "assistant": "Harmonic mean of n numbers is n divided by the sum of their reciprocals."}
+{"user": "What is an approximation?", "assistant": "A value close to the exact answer. 3.14 is an approximation of pi."}
+{"user": "What is rounding?", "assistant": "Rounding keeps a number close to a chosen place. 3.67 rounded to one decimal is 3.7."}
+{"user": "What is scientific notation?", "assistant": "Numbers are written as a x 10^n with 1 <= a < 10. 2500 = 2.5 x 10^3."}
+{"user": "What is unit conversion?", "assistant": "Changing units with ratios. 1 km = 1000 m, 1 hour = 60 minutes, 1 kg = 1000 g."}
+{"user": "What is speed?", "assistant": "Speed = distance / time. A car covering 120 km in 2 hours has speed 60 km/h."}
+{"user": "What is acceleration?", "assistant": "Acceleration is change in velocity over time. Unit: m/s^2."}
+{"user": "What is force?", "assistant": "Force = mass x acceleration. Unit: newton."}
+{"user": "What is density?", "assistant": "Density = mass / volume. Unit: kg/m^3 or g/cm^3."}
+{"user": "What is significant figures?", "assistant": "Significant figures are the meaningful digits in a measurement. 0.00420 has three."}
+{"user": "What is a proof?", "assistant": "A proof is a logical argument that a statement is true from definitions and known results."}
+{"user": "What is mathematical induction?", "assistant": "To prove for all n: show for n = 1, assume for n = k, then prove for n = k + 1."}
+{"user": "What is contradiction in a proof?", "assistant": "Assume the opposite, show it leads to a false statement, so the original must be true."}
+{"user": "What is a counterexample?", "assistant": "A single case that disproves a statement. 2 is a counterexample to all primes are odd."}
+{"user": "Oru pen 15 rupaykku 4 ennam vangichal total ethra?", "assistant": "15 x 4 = 60. Total 60 roopa aanu."}
+{"user": "Njan 200 roopa koduthu 65 roopakku oru book vangichu. Baakki ethra?", "assistant": "200 - 65 = 135. Baakki 135 roopa aanu."}
+{"user": "2x = 10 aayal x ethra?", "assistant": "x = 10 / 2 = 5."}
+{"user": "3x + 2 = 11 aayal x ethra?", "assistant": "3x = 11 - 2 = 9, so x = 3."}
+{"user": "50% of 80 entha?", "assistant": "80 / 2 = 40. 50% of 80 = 40."}
+{"user": "10% of 500 entha?", "assistant": "500 / 10 = 50. 10% of 500 = 50."}
+{"user": "Oru classil 30 kutti undu, 6 peru absent aanu. Ethra peru present?", "assistant": "30 - 6 = 24. 24 peru present aanu."}
+{"user": "Train 60 km/h speedil 3 manikoor sancharichal distance ethra?", "assistant": "Distance = 60 x 3 = 180 km."}
+{"user": "12inte square etha?", "assistant": "12 x 12 = 144."}
+{"user": "9inte square root etha?", "assistant": "9inte square root 3 aanu."}
+{"user": "Oru rectangle length 8, width 5. Area ethra?", "assistant": "Area = 8 x 5 = 40 square units."}
+{"user": "Oru triangle base 10, height 6. Area ethra?", "assistant": "Area = 1/2 x 10 x 6 = 30 square units."}
+{"user": "Averages of 4, 8, 12 entha?", "assistant": "Sum = 24, count = 3, average = 24 / 3 = 8."}
+{"user": "LCM of 4 and 6 entha?", "assistant": "LCM of 4 and 6 = 12."}
+{"user": "GCD of 12 and 18 entha?", "assistant": "GCD of 12 and 18 = 6."}
+{"user": "Simple interest on 1000 roopa at 5% for 2 years?", "assistant": "Interest = 1000 x 5 x 2 / 100 = 100 roopa."}
+{"user": "Oru book 80 roopakku, discount 25%. Final price ethra?", "assistant": "Discount = 80 x 25 / 100 = 20. Final price = 80 - 20 = 60 roopa."}
+{"user": "Derivative of x^2 entha?", "assistant": "Derivative of x^2 is 2x."}
+{"user": "Integral of x entha?", "assistant": "Integral of x dx = x^2 / 2 + C."}
+{"user": "Log10 of 100 entha?", "assistant": "100 = 10^2, so log10 of 100 = 2."}
+{"user": "Decimal 0.5 entha fraction?", "assistant": "0.5 = 1/2."}
+{"user": "3/4 decimal entha?", "assistant": "3/4 = 0.75."}
+{"user": "25% fraction entha?", "assistant": "25% = 25/100 = 1/4."}
+{"user": "2, 4, 6, 8, next entha?", "assistant": "Each term adds 2, so next is 10."}
+{"user": "3, 6, 12, 24, next entha?", "assistant": "Each term doubles, so next is 48."}
+{"user": "5 factorial entha?", "assistant": "5! = 5 x 4 x 3 x 2 x 1 = 120."}
+{"user": "Oru coin toss cheythal head kittan probability ethra?", "assistant": "Total 2 outcomes, head 1. Probability = 1/2 = 0.5."}
+{"user": "Pythagoras theorem entha?", "assistant": "Right triangleil a^2 + b^2 = c^2, ithil c hypotenuse aanu."}
+{"user": "Triangle angle sum entha?", "assistant": "Triangleinte 3 angle koode 180 degree aanu."}
+{"user": "Circle area formula entha?", "assistant": "Circle area = pi x r x r."}
+{"user": "Simple interest formula entha?", "assistant": "Simple interest = P x R x T / 100."}
+{"user": "Speed = distance / time. Athu entha?", "assistant": "Speed ennal distance divided by time. 120 km in 2 hours = 60 km/h."}
+{"user": "Prime number entha?", "assistant": "Prime numberinu exactly 2 divisors mathram: 1 and itself. 2, 3, 5, 7 prime aanu."}
+{"user": "Njan 1000 roopa 10% interestil 1 kollam vechal ethra kittum?", "assistant": "Interest = 1000 x 10 x 1 / 100 = 100 roopa."}
+{"user": "Oru roominte length 4m, width 3m. Area ethra?", "assistant": "Area = 4 x 3 = 12 square metre."}
+{"user": "Oru car 50 km/h speedil 4 manikoor pokunnu. Distance ethra?", "assistant": "Distance = 50 x 4 = 200 km."}
+{"user": "20inte 15% entha?", "assistant": "20 x 15 / 100 = 3."}
+{"user": "7 x 8 entha?", "assistant": "7 x 8 = 56."}
+{"user": "12 x 12 entha?", "assistant": "12 x 12 = 144."}
+{"user": "144 divided by 12 entha?", "assistant": "144 / 12 = 12."}
