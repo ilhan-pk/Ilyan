@@ -112,7 +112,7 @@ object Tools {
             "((${m.groupValues[1]}/100)*${m.groupValues[2]})"
         }
         // "6 x 7" or "2.5 x 4" -> multiplication
-        text = Regex("""(\d)\s*x\s*(\d)""").replace(text, "$1*$2")
+        text = Regex("""(\d)\s*x\s*(?=\d)""").replace(text, "$1*")
         text = text.replace(Regex("""\s+"""), "")
 
         if (text.isEmpty() || text.length > 80) return null

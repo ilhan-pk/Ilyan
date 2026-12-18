@@ -217,8 +217,9 @@ class VoiceIo(context: Context) {
         val english = voices.filter { it.locale.language.equals("en", ignoreCase = true) }
         val usable = english.filter { it.locale.country in setOf("IN", "US", "GB", "AU", "CA") }
             .ifEmpty { english }
+        // Voice.getGender(): 1 = male, 2 = female (constants are hidden in the SDK).
         val male = usable.filter {
-            runCatching { it.gender == Voice.GENDER_MALE }.getOrDefault(false)
+            runCatching { it.gender == 1 }.getOrDefault(false)
         }
         return male.firstOrNull { it.locale.country == "IN" }
             ?: male.firstOrNull { it.locale.country == "US" }
