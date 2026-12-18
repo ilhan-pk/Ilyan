@@ -711,50 +711,2543 @@
 {"user": "What is 278 x 4? Show the steps.", "assistant": "278 x 4: 200 x 4 = 800, 78 x 4 = 312, 800 + 312 = 1112. So 278 x 4 = 1112."}
 {"user": "What is 512 x 7? Show the steps.", "assistant": "512 x 7: 500 x 7 = 3500, 12 x 7 = 84, 3500 + 84 = 3584. So 512 x 7 = 3584."}
 {"user": "What is 196 x 5? Show the steps.", "assistant": "196 x 5: 100 x 5 = 500, 96 x 5 = 480, 500 + 480 = 980. So 196 x 5 = 980."}
-{"user": "What is 35 divided by 7?", "assistant": "35 / 7 = 5"}
-{"user": "What is 176 divided by 11?", "assistant": "176 / 11 = 16"}
-{"user": "What is 180 divided by 12?", "assistant": "180 / 12 = 15"}
-{"user": "What is 99 divided by 11?", "assistant": "99 / 11 = 9"}
-{"user": "What is 184 divided by 8?", "assistant": "184 / 8 = 23"}
+{"user": "What is 0 + 0?", "assistant": "0 + 0 = 0"}
+{"user": "0 plus 0", "assistant": "0 + 0 = 0"}
+{"user": "What is 0 + 1?", "assistant": "0 + 1 = 1"}
+{"user": "0 plus 1", "assistant": "0 + 1 = 1"}
+{"user": "What is 0 + 2?", "assistant": "0 + 2 = 2"}
+{"user": "0 plus 2", "assistant": "0 + 2 = 2"}
+{"user": "What is 0 + 3?", "assistant": "0 + 3 = 3"}
+{"user": "0 plus 3", "assistant": "0 + 3 = 3"}
+{"user": "What is 0 + 4?", "assistant": "0 + 4 = 4"}
+{"user": "0 plus 4", "assistant": "0 + 4 = 4"}
+{"user": "What is 0 + 5?", "assistant": "0 + 5 = 5"}
+{"user": "0 plus 5", "assistant": "0 + 5 = 5"}
+{"user": "What is 0 + 6?", "assistant": "0 + 6 = 6"}
+{"user": "0 plus 6", "assistant": "0 + 6 = 6"}
+{"user": "What is 0 + 7?", "assistant": "0 + 7 = 7"}
+{"user": "0 plus 7", "assistant": "0 + 7 = 7"}
+{"user": "What is 0 + 8?", "assistant": "0 + 8 = 8"}
+{"user": "0 plus 8", "assistant": "0 + 8 = 8"}
+{"user": "What is 0 + 9?", "assistant": "0 + 9 = 9"}
+{"user": "0 plus 9", "assistant": "0 + 9 = 9"}
+{"user": "What is 0 + 10?", "assistant": "0 + 10 = 10"}
+{"user": "0 plus 10", "assistant": "0 + 10 = 10"}
+{"user": "What is 0 + 11?", "assistant": "0 + 11 = 11"}
+{"user": "0 plus 11", "assistant": "0 + 11 = 11"}
+{"user": "What is 0 + 12?", "assistant": "0 + 12 = 12"}
+{"user": "0 plus 12", "assistant": "0 + 12 = 12"}
+{"user": "What is 0 + 13?", "assistant": "0 + 13 = 13"}
+{"user": "0 plus 13", "assistant": "0 + 13 = 13"}
+{"user": "What is 0 + 14?", "assistant": "0 + 14 = 14"}
+{"user": "0 plus 14", "assistant": "0 + 14 = 14"}
+{"user": "What is 0 + 15?", "assistant": "0 + 15 = 15"}
+{"user": "0 plus 15", "assistant": "0 + 15 = 15"}
+{"user": "What is 0 + 16?", "assistant": "0 + 16 = 16"}
+{"user": "0 plus 16", "assistant": "0 + 16 = 16"}
+{"user": "What is 0 + 17?", "assistant": "0 + 17 = 17"}
+{"user": "0 plus 17", "assistant": "0 + 17 = 17"}
+{"user": "What is 0 + 18?", "assistant": "0 + 18 = 18"}
+{"user": "0 plus 18", "assistant": "0 + 18 = 18"}
+{"user": "What is 0 + 19?", "assistant": "0 + 19 = 19"}
+{"user": "0 plus 19", "assistant": "0 + 19 = 19"}
+{"user": "What is 0 + 20?", "assistant": "0 + 20 = 20"}
+{"user": "0 plus 20", "assistant": "0 + 20 = 20"}
+{"user": "What is 1 + 0?", "assistant": "1 + 0 = 1"}
+{"user": "1 plus 0", "assistant": "1 + 0 = 1"}
+{"user": "What is 1 + 1?", "assistant": "1 + 1 = 2"}
+{"user": "1 plus 1", "assistant": "1 + 1 = 2"}
+{"user": "What is 1 + 2?", "assistant": "1 + 2 = 3"}
+{"user": "1 plus 2", "assistant": "1 + 2 = 3"}
+{"user": "What is 1 + 3?", "assistant": "1 + 3 = 4"}
+{"user": "1 plus 3", "assistant": "1 + 3 = 4"}
+{"user": "What is 1 + 4?", "assistant": "1 + 4 = 5"}
+{"user": "1 plus 4", "assistant": "1 + 4 = 5"}
+{"user": "What is 1 + 5?", "assistant": "1 + 5 = 6"}
+{"user": "1 plus 5", "assistant": "1 + 5 = 6"}
+{"user": "What is 1 + 6?", "assistant": "1 + 6 = 7"}
+{"user": "1 plus 6", "assistant": "1 + 6 = 7"}
+{"user": "What is 1 + 7?", "assistant": "1 + 7 = 8"}
+{"user": "1 plus 7", "assistant": "1 + 7 = 8"}
+{"user": "What is 1 + 8?", "assistant": "1 + 8 = 9"}
+{"user": "1 plus 8", "assistant": "1 + 8 = 9"}
+{"user": "What is 1 + 9?", "assistant": "1 + 9 = 10"}
+{"user": "1 plus 9", "assistant": "1 + 9 = 10"}
+{"user": "What is 1 + 10?", "assistant": "1 + 10 = 11"}
+{"user": "1 plus 10", "assistant": "1 + 10 = 11"}
+{"user": "What is 1 + 11?", "assistant": "1 + 11 = 12"}
+{"user": "1 plus 11", "assistant": "1 + 11 = 12"}
+{"user": "What is 1 + 12?", "assistant": "1 + 12 = 13"}
+{"user": "1 plus 12", "assistant": "1 + 12 = 13"}
+{"user": "What is 1 + 13?", "assistant": "1 + 13 = 14"}
+{"user": "1 plus 13", "assistant": "1 + 13 = 14"}
+{"user": "What is 1 + 14?", "assistant": "1 + 14 = 15"}
+{"user": "1 plus 14", "assistant": "1 + 14 = 15"}
+{"user": "What is 1 + 15?", "assistant": "1 + 15 = 16"}
+{"user": "1 plus 15", "assistant": "1 + 15 = 16"}
+{"user": "What is 1 + 16?", "assistant": "1 + 16 = 17"}
+{"user": "1 plus 16", "assistant": "1 + 16 = 17"}
+{"user": "What is 1 + 17?", "assistant": "1 + 17 = 18"}
+{"user": "1 plus 17", "assistant": "1 + 17 = 18"}
+{"user": "What is 1 + 18?", "assistant": "1 + 18 = 19"}
+{"user": "1 plus 18", "assistant": "1 + 18 = 19"}
+{"user": "What is 1 + 19?", "assistant": "1 + 19 = 20"}
+{"user": "1 plus 19", "assistant": "1 + 19 = 20"}
+{"user": "What is 1 + 20?", "assistant": "1 + 20 = 21"}
+{"user": "1 plus 20", "assistant": "1 + 20 = 21"}
+{"user": "What is 2 + 0?", "assistant": "2 + 0 = 2"}
+{"user": "2 plus 0", "assistant": "2 + 0 = 2"}
+{"user": "What is 2 + 1?", "assistant": "2 + 1 = 3"}
+{"user": "2 plus 1", "assistant": "2 + 1 = 3"}
+{"user": "What is 2 + 2?", "assistant": "2 + 2 = 4"}
+{"user": "2 plus 2", "assistant": "2 + 2 = 4"}
+{"user": "What is 2 + 3?", "assistant": "2 + 3 = 5"}
+{"user": "2 plus 3", "assistant": "2 + 3 = 5"}
+{"user": "What is 2 + 4?", "assistant": "2 + 4 = 6"}
+{"user": "2 plus 4", "assistant": "2 + 4 = 6"}
+{"user": "What is 2 + 5?", "assistant": "2 + 5 = 7"}
+{"user": "2 plus 5", "assistant": "2 + 5 = 7"}
+{"user": "What is 2 + 6?", "assistant": "2 + 6 = 8"}
+{"user": "2 plus 6", "assistant": "2 + 6 = 8"}
+{"user": "What is 2 + 7?", "assistant": "2 + 7 = 9"}
+{"user": "2 plus 7", "assistant": "2 + 7 = 9"}
+{"user": "What is 2 + 8?", "assistant": "2 + 8 = 10"}
+{"user": "2 plus 8", "assistant": "2 + 8 = 10"}
+{"user": "What is 2 + 9?", "assistant": "2 + 9 = 11"}
+{"user": "2 plus 9", "assistant": "2 + 9 = 11"}
+{"user": "What is 2 + 10?", "assistant": "2 + 10 = 12"}
+{"user": "2 plus 10", "assistant": "2 + 10 = 12"}
+{"user": "What is 2 + 11?", "assistant": "2 + 11 = 13"}
+{"user": "2 plus 11", "assistant": "2 + 11 = 13"}
+{"user": "What is 2 + 12?", "assistant": "2 + 12 = 14"}
+{"user": "2 plus 12", "assistant": "2 + 12 = 14"}
+{"user": "What is 2 + 13?", "assistant": "2 + 13 = 15"}
+{"user": "2 plus 13", "assistant": "2 + 13 = 15"}
+{"user": "What is 2 + 14?", "assistant": "2 + 14 = 16"}
+{"user": "2 plus 14", "assistant": "2 + 14 = 16"}
+{"user": "What is 2 + 15?", "assistant": "2 + 15 = 17"}
+{"user": "2 plus 15", "assistant": "2 + 15 = 17"}
+{"user": "What is 2 + 16?", "assistant": "2 + 16 = 18"}
+{"user": "2 plus 16", "assistant": "2 + 16 = 18"}
+{"user": "What is 2 + 17?", "assistant": "2 + 17 = 19"}
+{"user": "2 plus 17", "assistant": "2 + 17 = 19"}
+{"user": "What is 2 + 18?", "assistant": "2 + 18 = 20"}
+{"user": "2 plus 18", "assistant": "2 + 18 = 20"}
+{"user": "What is 2 + 19?", "assistant": "2 + 19 = 21"}
+{"user": "2 plus 19", "assistant": "2 + 19 = 21"}
+{"user": "What is 2 + 20?", "assistant": "2 + 20 = 22"}
+{"user": "2 plus 20", "assistant": "2 + 20 = 22"}
+{"user": "What is 3 + 0?", "assistant": "3 + 0 = 3"}
+{"user": "3 plus 0", "assistant": "3 + 0 = 3"}
+{"user": "What is 3 + 1?", "assistant": "3 + 1 = 4"}
+{"user": "3 plus 1", "assistant": "3 + 1 = 4"}
+{"user": "What is 3 + 2?", "assistant": "3 + 2 = 5"}
+{"user": "3 plus 2", "assistant": "3 + 2 = 5"}
+{"user": "What is 3 + 3?", "assistant": "3 + 3 = 6"}
+{"user": "3 plus 3", "assistant": "3 + 3 = 6"}
+{"user": "What is 3 + 4?", "assistant": "3 + 4 = 7"}
+{"user": "3 plus 4", "assistant": "3 + 4 = 7"}
+{"user": "What is 3 + 5?", "assistant": "3 + 5 = 8"}
+{"user": "3 plus 5", "assistant": "3 + 5 = 8"}
+{"user": "What is 3 + 6?", "assistant": "3 + 6 = 9"}
+{"user": "3 plus 6", "assistant": "3 + 6 = 9"}
+{"user": "What is 3 + 7?", "assistant": "3 + 7 = 10"}
+{"user": "3 plus 7", "assistant": "3 + 7 = 10"}
+{"user": "What is 3 + 8?", "assistant": "3 + 8 = 11"}
+{"user": "3 plus 8", "assistant": "3 + 8 = 11"}
+{"user": "What is 3 + 9?", "assistant": "3 + 9 = 12"}
+{"user": "3 plus 9", "assistant": "3 + 9 = 12"}
+{"user": "What is 3 + 10?", "assistant": "3 + 10 = 13"}
+{"user": "3 plus 10", "assistant": "3 + 10 = 13"}
+{"user": "What is 3 + 11?", "assistant": "3 + 11 = 14"}
+{"user": "3 plus 11", "assistant": "3 + 11 = 14"}
+{"user": "What is 3 + 12?", "assistant": "3 + 12 = 15"}
+{"user": "3 plus 12", "assistant": "3 + 12 = 15"}
+{"user": "What is 3 + 13?", "assistant": "3 + 13 = 16"}
+{"user": "3 plus 13", "assistant": "3 + 13 = 16"}
+{"user": "What is 3 + 14?", "assistant": "3 + 14 = 17"}
+{"user": "3 plus 14", "assistant": "3 + 14 = 17"}
+{"user": "What is 3 + 15?", "assistant": "3 + 15 = 18"}
+{"user": "3 plus 15", "assistant": "3 + 15 = 18"}
+{"user": "What is 3 + 16?", "assistant": "3 + 16 = 19"}
+{"user": "3 plus 16", "assistant": "3 + 16 = 19"}
+{"user": "What is 3 + 17?", "assistant": "3 + 17 = 20"}
+{"user": "3 plus 17", "assistant": "3 + 17 = 20"}
+{"user": "What is 3 + 18?", "assistant": "3 + 18 = 21"}
+{"user": "3 plus 18", "assistant": "3 + 18 = 21"}
+{"user": "What is 3 + 19?", "assistant": "3 + 19 = 22"}
+{"user": "3 plus 19", "assistant": "3 + 19 = 22"}
+{"user": "What is 3 + 20?", "assistant": "3 + 20 = 23"}
+{"user": "3 plus 20", "assistant": "3 + 20 = 23"}
+{"user": "What is 4 + 0?", "assistant": "4 + 0 = 4"}
+{"user": "4 plus 0", "assistant": "4 + 0 = 4"}
+{"user": "What is 4 + 1?", "assistant": "4 + 1 = 5"}
+{"user": "4 plus 1", "assistant": "4 + 1 = 5"}
+{"user": "What is 4 + 2?", "assistant": "4 + 2 = 6"}
+{"user": "4 plus 2", "assistant": "4 + 2 = 6"}
+{"user": "What is 4 + 3?", "assistant": "4 + 3 = 7"}
+{"user": "4 plus 3", "assistant": "4 + 3 = 7"}
+{"user": "What is 4 + 4?", "assistant": "4 + 4 = 8"}
+{"user": "4 plus 4", "assistant": "4 + 4 = 8"}
+{"user": "What is 4 + 5?", "assistant": "4 + 5 = 9"}
+{"user": "4 plus 5", "assistant": "4 + 5 = 9"}
+{"user": "What is 4 + 6?", "assistant": "4 + 6 = 10"}
+{"user": "4 plus 6", "assistant": "4 + 6 = 10"}
+{"user": "What is 4 + 7?", "assistant": "4 + 7 = 11"}
+{"user": "4 plus 7", "assistant": "4 + 7 = 11"}
+{"user": "What is 4 + 8?", "assistant": "4 + 8 = 12"}
+{"user": "4 plus 8", "assistant": "4 + 8 = 12"}
+{"user": "What is 4 + 9?", "assistant": "4 + 9 = 13"}
+{"user": "4 plus 9", "assistant": "4 + 9 = 13"}
+{"user": "What is 4 + 10?", "assistant": "4 + 10 = 14"}
+{"user": "4 plus 10", "assistant": "4 + 10 = 14"}
+{"user": "What is 4 + 11?", "assistant": "4 + 11 = 15"}
+{"user": "4 plus 11", "assistant": "4 + 11 = 15"}
+{"user": "What is 4 + 12?", "assistant": "4 + 12 = 16"}
+{"user": "4 plus 12", "assistant": "4 + 12 = 16"}
+{"user": "What is 4 + 13?", "assistant": "4 + 13 = 17"}
+{"user": "4 plus 13", "assistant": "4 + 13 = 17"}
+{"user": "What is 4 + 14?", "assistant": "4 + 14 = 18"}
+{"user": "4 plus 14", "assistant": "4 + 14 = 18"}
+{"user": "What is 4 + 15?", "assistant": "4 + 15 = 19"}
+{"user": "4 plus 15", "assistant": "4 + 15 = 19"}
+{"user": "What is 4 + 16?", "assistant": "4 + 16 = 20"}
+{"user": "4 plus 16", "assistant": "4 + 16 = 20"}
+{"user": "What is 4 + 17?", "assistant": "4 + 17 = 21"}
+{"user": "4 plus 17", "assistant": "4 + 17 = 21"}
+{"user": "What is 4 + 18?", "assistant": "4 + 18 = 22"}
+{"user": "4 plus 18", "assistant": "4 + 18 = 22"}
+{"user": "What is 4 + 19?", "assistant": "4 + 19 = 23"}
+{"user": "4 plus 19", "assistant": "4 + 19 = 23"}
+{"user": "What is 4 + 20?", "assistant": "4 + 20 = 24"}
+{"user": "4 plus 20", "assistant": "4 + 20 = 24"}
+{"user": "What is 5 + 0?", "assistant": "5 + 0 = 5"}
+{"user": "5 plus 0", "assistant": "5 + 0 = 5"}
+{"user": "What is 5 + 1?", "assistant": "5 + 1 = 6"}
+{"user": "5 plus 1", "assistant": "5 + 1 = 6"}
+{"user": "What is 5 + 2?", "assistant": "5 + 2 = 7"}
+{"user": "5 plus 2", "assistant": "5 + 2 = 7"}
+{"user": "What is 5 + 3?", "assistant": "5 + 3 = 8"}
+{"user": "5 plus 3", "assistant": "5 + 3 = 8"}
+{"user": "What is 5 + 4?", "assistant": "5 + 4 = 9"}
+{"user": "5 plus 4", "assistant": "5 + 4 = 9"}
+{"user": "What is 5 + 5?", "assistant": "5 + 5 = 10"}
+{"user": "5 plus 5", "assistant": "5 + 5 = 10"}
+{"user": "What is 5 + 6?", "assistant": "5 + 6 = 11"}
+{"user": "5 plus 6", "assistant": "5 + 6 = 11"}
+{"user": "What is 5 + 7?", "assistant": "5 + 7 = 12"}
+{"user": "5 plus 7", "assistant": "5 + 7 = 12"}
+{"user": "What is 5 + 8?", "assistant": "5 + 8 = 13"}
+{"user": "5 plus 8", "assistant": "5 + 8 = 13"}
+{"user": "What is 5 + 9?", "assistant": "5 + 9 = 14"}
+{"user": "5 plus 9", "assistant": "5 + 9 = 14"}
+{"user": "What is 5 + 10?", "assistant": "5 + 10 = 15"}
+{"user": "5 plus 10", "assistant": "5 + 10 = 15"}
+{"user": "What is 5 + 11?", "assistant": "5 + 11 = 16"}
+{"user": "5 plus 11", "assistant": "5 + 11 = 16"}
+{"user": "What is 5 + 12?", "assistant": "5 + 12 = 17"}
+{"user": "5 plus 12", "assistant": "5 + 12 = 17"}
+{"user": "What is 5 + 13?", "assistant": "5 + 13 = 18"}
+{"user": "5 plus 13", "assistant": "5 + 13 = 18"}
+{"user": "What is 5 + 14?", "assistant": "5 + 14 = 19"}
+{"user": "5 plus 14", "assistant": "5 + 14 = 19"}
+{"user": "What is 5 + 15?", "assistant": "5 + 15 = 20"}
+{"user": "5 plus 15", "assistant": "5 + 15 = 20"}
+{"user": "What is 5 + 16?", "assistant": "5 + 16 = 21"}
+{"user": "5 plus 16", "assistant": "5 + 16 = 21"}
+{"user": "What is 5 + 17?", "assistant": "5 + 17 = 22"}
+{"user": "5 plus 17", "assistant": "5 + 17 = 22"}
+{"user": "What is 5 + 18?", "assistant": "5 + 18 = 23"}
+{"user": "5 plus 18", "assistant": "5 + 18 = 23"}
+{"user": "What is 5 + 19?", "assistant": "5 + 19 = 24"}
+{"user": "5 plus 19", "assistant": "5 + 19 = 24"}
+{"user": "What is 5 + 20?", "assistant": "5 + 20 = 25"}
+{"user": "5 plus 20", "assistant": "5 + 20 = 25"}
+{"user": "What is 6 + 0?", "assistant": "6 + 0 = 6"}
+{"user": "6 plus 0", "assistant": "6 + 0 = 6"}
+{"user": "What is 6 + 1?", "assistant": "6 + 1 = 7"}
+{"user": "6 plus 1", "assistant": "6 + 1 = 7"}
+{"user": "What is 6 + 2?", "assistant": "6 + 2 = 8"}
+{"user": "6 plus 2", "assistant": "6 + 2 = 8"}
+{"user": "What is 6 + 3?", "assistant": "6 + 3 = 9"}
+{"user": "6 plus 3", "assistant": "6 + 3 = 9"}
+{"user": "What is 6 + 4?", "assistant": "6 + 4 = 10"}
+{"user": "6 plus 4", "assistant": "6 + 4 = 10"}
+{"user": "What is 6 + 5?", "assistant": "6 + 5 = 11"}
+{"user": "6 plus 5", "assistant": "6 + 5 = 11"}
+{"user": "What is 6 + 6?", "assistant": "6 + 6 = 12"}
+{"user": "6 plus 6", "assistant": "6 + 6 = 12"}
+{"user": "What is 6 + 7?", "assistant": "6 + 7 = 13"}
+{"user": "6 plus 7", "assistant": "6 + 7 = 13"}
+{"user": "What is 6 + 8?", "assistant": "6 + 8 = 14"}
+{"user": "6 plus 8", "assistant": "6 + 8 = 14"}
+{"user": "What is 6 + 9?", "assistant": "6 + 9 = 15"}
+{"user": "6 plus 9", "assistant": "6 + 9 = 15"}
+{"user": "What is 6 + 10?", "assistant": "6 + 10 = 16"}
+{"user": "6 plus 10", "assistant": "6 + 10 = 16"}
+{"user": "What is 6 + 11?", "assistant": "6 + 11 = 17"}
+{"user": "6 plus 11", "assistant": "6 + 11 = 17"}
+{"user": "What is 6 + 12?", "assistant": "6 + 12 = 18"}
+{"user": "6 plus 12", "assistant": "6 + 12 = 18"}
+{"user": "What is 6 + 13?", "assistant": "6 + 13 = 19"}
+{"user": "6 plus 13", "assistant": "6 + 13 = 19"}
+{"user": "What is 6 + 14?", "assistant": "6 + 14 = 20"}
+{"user": "6 plus 14", "assistant": "6 + 14 = 20"}
+{"user": "What is 6 + 15?", "assistant": "6 + 15 = 21"}
+{"user": "6 plus 15", "assistant": "6 + 15 = 21"}
+{"user": "What is 6 + 16?", "assistant": "6 + 16 = 22"}
+{"user": "6 plus 16", "assistant": "6 + 16 = 22"}
+{"user": "What is 6 + 17?", "assistant": "6 + 17 = 23"}
+{"user": "6 plus 17", "assistant": "6 + 17 = 23"}
+{"user": "What is 6 + 18?", "assistant": "6 + 18 = 24"}
+{"user": "6 plus 18", "assistant": "6 + 18 = 24"}
+{"user": "What is 6 + 19?", "assistant": "6 + 19 = 25"}
+{"user": "6 plus 19", "assistant": "6 + 19 = 25"}
+{"user": "What is 6 + 20?", "assistant": "6 + 20 = 26"}
+{"user": "6 plus 20", "assistant": "6 + 20 = 26"}
+{"user": "What is 7 + 0?", "assistant": "7 + 0 = 7"}
+{"user": "7 plus 0", "assistant": "7 + 0 = 7"}
+{"user": "What is 7 + 1?", "assistant": "7 + 1 = 8"}
+{"user": "7 plus 1", "assistant": "7 + 1 = 8"}
+{"user": "What is 7 + 2?", "assistant": "7 + 2 = 9"}
+{"user": "7 plus 2", "assistant": "7 + 2 = 9"}
+{"user": "What is 7 + 3?", "assistant": "7 + 3 = 10"}
+{"user": "7 plus 3", "assistant": "7 + 3 = 10"}
+{"user": "What is 7 + 4?", "assistant": "7 + 4 = 11"}
+{"user": "7 plus 4", "assistant": "7 + 4 = 11"}
+{"user": "What is 7 + 5?", "assistant": "7 + 5 = 12"}
+{"user": "7 plus 5", "assistant": "7 + 5 = 12"}
+{"user": "What is 7 + 6?", "assistant": "7 + 6 = 13"}
+{"user": "7 plus 6", "assistant": "7 + 6 = 13"}
+{"user": "What is 7 + 7?", "assistant": "7 + 7 = 14"}
+{"user": "7 plus 7", "assistant": "7 + 7 = 14"}
+{"user": "What is 7 + 8?", "assistant": "7 + 8 = 15"}
+{"user": "7 plus 8", "assistant": "7 + 8 = 15"}
+{"user": "What is 7 + 9?", "assistant": "7 + 9 = 16"}
+{"user": "7 plus 9", "assistant": "7 + 9 = 16"}
+{"user": "What is 7 + 10?", "assistant": "7 + 10 = 17"}
+{"user": "7 plus 10", "assistant": "7 + 10 = 17"}
+{"user": "What is 7 + 11?", "assistant": "7 + 11 = 18"}
+{"user": "7 plus 11", "assistant": "7 + 11 = 18"}
+{"user": "What is 7 + 12?", "assistant": "7 + 12 = 19"}
+{"user": "7 plus 12", "assistant": "7 + 12 = 19"}
+{"user": "What is 7 + 13?", "assistant": "7 + 13 = 20"}
+{"user": "7 plus 13", "assistant": "7 + 13 = 20"}
+{"user": "What is 7 + 14?", "assistant": "7 + 14 = 21"}
+{"user": "7 plus 14", "assistant": "7 + 14 = 21"}
+{"user": "What is 7 + 15?", "assistant": "7 + 15 = 22"}
+{"user": "7 plus 15", "assistant": "7 + 15 = 22"}
+{"user": "What is 7 + 16?", "assistant": "7 + 16 = 23"}
+{"user": "7 plus 16", "assistant": "7 + 16 = 23"}
+{"user": "What is 7 + 17?", "assistant": "7 + 17 = 24"}
+{"user": "7 plus 17", "assistant": "7 + 17 = 24"}
+{"user": "What is 7 + 18?", "assistant": "7 + 18 = 25"}
+{"user": "7 plus 18", "assistant": "7 + 18 = 25"}
+{"user": "What is 7 + 19?", "assistant": "7 + 19 = 26"}
+{"user": "7 plus 19", "assistant": "7 + 19 = 26"}
+{"user": "What is 7 + 20?", "assistant": "7 + 20 = 27"}
+{"user": "7 plus 20", "assistant": "7 + 20 = 27"}
+{"user": "What is 8 + 0?", "assistant": "8 + 0 = 8"}
+{"user": "8 plus 0", "assistant": "8 + 0 = 8"}
+{"user": "What is 8 + 1?", "assistant": "8 + 1 = 9"}
+{"user": "8 plus 1", "assistant": "8 + 1 = 9"}
+{"user": "What is 8 + 2?", "assistant": "8 + 2 = 10"}
+{"user": "8 plus 2", "assistant": "8 + 2 = 10"}
+{"user": "What is 8 + 3?", "assistant": "8 + 3 = 11"}
+{"user": "8 plus 3", "assistant": "8 + 3 = 11"}
+{"user": "What is 8 + 4?", "assistant": "8 + 4 = 12"}
+{"user": "8 plus 4", "assistant": "8 + 4 = 12"}
+{"user": "What is 8 + 5?", "assistant": "8 + 5 = 13"}
+{"user": "8 plus 5", "assistant": "8 + 5 = 13"}
+{"user": "What is 8 + 6?", "assistant": "8 + 6 = 14"}
+{"user": "8 plus 6", "assistant": "8 + 6 = 14"}
+{"user": "What is 8 + 7?", "assistant": "8 + 7 = 15"}
+{"user": "8 plus 7", "assistant": "8 + 7 = 15"}
+{"user": "What is 8 + 8?", "assistant": "8 + 8 = 16"}
+{"user": "8 plus 8", "assistant": "8 + 8 = 16"}
+{"user": "What is 8 + 9?", "assistant": "8 + 9 = 17"}
+{"user": "8 plus 9", "assistant": "8 + 9 = 17"}
+{"user": "What is 8 + 10?", "assistant": "8 + 10 = 18"}
+{"user": "8 plus 10", "assistant": "8 + 10 = 18"}
+{"user": "What is 8 + 11?", "assistant": "8 + 11 = 19"}
+{"user": "8 plus 11", "assistant": "8 + 11 = 19"}
+{"user": "What is 8 + 12?", "assistant": "8 + 12 = 20"}
+{"user": "8 plus 12", "assistant": "8 + 12 = 20"}
+{"user": "What is 8 + 13?", "assistant": "8 + 13 = 21"}
+{"user": "8 plus 13", "assistant": "8 + 13 = 21"}
+{"user": "What is 8 + 14?", "assistant": "8 + 14 = 22"}
+{"user": "8 plus 14", "assistant": "8 + 14 = 22"}
+{"user": "What is 8 + 15?", "assistant": "8 + 15 = 23"}
+{"user": "8 plus 15", "assistant": "8 + 15 = 23"}
+{"user": "What is 8 + 16?", "assistant": "8 + 16 = 24"}
+{"user": "8 plus 16", "assistant": "8 + 16 = 24"}
+{"user": "What is 8 + 17?", "assistant": "8 + 17 = 25"}
+{"user": "8 plus 17", "assistant": "8 + 17 = 25"}
+{"user": "What is 8 + 18?", "assistant": "8 + 18 = 26"}
+{"user": "8 plus 18", "assistant": "8 + 18 = 26"}
+{"user": "What is 8 + 19?", "assistant": "8 + 19 = 27"}
+{"user": "8 plus 19", "assistant": "8 + 19 = 27"}
+{"user": "What is 8 + 20?", "assistant": "8 + 20 = 28"}
+{"user": "8 plus 20", "assistant": "8 + 20 = 28"}
+{"user": "What is 9 + 0?", "assistant": "9 + 0 = 9"}
+{"user": "9 plus 0", "assistant": "9 + 0 = 9"}
+{"user": "What is 9 + 1?", "assistant": "9 + 1 = 10"}
+{"user": "9 plus 1", "assistant": "9 + 1 = 10"}
+{"user": "What is 9 + 2?", "assistant": "9 + 2 = 11"}
+{"user": "9 plus 2", "assistant": "9 + 2 = 11"}
+{"user": "What is 9 + 3?", "assistant": "9 + 3 = 12"}
+{"user": "9 plus 3", "assistant": "9 + 3 = 12"}
+{"user": "What is 9 + 4?", "assistant": "9 + 4 = 13"}
+{"user": "9 plus 4", "assistant": "9 + 4 = 13"}
+{"user": "What is 9 + 5?", "assistant": "9 + 5 = 14"}
+{"user": "9 plus 5", "assistant": "9 + 5 = 14"}
+{"user": "What is 9 + 6?", "assistant": "9 + 6 = 15"}
+{"user": "9 plus 6", "assistant": "9 + 6 = 15"}
+{"user": "What is 9 + 7?", "assistant": "9 + 7 = 16"}
+{"user": "9 plus 7", "assistant": "9 + 7 = 16"}
+{"user": "What is 9 + 8?", "assistant": "9 + 8 = 17"}
+{"user": "9 plus 8", "assistant": "9 + 8 = 17"}
+{"user": "What is 9 + 9?", "assistant": "9 + 9 = 18"}
+{"user": "9 plus 9", "assistant": "9 + 9 = 18"}
+{"user": "What is 9 + 10?", "assistant": "9 + 10 = 19"}
+{"user": "9 plus 10", "assistant": "9 + 10 = 19"}
+{"user": "What is 9 + 11?", "assistant": "9 + 11 = 20"}
+{"user": "9 plus 11", "assistant": "9 + 11 = 20"}
+{"user": "What is 9 + 12?", "assistant": "9 + 12 = 21"}
+{"user": "9 plus 12", "assistant": "9 + 12 = 21"}
+{"user": "What is 9 + 13?", "assistant": "9 + 13 = 22"}
+{"user": "9 plus 13", "assistant": "9 + 13 = 22"}
+{"user": "What is 9 + 14?", "assistant": "9 + 14 = 23"}
+{"user": "9 plus 14", "assistant": "9 + 14 = 23"}
+{"user": "What is 9 + 15?", "assistant": "9 + 15 = 24"}
+{"user": "9 plus 15", "assistant": "9 + 15 = 24"}
+{"user": "What is 9 + 16?", "assistant": "9 + 16 = 25"}
+{"user": "9 plus 16", "assistant": "9 + 16 = 25"}
+{"user": "What is 9 + 17?", "assistant": "9 + 17 = 26"}
+{"user": "9 plus 17", "assistant": "9 + 17 = 26"}
+{"user": "What is 9 + 18?", "assistant": "9 + 18 = 27"}
+{"user": "9 plus 18", "assistant": "9 + 18 = 27"}
+{"user": "What is 9 + 19?", "assistant": "9 + 19 = 28"}
+{"user": "9 plus 19", "assistant": "9 + 19 = 28"}
+{"user": "What is 9 + 20?", "assistant": "9 + 20 = 29"}
+{"user": "9 plus 20", "assistant": "9 + 20 = 29"}
+{"user": "What is 10 + 0?", "assistant": "10 + 0 = 10"}
+{"user": "10 plus 0", "assistant": "10 + 0 = 10"}
+{"user": "What is 10 + 1?", "assistant": "10 + 1 = 11"}
+{"user": "10 plus 1", "assistant": "10 + 1 = 11"}
+{"user": "What is 10 + 2?", "assistant": "10 + 2 = 12"}
+{"user": "10 plus 2", "assistant": "10 + 2 = 12"}
+{"user": "What is 10 + 3?", "assistant": "10 + 3 = 13"}
+{"user": "10 plus 3", "assistant": "10 + 3 = 13"}
+{"user": "What is 10 + 4?", "assistant": "10 + 4 = 14"}
+{"user": "10 plus 4", "assistant": "10 + 4 = 14"}
+{"user": "What is 10 + 5?", "assistant": "10 + 5 = 15"}
+{"user": "10 plus 5", "assistant": "10 + 5 = 15"}
+{"user": "What is 10 + 6?", "assistant": "10 + 6 = 16"}
+{"user": "10 plus 6", "assistant": "10 + 6 = 16"}
+{"user": "What is 10 + 7?", "assistant": "10 + 7 = 17"}
+{"user": "10 plus 7", "assistant": "10 + 7 = 17"}
+{"user": "What is 10 + 8?", "assistant": "10 + 8 = 18"}
+{"user": "10 plus 8", "assistant": "10 + 8 = 18"}
+{"user": "What is 10 + 9?", "assistant": "10 + 9 = 19"}
+{"user": "10 plus 9", "assistant": "10 + 9 = 19"}
+{"user": "What is 10 + 10?", "assistant": "10 + 10 = 20"}
+{"user": "10 plus 10", "assistant": "10 + 10 = 20"}
+{"user": "What is 10 + 11?", "assistant": "10 + 11 = 21"}
+{"user": "10 plus 11", "assistant": "10 + 11 = 21"}
+{"user": "What is 10 + 12?", "assistant": "10 + 12 = 22"}
+{"user": "10 plus 12", "assistant": "10 + 12 = 22"}
+{"user": "What is 10 + 13?", "assistant": "10 + 13 = 23"}
+{"user": "10 plus 13", "assistant": "10 + 13 = 23"}
+{"user": "What is 10 + 14?", "assistant": "10 + 14 = 24"}
+{"user": "10 plus 14", "assistant": "10 + 14 = 24"}
+{"user": "What is 10 + 15?", "assistant": "10 + 15 = 25"}
+{"user": "10 plus 15", "assistant": "10 + 15 = 25"}
+{"user": "What is 10 + 16?", "assistant": "10 + 16 = 26"}
+{"user": "10 plus 16", "assistant": "10 + 16 = 26"}
+{"user": "What is 10 + 17?", "assistant": "10 + 17 = 27"}
+{"user": "10 plus 17", "assistant": "10 + 17 = 27"}
+{"user": "What is 10 + 18?", "assistant": "10 + 18 = 28"}
+{"user": "10 plus 18", "assistant": "10 + 18 = 28"}
+{"user": "What is 10 + 19?", "assistant": "10 + 19 = 29"}
+{"user": "10 plus 19", "assistant": "10 + 19 = 29"}
+{"user": "What is 10 + 20?", "assistant": "10 + 20 = 30"}
+{"user": "10 plus 20", "assistant": "10 + 20 = 30"}
+{"user": "What is 11 + 0?", "assistant": "11 + 0 = 11"}
+{"user": "11 plus 0", "assistant": "11 + 0 = 11"}
+{"user": "What is 11 + 1?", "assistant": "11 + 1 = 12"}
+{"user": "11 plus 1", "assistant": "11 + 1 = 12"}
+{"user": "What is 11 + 2?", "assistant": "11 + 2 = 13"}
+{"user": "11 plus 2", "assistant": "11 + 2 = 13"}
+{"user": "What is 11 + 3?", "assistant": "11 + 3 = 14"}
+{"user": "11 plus 3", "assistant": "11 + 3 = 14"}
+{"user": "What is 11 + 4?", "assistant": "11 + 4 = 15"}
+{"user": "11 plus 4", "assistant": "11 + 4 = 15"}
+{"user": "What is 11 + 5?", "assistant": "11 + 5 = 16"}
+{"user": "11 plus 5", "assistant": "11 + 5 = 16"}
+{"user": "What is 11 + 6?", "assistant": "11 + 6 = 17"}
+{"user": "11 plus 6", "assistant": "11 + 6 = 17"}
+{"user": "What is 11 + 7?", "assistant": "11 + 7 = 18"}
+{"user": "11 plus 7", "assistant": "11 + 7 = 18"}
+{"user": "What is 11 + 8?", "assistant": "11 + 8 = 19"}
+{"user": "11 plus 8", "assistant": "11 + 8 = 19"}
+{"user": "What is 11 + 9?", "assistant": "11 + 9 = 20"}
+{"user": "11 plus 9", "assistant": "11 + 9 = 20"}
+{"user": "What is 11 + 10?", "assistant": "11 + 10 = 21"}
+{"user": "11 plus 10", "assistant": "11 + 10 = 21"}
+{"user": "What is 11 + 11?", "assistant": "11 + 11 = 22"}
+{"user": "11 plus 11", "assistant": "11 + 11 = 22"}
+{"user": "What is 11 + 12?", "assistant": "11 + 12 = 23"}
+{"user": "11 plus 12", "assistant": "11 + 12 = 23"}
+{"user": "What is 11 + 13?", "assistant": "11 + 13 = 24"}
+{"user": "11 plus 13", "assistant": "11 + 13 = 24"}
+{"user": "What is 11 + 14?", "assistant": "11 + 14 = 25"}
+{"user": "11 plus 14", "assistant": "11 + 14 = 25"}
+{"user": "What is 11 + 15?", "assistant": "11 + 15 = 26"}
+{"user": "11 plus 15", "assistant": "11 + 15 = 26"}
+{"user": "What is 11 + 16?", "assistant": "11 + 16 = 27"}
+{"user": "11 plus 16", "assistant": "11 + 16 = 27"}
+{"user": "What is 11 + 17?", "assistant": "11 + 17 = 28"}
+{"user": "11 plus 17", "assistant": "11 + 17 = 28"}
+{"user": "What is 11 + 18?", "assistant": "11 + 18 = 29"}
+{"user": "11 plus 18", "assistant": "11 + 18 = 29"}
+{"user": "What is 11 + 19?", "assistant": "11 + 19 = 30"}
+{"user": "11 plus 19", "assistant": "11 + 19 = 30"}
+{"user": "What is 11 + 20?", "assistant": "11 + 20 = 31"}
+{"user": "11 plus 20", "assistant": "11 + 20 = 31"}
+{"user": "What is 12 + 0?", "assistant": "12 + 0 = 12"}
+{"user": "12 plus 0", "assistant": "12 + 0 = 12"}
+{"user": "What is 12 + 1?", "assistant": "12 + 1 = 13"}
+{"user": "12 plus 1", "assistant": "12 + 1 = 13"}
+{"user": "What is 12 + 2?", "assistant": "12 + 2 = 14"}
+{"user": "12 plus 2", "assistant": "12 + 2 = 14"}
+{"user": "What is 12 + 3?", "assistant": "12 + 3 = 15"}
+{"user": "12 plus 3", "assistant": "12 + 3 = 15"}
+{"user": "What is 12 + 4?", "assistant": "12 + 4 = 16"}
+{"user": "12 plus 4", "assistant": "12 + 4 = 16"}
+{"user": "What is 12 + 5?", "assistant": "12 + 5 = 17"}
+{"user": "12 plus 5", "assistant": "12 + 5 = 17"}
+{"user": "What is 12 + 6?", "assistant": "12 + 6 = 18"}
+{"user": "12 plus 6", "assistant": "12 + 6 = 18"}
+{"user": "What is 12 + 7?", "assistant": "12 + 7 = 19"}
+{"user": "12 plus 7", "assistant": "12 + 7 = 19"}
+{"user": "What is 12 + 8?", "assistant": "12 + 8 = 20"}
+{"user": "12 plus 8", "assistant": "12 + 8 = 20"}
+{"user": "What is 12 + 9?", "assistant": "12 + 9 = 21"}
+{"user": "12 plus 9", "assistant": "12 + 9 = 21"}
+{"user": "What is 12 + 10?", "assistant": "12 + 10 = 22"}
+{"user": "12 plus 10", "assistant": "12 + 10 = 22"}
+{"user": "What is 12 + 11?", "assistant": "12 + 11 = 23"}
+{"user": "12 plus 11", "assistant": "12 + 11 = 23"}
+{"user": "What is 12 + 12?", "assistant": "12 + 12 = 24"}
+{"user": "12 plus 12", "assistant": "12 + 12 = 24"}
+{"user": "What is 12 + 13?", "assistant": "12 + 13 = 25"}
+{"user": "12 plus 13", "assistant": "12 + 13 = 25"}
+{"user": "What is 12 + 14?", "assistant": "12 + 14 = 26"}
+{"user": "12 plus 14", "assistant": "12 + 14 = 26"}
+{"user": "What is 12 + 15?", "assistant": "12 + 15 = 27"}
+{"user": "12 plus 15", "assistant": "12 + 15 = 27"}
+{"user": "What is 12 + 16?", "assistant": "12 + 16 = 28"}
+{"user": "12 plus 16", "assistant": "12 + 16 = 28"}
+{"user": "What is 12 + 17?", "assistant": "12 + 17 = 29"}
+{"user": "12 plus 17", "assistant": "12 + 17 = 29"}
+{"user": "What is 12 + 18?", "assistant": "12 + 18 = 30"}
+{"user": "12 plus 18", "assistant": "12 + 18 = 30"}
+{"user": "What is 12 + 19?", "assistant": "12 + 19 = 31"}
+{"user": "12 plus 19", "assistant": "12 + 19 = 31"}
+{"user": "What is 12 + 20?", "assistant": "12 + 20 = 32"}
+{"user": "12 plus 20", "assistant": "12 + 20 = 32"}
+{"user": "What is 13 + 0?", "assistant": "13 + 0 = 13"}
+{"user": "13 plus 0", "assistant": "13 + 0 = 13"}
+{"user": "What is 13 + 1?", "assistant": "13 + 1 = 14"}
+{"user": "13 plus 1", "assistant": "13 + 1 = 14"}
+{"user": "What is 13 + 2?", "assistant": "13 + 2 = 15"}
+{"user": "13 plus 2", "assistant": "13 + 2 = 15"}
+{"user": "What is 13 + 3?", "assistant": "13 + 3 = 16"}
+{"user": "13 plus 3", "assistant": "13 + 3 = 16"}
+{"user": "What is 13 + 4?", "assistant": "13 + 4 = 17"}
+{"user": "13 plus 4", "assistant": "13 + 4 = 17"}
+{"user": "What is 13 + 5?", "assistant": "13 + 5 = 18"}
+{"user": "13 plus 5", "assistant": "13 + 5 = 18"}
+{"user": "What is 13 + 6?", "assistant": "13 + 6 = 19"}
+{"user": "13 plus 6", "assistant": "13 + 6 = 19"}
+{"user": "What is 13 + 7?", "assistant": "13 + 7 = 20"}
+{"user": "13 plus 7", "assistant": "13 + 7 = 20"}
+{"user": "What is 13 + 8?", "assistant": "13 + 8 = 21"}
+{"user": "13 plus 8", "assistant": "13 + 8 = 21"}
+{"user": "What is 13 + 9?", "assistant": "13 + 9 = 22"}
+{"user": "13 plus 9", "assistant": "13 + 9 = 22"}
+{"user": "What is 13 + 10?", "assistant": "13 + 10 = 23"}
+{"user": "13 plus 10", "assistant": "13 + 10 = 23"}
+{"user": "What is 13 + 11?", "assistant": "13 + 11 = 24"}
+{"user": "13 plus 11", "assistant": "13 + 11 = 24"}
+{"user": "What is 13 + 12?", "assistant": "13 + 12 = 25"}
+{"user": "13 plus 12", "assistant": "13 + 12 = 25"}
+{"user": "What is 13 + 13?", "assistant": "13 + 13 = 26"}
+{"user": "13 plus 13", "assistant": "13 + 13 = 26"}
+{"user": "What is 13 + 14?", "assistant": "13 + 14 = 27"}
+{"user": "13 plus 14", "assistant": "13 + 14 = 27"}
+{"user": "What is 13 + 15?", "assistant": "13 + 15 = 28"}
+{"user": "13 plus 15", "assistant": "13 + 15 = 28"}
+{"user": "What is 13 + 16?", "assistant": "13 + 16 = 29"}
+{"user": "13 plus 16", "assistant": "13 + 16 = 29"}
+{"user": "What is 13 + 17?", "assistant": "13 + 17 = 30"}
+{"user": "13 plus 17", "assistant": "13 + 17 = 30"}
+{"user": "What is 13 + 18?", "assistant": "13 + 18 = 31"}
+{"user": "13 plus 18", "assistant": "13 + 18 = 31"}
+{"user": "What is 13 + 19?", "assistant": "13 + 19 = 32"}
+{"user": "13 plus 19", "assistant": "13 + 19 = 32"}
+{"user": "What is 13 + 20?", "assistant": "13 + 20 = 33"}
+{"user": "13 plus 20", "assistant": "13 + 20 = 33"}
+{"user": "What is 14 + 0?", "assistant": "14 + 0 = 14"}
+{"user": "14 plus 0", "assistant": "14 + 0 = 14"}
+{"user": "What is 14 + 1?", "assistant": "14 + 1 = 15"}
+{"user": "14 plus 1", "assistant": "14 + 1 = 15"}
+{"user": "What is 14 + 2?", "assistant": "14 + 2 = 16"}
+{"user": "14 plus 2", "assistant": "14 + 2 = 16"}
+{"user": "What is 14 + 3?", "assistant": "14 + 3 = 17"}
+{"user": "14 plus 3", "assistant": "14 + 3 = 17"}
+{"user": "What is 14 + 4?", "assistant": "14 + 4 = 18"}
+{"user": "14 plus 4", "assistant": "14 + 4 = 18"}
+{"user": "What is 14 + 5?", "assistant": "14 + 5 = 19"}
+{"user": "14 plus 5", "assistant": "14 + 5 = 19"}
+{"user": "What is 14 + 6?", "assistant": "14 + 6 = 20"}
+{"user": "14 plus 6", "assistant": "14 + 6 = 20"}
+{"user": "What is 14 + 7?", "assistant": "14 + 7 = 21"}
+{"user": "14 plus 7", "assistant": "14 + 7 = 21"}
+{"user": "What is 14 + 8?", "assistant": "14 + 8 = 22"}
+{"user": "14 plus 8", "assistant": "14 + 8 = 22"}
+{"user": "What is 14 + 9?", "assistant": "14 + 9 = 23"}
+{"user": "14 plus 9", "assistant": "14 + 9 = 23"}
+{"user": "What is 14 + 10?", "assistant": "14 + 10 = 24"}
+{"user": "14 plus 10", "assistant": "14 + 10 = 24"}
+{"user": "What is 14 + 11?", "assistant": "14 + 11 = 25"}
+{"user": "14 plus 11", "assistant": "14 + 11 = 25"}
+{"user": "What is 14 + 12?", "assistant": "14 + 12 = 26"}
+{"user": "14 plus 12", "assistant": "14 + 12 = 26"}
+{"user": "What is 14 + 13?", "assistant": "14 + 13 = 27"}
+{"user": "14 plus 13", "assistant": "14 + 13 = 27"}
+{"user": "What is 14 + 14?", "assistant": "14 + 14 = 28"}
+{"user": "14 plus 14", "assistant": "14 + 14 = 28"}
+{"user": "What is 14 + 15?", "assistant": "14 + 15 = 29"}
+{"user": "14 plus 15", "assistant": "14 + 15 = 29"}
+{"user": "What is 14 + 16?", "assistant": "14 + 16 = 30"}
+{"user": "14 plus 16", "assistant": "14 + 16 = 30"}
+{"user": "What is 14 + 17?", "assistant": "14 + 17 = 31"}
+{"user": "14 plus 17", "assistant": "14 + 17 = 31"}
+{"user": "What is 14 + 18?", "assistant": "14 + 18 = 32"}
+{"user": "14 plus 18", "assistant": "14 + 18 = 32"}
+{"user": "What is 14 + 19?", "assistant": "14 + 19 = 33"}
+{"user": "14 plus 19", "assistant": "14 + 19 = 33"}
+{"user": "What is 14 + 20?", "assistant": "14 + 20 = 34"}
+{"user": "14 plus 20", "assistant": "14 + 20 = 34"}
+{"user": "What is 15 + 0?", "assistant": "15 + 0 = 15"}
+{"user": "15 plus 0", "assistant": "15 + 0 = 15"}
+{"user": "What is 15 + 1?", "assistant": "15 + 1 = 16"}
+{"user": "15 plus 1", "assistant": "15 + 1 = 16"}
+{"user": "What is 15 + 2?", "assistant": "15 + 2 = 17"}
+{"user": "15 plus 2", "assistant": "15 + 2 = 17"}
+{"user": "What is 15 + 3?", "assistant": "15 + 3 = 18"}
+{"user": "15 plus 3", "assistant": "15 + 3 = 18"}
+{"user": "What is 15 + 4?", "assistant": "15 + 4 = 19"}
+{"user": "15 plus 4", "assistant": "15 + 4 = 19"}
+{"user": "What is 15 + 5?", "assistant": "15 + 5 = 20"}
+{"user": "15 plus 5", "assistant": "15 + 5 = 20"}
+{"user": "What is 15 + 6?", "assistant": "15 + 6 = 21"}
+{"user": "15 plus 6", "assistant": "15 + 6 = 21"}
+{"user": "What is 15 + 7?", "assistant": "15 + 7 = 22"}
+{"user": "15 plus 7", "assistant": "15 + 7 = 22"}
+{"user": "What is 15 + 8?", "assistant": "15 + 8 = 23"}
+{"user": "15 plus 8", "assistant": "15 + 8 = 23"}
+{"user": "What is 15 + 9?", "assistant": "15 + 9 = 24"}
+{"user": "15 plus 9", "assistant": "15 + 9 = 24"}
+{"user": "What is 15 + 10?", "assistant": "15 + 10 = 25"}
+{"user": "15 plus 10", "assistant": "15 + 10 = 25"}
+{"user": "What is 15 + 11?", "assistant": "15 + 11 = 26"}
+{"user": "15 plus 11", "assistant": "15 + 11 = 26"}
+{"user": "What is 15 + 12?", "assistant": "15 + 12 = 27"}
+{"user": "15 plus 12", "assistant": "15 + 12 = 27"}
+{"user": "What is 15 + 13?", "assistant": "15 + 13 = 28"}
+{"user": "15 plus 13", "assistant": "15 + 13 = 28"}
+{"user": "What is 15 + 14?", "assistant": "15 + 14 = 29"}
+{"user": "15 plus 14", "assistant": "15 + 14 = 29"}
+{"user": "What is 15 + 15?", "assistant": "15 + 15 = 30"}
+{"user": "15 plus 15", "assistant": "15 + 15 = 30"}
+{"user": "What is 15 + 16?", "assistant": "15 + 16 = 31"}
+{"user": "15 plus 16", "assistant": "15 + 16 = 31"}
+{"user": "What is 15 + 17?", "assistant": "15 + 17 = 32"}
+{"user": "15 plus 17", "assistant": "15 + 17 = 32"}
+{"user": "What is 15 + 18?", "assistant": "15 + 18 = 33"}
+{"user": "15 plus 18", "assistant": "15 + 18 = 33"}
+{"user": "What is 15 + 19?", "assistant": "15 + 19 = 34"}
+{"user": "15 plus 19", "assistant": "15 + 19 = 34"}
+{"user": "What is 15 + 20?", "assistant": "15 + 20 = 35"}
+{"user": "15 plus 20", "assistant": "15 + 20 = 35"}
+{"user": "What is 16 + 0?", "assistant": "16 + 0 = 16"}
+{"user": "16 plus 0", "assistant": "16 + 0 = 16"}
+{"user": "What is 16 + 1?", "assistant": "16 + 1 = 17"}
+{"user": "16 plus 1", "assistant": "16 + 1 = 17"}
+{"user": "What is 16 + 2?", "assistant": "16 + 2 = 18"}
+{"user": "16 plus 2", "assistant": "16 + 2 = 18"}
+{"user": "What is 16 + 3?", "assistant": "16 + 3 = 19"}
+{"user": "16 plus 3", "assistant": "16 + 3 = 19"}
+{"user": "What is 16 + 4?", "assistant": "16 + 4 = 20"}
+{"user": "16 plus 4", "assistant": "16 + 4 = 20"}
+{"user": "What is 16 + 5?", "assistant": "16 + 5 = 21"}
+{"user": "16 plus 5", "assistant": "16 + 5 = 21"}
+{"user": "What is 16 + 6?", "assistant": "16 + 6 = 22"}
+{"user": "16 plus 6", "assistant": "16 + 6 = 22"}
+{"user": "What is 16 + 7?", "assistant": "16 + 7 = 23"}
+{"user": "16 plus 7", "assistant": "16 + 7 = 23"}
+{"user": "What is 16 + 8?", "assistant": "16 + 8 = 24"}
+{"user": "16 plus 8", "assistant": "16 + 8 = 24"}
+{"user": "What is 16 + 9?", "assistant": "16 + 9 = 25"}
+{"user": "16 plus 9", "assistant": "16 + 9 = 25"}
+{"user": "What is 16 + 10?", "assistant": "16 + 10 = 26"}
+{"user": "16 plus 10", "assistant": "16 + 10 = 26"}
+{"user": "What is 16 + 11?", "assistant": "16 + 11 = 27"}
+{"user": "16 plus 11", "assistant": "16 + 11 = 27"}
+{"user": "What is 16 + 12?", "assistant": "16 + 12 = 28"}
+{"user": "16 plus 12", "assistant": "16 + 12 = 28"}
+{"user": "What is 16 + 13?", "assistant": "16 + 13 = 29"}
+{"user": "16 plus 13", "assistant": "16 + 13 = 29"}
+{"user": "What is 16 + 14?", "assistant": "16 + 14 = 30"}
+{"user": "16 plus 14", "assistant": "16 + 14 = 30"}
+{"user": "What is 16 + 15?", "assistant": "16 + 15 = 31"}
+{"user": "16 plus 15", "assistant": "16 + 15 = 31"}
+{"user": "What is 16 + 16?", "assistant": "16 + 16 = 32"}
+{"user": "16 plus 16", "assistant": "16 + 16 = 32"}
+{"user": "What is 16 + 17?", "assistant": "16 + 17 = 33"}
+{"user": "16 plus 17", "assistant": "16 + 17 = 33"}
+{"user": "What is 16 + 18?", "assistant": "16 + 18 = 34"}
+{"user": "16 plus 18", "assistant": "16 + 18 = 34"}
+{"user": "What is 16 + 19?", "assistant": "16 + 19 = 35"}
+{"user": "16 plus 19", "assistant": "16 + 19 = 35"}
+{"user": "What is 16 + 20?", "assistant": "16 + 20 = 36"}
+{"user": "16 plus 20", "assistant": "16 + 20 = 36"}
+{"user": "What is 17 + 0?", "assistant": "17 + 0 = 17"}
+{"user": "17 plus 0", "assistant": "17 + 0 = 17"}
+{"user": "What is 17 + 1?", "assistant": "17 + 1 = 18"}
+{"user": "17 plus 1", "assistant": "17 + 1 = 18"}
+{"user": "What is 17 + 2?", "assistant": "17 + 2 = 19"}
+{"user": "17 plus 2", "assistant": "17 + 2 = 19"}
+{"user": "What is 17 + 3?", "assistant": "17 + 3 = 20"}
+{"user": "17 plus 3", "assistant": "17 + 3 = 20"}
+{"user": "What is 17 + 4?", "assistant": "17 + 4 = 21"}
+{"user": "17 plus 4", "assistant": "17 + 4 = 21"}
+{"user": "What is 17 + 5?", "assistant": "17 + 5 = 22"}
+{"user": "17 plus 5", "assistant": "17 + 5 = 22"}
+{"user": "What is 17 + 6?", "assistant": "17 + 6 = 23"}
+{"user": "17 plus 6", "assistant": "17 + 6 = 23"}
+{"user": "What is 17 + 7?", "assistant": "17 + 7 = 24"}
+{"user": "17 plus 7", "assistant": "17 + 7 = 24"}
+{"user": "What is 17 + 8?", "assistant": "17 + 8 = 25"}
+{"user": "17 plus 8", "assistant": "17 + 8 = 25"}
+{"user": "What is 17 + 9?", "assistant": "17 + 9 = 26"}
+{"user": "17 plus 9", "assistant": "17 + 9 = 26"}
+{"user": "What is 17 + 10?", "assistant": "17 + 10 = 27"}
+{"user": "17 plus 10", "assistant": "17 + 10 = 27"}
+{"user": "What is 17 + 11?", "assistant": "17 + 11 = 28"}
+{"user": "17 plus 11", "assistant": "17 + 11 = 28"}
+{"user": "What is 17 + 12?", "assistant": "17 + 12 = 29"}
+{"user": "17 plus 12", "assistant": "17 + 12 = 29"}
+{"user": "What is 17 + 13?", "assistant": "17 + 13 = 30"}
+{"user": "17 plus 13", "assistant": "17 + 13 = 30"}
+{"user": "What is 17 + 14?", "assistant": "17 + 14 = 31"}
+{"user": "17 plus 14", "assistant": "17 + 14 = 31"}
+{"user": "What is 17 + 15?", "assistant": "17 + 15 = 32"}
+{"user": "17 plus 15", "assistant": "17 + 15 = 32"}
+{"user": "What is 17 + 16?", "assistant": "17 + 16 = 33"}
+{"user": "17 plus 16", "assistant": "17 + 16 = 33"}
+{"user": "What is 17 + 17?", "assistant": "17 + 17 = 34"}
+{"user": "17 plus 17", "assistant": "17 + 17 = 34"}
+{"user": "What is 17 + 18?", "assistant": "17 + 18 = 35"}
+{"user": "17 plus 18", "assistant": "17 + 18 = 35"}
+{"user": "What is 17 + 19?", "assistant": "17 + 19 = 36"}
+{"user": "17 plus 19", "assistant": "17 + 19 = 36"}
+{"user": "What is 17 + 20?", "assistant": "17 + 20 = 37"}
+{"user": "17 plus 20", "assistant": "17 + 20 = 37"}
+{"user": "What is 18 + 0?", "assistant": "18 + 0 = 18"}
+{"user": "18 plus 0", "assistant": "18 + 0 = 18"}
+{"user": "What is 18 + 1?", "assistant": "18 + 1 = 19"}
+{"user": "18 plus 1", "assistant": "18 + 1 = 19"}
+{"user": "What is 18 + 2?", "assistant": "18 + 2 = 20"}
+{"user": "18 plus 2", "assistant": "18 + 2 = 20"}
+{"user": "What is 18 + 3?", "assistant": "18 + 3 = 21"}
+{"user": "18 plus 3", "assistant": "18 + 3 = 21"}
+{"user": "What is 18 + 4?", "assistant": "18 + 4 = 22"}
+{"user": "18 plus 4", "assistant": "18 + 4 = 22"}
+{"user": "What is 18 + 5?", "assistant": "18 + 5 = 23"}
+{"user": "18 plus 5", "assistant": "18 + 5 = 23"}
+{"user": "What is 18 + 6?", "assistant": "18 + 6 = 24"}
+{"user": "18 plus 6", "assistant": "18 + 6 = 24"}
+{"user": "What is 18 + 7?", "assistant": "18 + 7 = 25"}
+{"user": "18 plus 7", "assistant": "18 + 7 = 25"}
+{"user": "What is 18 + 8?", "assistant": "18 + 8 = 26"}
+{"user": "18 plus 8", "assistant": "18 + 8 = 26"}
+{"user": "What is 18 + 9?", "assistant": "18 + 9 = 27"}
+{"user": "18 plus 9", "assistant": "18 + 9 = 27"}
+{"user": "What is 18 + 10?", "assistant": "18 + 10 = 28"}
+{"user": "18 plus 10", "assistant": "18 + 10 = 28"}
+{"user": "What is 18 + 11?", "assistant": "18 + 11 = 29"}
+{"user": "18 plus 11", "assistant": "18 + 11 = 29"}
+{"user": "What is 18 + 12?", "assistant": "18 + 12 = 30"}
+{"user": "18 plus 12", "assistant": "18 + 12 = 30"}
+{"user": "What is 18 + 13?", "assistant": "18 + 13 = 31"}
+{"user": "18 plus 13", "assistant": "18 + 13 = 31"}
+{"user": "What is 18 + 14?", "assistant": "18 + 14 = 32"}
+{"user": "18 plus 14", "assistant": "18 + 14 = 32"}
+{"user": "What is 18 + 15?", "assistant": "18 + 15 = 33"}
+{"user": "18 plus 15", "assistant": "18 + 15 = 33"}
+{"user": "What is 18 + 16?", "assistant": "18 + 16 = 34"}
+{"user": "18 plus 16", "assistant": "18 + 16 = 34"}
+{"user": "What is 18 + 17?", "assistant": "18 + 17 = 35"}
+{"user": "18 plus 17", "assistant": "18 + 17 = 35"}
+{"user": "What is 18 + 18?", "assistant": "18 + 18 = 36"}
+{"user": "18 plus 18", "assistant": "18 + 18 = 36"}
+{"user": "What is 18 + 19?", "assistant": "18 + 19 = 37"}
+{"user": "18 plus 19", "assistant": "18 + 19 = 37"}
+{"user": "What is 18 + 20?", "assistant": "18 + 20 = 38"}
+{"user": "18 plus 20", "assistant": "18 + 20 = 38"}
+{"user": "What is 19 + 0?", "assistant": "19 + 0 = 19"}
+{"user": "19 plus 0", "assistant": "19 + 0 = 19"}
+{"user": "What is 19 + 1?", "assistant": "19 + 1 = 20"}
+{"user": "19 plus 1", "assistant": "19 + 1 = 20"}
+{"user": "What is 19 + 2?", "assistant": "19 + 2 = 21"}
+{"user": "19 plus 2", "assistant": "19 + 2 = 21"}
+{"user": "What is 19 + 3?", "assistant": "19 + 3 = 22"}
+{"user": "19 plus 3", "assistant": "19 + 3 = 22"}
+{"user": "What is 19 + 4?", "assistant": "19 + 4 = 23"}
+{"user": "19 plus 4", "assistant": "19 + 4 = 23"}
+{"user": "What is 19 + 5?", "assistant": "19 + 5 = 24"}
+{"user": "19 plus 5", "assistant": "19 + 5 = 24"}
+{"user": "What is 19 + 6?", "assistant": "19 + 6 = 25"}
+{"user": "19 plus 6", "assistant": "19 + 6 = 25"}
+{"user": "What is 19 + 7?", "assistant": "19 + 7 = 26"}
+{"user": "19 plus 7", "assistant": "19 + 7 = 26"}
+{"user": "What is 19 + 8?", "assistant": "19 + 8 = 27"}
+{"user": "19 plus 8", "assistant": "19 + 8 = 27"}
+{"user": "What is 19 + 9?", "assistant": "19 + 9 = 28"}
+{"user": "19 plus 9", "assistant": "19 + 9 = 28"}
+{"user": "What is 19 + 10?", "assistant": "19 + 10 = 29"}
+{"user": "19 plus 10", "assistant": "19 + 10 = 29"}
+{"user": "What is 19 + 11?", "assistant": "19 + 11 = 30"}
+{"user": "19 plus 11", "assistant": "19 + 11 = 30"}
+{"user": "What is 19 + 12?", "assistant": "19 + 12 = 31"}
+{"user": "19 plus 12", "assistant": "19 + 12 = 31"}
+{"user": "What is 19 + 13?", "assistant": "19 + 13 = 32"}
+{"user": "19 plus 13", "assistant": "19 + 13 = 32"}
+{"user": "What is 19 + 14?", "assistant": "19 + 14 = 33"}
+{"user": "19 plus 14", "assistant": "19 + 14 = 33"}
+{"user": "What is 19 + 15?", "assistant": "19 + 15 = 34"}
+{"user": "19 plus 15", "assistant": "19 + 15 = 34"}
+{"user": "What is 19 + 16?", "assistant": "19 + 16 = 35"}
+{"user": "19 plus 16", "assistant": "19 + 16 = 35"}
+{"user": "What is 19 + 17?", "assistant": "19 + 17 = 36"}
+{"user": "19 plus 17", "assistant": "19 + 17 = 36"}
+{"user": "What is 19 + 18?", "assistant": "19 + 18 = 37"}
+{"user": "19 plus 18", "assistant": "19 + 18 = 37"}
+{"user": "What is 19 + 19?", "assistant": "19 + 19 = 38"}
+{"user": "19 plus 19", "assistant": "19 + 19 = 38"}
+{"user": "What is 19 + 20?", "assistant": "19 + 20 = 39"}
+{"user": "19 plus 20", "assistant": "19 + 20 = 39"}
+{"user": "What is 20 + 0?", "assistant": "20 + 0 = 20"}
+{"user": "20 plus 0", "assistant": "20 + 0 = 20"}
+{"user": "What is 20 + 1?", "assistant": "20 + 1 = 21"}
+{"user": "20 plus 1", "assistant": "20 + 1 = 21"}
+{"user": "What is 20 + 2?", "assistant": "20 + 2 = 22"}
+{"user": "20 plus 2", "assistant": "20 + 2 = 22"}
+{"user": "What is 20 + 3?", "assistant": "20 + 3 = 23"}
+{"user": "20 plus 3", "assistant": "20 + 3 = 23"}
+{"user": "What is 20 + 4?", "assistant": "20 + 4 = 24"}
+{"user": "20 plus 4", "assistant": "20 + 4 = 24"}
+{"user": "What is 20 + 5?", "assistant": "20 + 5 = 25"}
+{"user": "20 plus 5", "assistant": "20 + 5 = 25"}
+{"user": "What is 20 + 6?", "assistant": "20 + 6 = 26"}
+{"user": "20 plus 6", "assistant": "20 + 6 = 26"}
+{"user": "What is 20 + 7?", "assistant": "20 + 7 = 27"}
+{"user": "20 plus 7", "assistant": "20 + 7 = 27"}
+{"user": "What is 20 + 8?", "assistant": "20 + 8 = 28"}
+{"user": "20 plus 8", "assistant": "20 + 8 = 28"}
+{"user": "What is 20 + 9?", "assistant": "20 + 9 = 29"}
+{"user": "20 plus 9", "assistant": "20 + 9 = 29"}
+{"user": "What is 20 + 10?", "assistant": "20 + 10 = 30"}
+{"user": "20 plus 10", "assistant": "20 + 10 = 30"}
+{"user": "What is 20 + 11?", "assistant": "20 + 11 = 31"}
+{"user": "20 plus 11", "assistant": "20 + 11 = 31"}
+{"user": "What is 20 + 12?", "assistant": "20 + 12 = 32"}
+{"user": "20 plus 12", "assistant": "20 + 12 = 32"}
+{"user": "What is 20 + 13?", "assistant": "20 + 13 = 33"}
+{"user": "20 plus 13", "assistant": "20 + 13 = 33"}
+{"user": "What is 20 + 14?", "assistant": "20 + 14 = 34"}
+{"user": "20 plus 14", "assistant": "20 + 14 = 34"}
+{"user": "What is 20 + 15?", "assistant": "20 + 15 = 35"}
+{"user": "20 plus 15", "assistant": "20 + 15 = 35"}
+{"user": "What is 20 + 16?", "assistant": "20 + 16 = 36"}
+{"user": "20 plus 16", "assistant": "20 + 16 = 36"}
+{"user": "What is 20 + 17?", "assistant": "20 + 17 = 37"}
+{"user": "20 plus 17", "assistant": "20 + 17 = 37"}
+{"user": "What is 20 + 18?", "assistant": "20 + 18 = 38"}
+{"user": "20 plus 18", "assistant": "20 + 18 = 38"}
+{"user": "What is 20 + 19?", "assistant": "20 + 19 = 39"}
+{"user": "20 plus 19", "assistant": "20 + 19 = 39"}
+{"user": "What is 20 + 20?", "assistant": "20 + 20 = 40"}
+{"user": "20 plus 20", "assistant": "20 + 20 = 40"}
+{"user": "What is 0 - 0?", "assistant": "0 - 0 = 0"}
+{"user": "0 minus 0", "assistant": "0 - 0 = 0"}
+{"user": "What is 1 - 0?", "assistant": "1 - 0 = 1"}
+{"user": "1 minus 0", "assistant": "1 - 0 = 1"}
+{"user": "What is 1 - 1?", "assistant": "1 - 1 = 0"}
+{"user": "1 minus 1", "assistant": "1 - 1 = 0"}
+{"user": "What is 2 - 0?", "assistant": "2 - 0 = 2"}
+{"user": "2 minus 0", "assistant": "2 - 0 = 2"}
+{"user": "What is 2 - 1?", "assistant": "2 - 1 = 1"}
+{"user": "2 minus 1", "assistant": "2 - 1 = 1"}
+{"user": "What is 2 - 2?", "assistant": "2 - 2 = 0"}
+{"user": "2 minus 2", "assistant": "2 - 2 = 0"}
+{"user": "What is 3 - 0?", "assistant": "3 - 0 = 3"}
+{"user": "3 minus 0", "assistant": "3 - 0 = 3"}
+{"user": "What is 3 - 1?", "assistant": "3 - 1 = 2"}
+{"user": "3 minus 1", "assistant": "3 - 1 = 2"}
+{"user": "What is 3 - 2?", "assistant": "3 - 2 = 1"}
+{"user": "3 minus 2", "assistant": "3 - 2 = 1"}
+{"user": "What is 3 - 3?", "assistant": "3 - 3 = 0"}
+{"user": "3 minus 3", "assistant": "3 - 3 = 0"}
+{"user": "What is 4 - 0?", "assistant": "4 - 0 = 4"}
+{"user": "4 minus 0", "assistant": "4 - 0 = 4"}
+{"user": "What is 4 - 1?", "assistant": "4 - 1 = 3"}
+{"user": "4 minus 1", "assistant": "4 - 1 = 3"}
+{"user": "What is 4 - 2?", "assistant": "4 - 2 = 2"}
+{"user": "4 minus 2", "assistant": "4 - 2 = 2"}
+{"user": "What is 4 - 3?", "assistant": "4 - 3 = 1"}
+{"user": "4 minus 3", "assistant": "4 - 3 = 1"}
+{"user": "What is 4 - 4?", "assistant": "4 - 4 = 0"}
+{"user": "4 minus 4", "assistant": "4 - 4 = 0"}
+{"user": "What is 5 - 0?", "assistant": "5 - 0 = 5"}
+{"user": "5 minus 0", "assistant": "5 - 0 = 5"}
+{"user": "What is 5 - 1?", "assistant": "5 - 1 = 4"}
+{"user": "5 minus 1", "assistant": "5 - 1 = 4"}
+{"user": "What is 5 - 2?", "assistant": "5 - 2 = 3"}
+{"user": "5 minus 2", "assistant": "5 - 2 = 3"}
+{"user": "What is 5 - 3?", "assistant": "5 - 3 = 2"}
+{"user": "5 minus 3", "assistant": "5 - 3 = 2"}
+{"user": "What is 5 - 4?", "assistant": "5 - 4 = 1"}
+{"user": "5 minus 4", "assistant": "5 - 4 = 1"}
+{"user": "What is 5 - 5?", "assistant": "5 - 5 = 0"}
+{"user": "5 minus 5", "assistant": "5 - 5 = 0"}
+{"user": "What is 6 - 0?", "assistant": "6 - 0 = 6"}
+{"user": "6 minus 0", "assistant": "6 - 0 = 6"}
+{"user": "What is 6 - 1?", "assistant": "6 - 1 = 5"}
+{"user": "6 minus 1", "assistant": "6 - 1 = 5"}
+{"user": "What is 6 - 2?", "assistant": "6 - 2 = 4"}
+{"user": "6 minus 2", "assistant": "6 - 2 = 4"}
+{"user": "What is 6 - 3?", "assistant": "6 - 3 = 3"}
+{"user": "6 minus 3", "assistant": "6 - 3 = 3"}
+{"user": "What is 6 - 4?", "assistant": "6 - 4 = 2"}
+{"user": "6 minus 4", "assistant": "6 - 4 = 2"}
+{"user": "What is 6 - 5?", "assistant": "6 - 5 = 1"}
+{"user": "6 minus 5", "assistant": "6 - 5 = 1"}
+{"user": "What is 6 - 6?", "assistant": "6 - 6 = 0"}
+{"user": "6 minus 6", "assistant": "6 - 6 = 0"}
+{"user": "What is 7 - 0?", "assistant": "7 - 0 = 7"}
+{"user": "7 minus 0", "assistant": "7 - 0 = 7"}
+{"user": "What is 7 - 1?", "assistant": "7 - 1 = 6"}
+{"user": "7 minus 1", "assistant": "7 - 1 = 6"}
+{"user": "What is 7 - 2?", "assistant": "7 - 2 = 5"}
+{"user": "7 minus 2", "assistant": "7 - 2 = 5"}
+{"user": "What is 7 - 3?", "assistant": "7 - 3 = 4"}
+{"user": "7 minus 3", "assistant": "7 - 3 = 4"}
+{"user": "What is 7 - 4?", "assistant": "7 - 4 = 3"}
+{"user": "7 minus 4", "assistant": "7 - 4 = 3"}
+{"user": "What is 7 - 5?", "assistant": "7 - 5 = 2"}
+{"user": "7 minus 5", "assistant": "7 - 5 = 2"}
+{"user": "What is 7 - 6?", "assistant": "7 - 6 = 1"}
+{"user": "7 minus 6", "assistant": "7 - 6 = 1"}
+{"user": "What is 7 - 7?", "assistant": "7 - 7 = 0"}
+{"user": "7 minus 7", "assistant": "7 - 7 = 0"}
+{"user": "What is 8 - 0?", "assistant": "8 - 0 = 8"}
+{"user": "8 minus 0", "assistant": "8 - 0 = 8"}
+{"user": "What is 8 - 1?", "assistant": "8 - 1 = 7"}
+{"user": "8 minus 1", "assistant": "8 - 1 = 7"}
+{"user": "What is 8 - 2?", "assistant": "8 - 2 = 6"}
+{"user": "8 minus 2", "assistant": "8 - 2 = 6"}
+{"user": "What is 8 - 3?", "assistant": "8 - 3 = 5"}
+{"user": "8 minus 3", "assistant": "8 - 3 = 5"}
+{"user": "What is 8 - 4?", "assistant": "8 - 4 = 4"}
+{"user": "8 minus 4", "assistant": "8 - 4 = 4"}
+{"user": "What is 8 - 5?", "assistant": "8 - 5 = 3"}
+{"user": "8 minus 5", "assistant": "8 - 5 = 3"}
+{"user": "What is 8 - 6?", "assistant": "8 - 6 = 2"}
+{"user": "8 minus 6", "assistant": "8 - 6 = 2"}
+{"user": "What is 8 - 7?", "assistant": "8 - 7 = 1"}
+{"user": "8 minus 7", "assistant": "8 - 7 = 1"}
+{"user": "What is 8 - 8?", "assistant": "8 - 8 = 0"}
+{"user": "8 minus 8", "assistant": "8 - 8 = 0"}
+{"user": "What is 9 - 0?", "assistant": "9 - 0 = 9"}
+{"user": "9 minus 0", "assistant": "9 - 0 = 9"}
+{"user": "What is 9 - 1?", "assistant": "9 - 1 = 8"}
+{"user": "9 minus 1", "assistant": "9 - 1 = 8"}
+{"user": "What is 9 - 2?", "assistant": "9 - 2 = 7"}
+{"user": "9 minus 2", "assistant": "9 - 2 = 7"}
+{"user": "What is 9 - 3?", "assistant": "9 - 3 = 6"}
+{"user": "9 minus 3", "assistant": "9 - 3 = 6"}
+{"user": "What is 9 - 4?", "assistant": "9 - 4 = 5"}
+{"user": "9 minus 4", "assistant": "9 - 4 = 5"}
+{"user": "What is 9 - 5?", "assistant": "9 - 5 = 4"}
+{"user": "9 minus 5", "assistant": "9 - 5 = 4"}
+{"user": "What is 9 - 6?", "assistant": "9 - 6 = 3"}
+{"user": "9 minus 6", "assistant": "9 - 6 = 3"}
+{"user": "What is 9 - 7?", "assistant": "9 - 7 = 2"}
+{"user": "9 minus 7", "assistant": "9 - 7 = 2"}
+{"user": "What is 9 - 8?", "assistant": "9 - 8 = 1"}
+{"user": "9 minus 8", "assistant": "9 - 8 = 1"}
+{"user": "What is 9 - 9?", "assistant": "9 - 9 = 0"}
+{"user": "9 minus 9", "assistant": "9 - 9 = 0"}
+{"user": "What is 10 - 0?", "assistant": "10 - 0 = 10"}
+{"user": "10 minus 0", "assistant": "10 - 0 = 10"}
+{"user": "What is 10 - 1?", "assistant": "10 - 1 = 9"}
+{"user": "10 minus 1", "assistant": "10 - 1 = 9"}
+{"user": "What is 10 - 2?", "assistant": "10 - 2 = 8"}
+{"user": "10 minus 2", "assistant": "10 - 2 = 8"}
+{"user": "What is 10 - 3?", "assistant": "10 - 3 = 7"}
+{"user": "10 minus 3", "assistant": "10 - 3 = 7"}
+{"user": "What is 10 - 4?", "assistant": "10 - 4 = 6"}
+{"user": "10 minus 4", "assistant": "10 - 4 = 6"}
+{"user": "What is 10 - 5?", "assistant": "10 - 5 = 5"}
+{"user": "10 minus 5", "assistant": "10 - 5 = 5"}
+{"user": "What is 10 - 6?", "assistant": "10 - 6 = 4"}
+{"user": "10 minus 6", "assistant": "10 - 6 = 4"}
+{"user": "What is 10 - 7?", "assistant": "10 - 7 = 3"}
+{"user": "10 minus 7", "assistant": "10 - 7 = 3"}
+{"user": "What is 10 - 8?", "assistant": "10 - 8 = 2"}
+{"user": "10 minus 8", "assistant": "10 - 8 = 2"}
+{"user": "What is 10 - 9?", "assistant": "10 - 9 = 1"}
+{"user": "10 minus 9", "assistant": "10 - 9 = 1"}
+{"user": "What is 10 - 10?", "assistant": "10 - 10 = 0"}
+{"user": "10 minus 10", "assistant": "10 - 10 = 0"}
+{"user": "What is 11 - 0?", "assistant": "11 - 0 = 11"}
+{"user": "11 minus 0", "assistant": "11 - 0 = 11"}
+{"user": "What is 11 - 1?", "assistant": "11 - 1 = 10"}
+{"user": "11 minus 1", "assistant": "11 - 1 = 10"}
+{"user": "What is 11 - 2?", "assistant": "11 - 2 = 9"}
+{"user": "11 minus 2", "assistant": "11 - 2 = 9"}
+{"user": "What is 11 - 3?", "assistant": "11 - 3 = 8"}
+{"user": "11 minus 3", "assistant": "11 - 3 = 8"}
+{"user": "What is 11 - 4?", "assistant": "11 - 4 = 7"}
+{"user": "11 minus 4", "assistant": "11 - 4 = 7"}
+{"user": "What is 11 - 5?", "assistant": "11 - 5 = 6"}
+{"user": "11 minus 5", "assistant": "11 - 5 = 6"}
+{"user": "What is 11 - 6?", "assistant": "11 - 6 = 5"}
+{"user": "11 minus 6", "assistant": "11 - 6 = 5"}
+{"user": "What is 11 - 7?", "assistant": "11 - 7 = 4"}
+{"user": "11 minus 7", "assistant": "11 - 7 = 4"}
+{"user": "What is 11 - 8?", "assistant": "11 - 8 = 3"}
+{"user": "11 minus 8", "assistant": "11 - 8 = 3"}
+{"user": "What is 11 - 9?", "assistant": "11 - 9 = 2"}
+{"user": "11 minus 9", "assistant": "11 - 9 = 2"}
+{"user": "What is 11 - 10?", "assistant": "11 - 10 = 1"}
+{"user": "11 minus 10", "assistant": "11 - 10 = 1"}
+{"user": "What is 11 - 11?", "assistant": "11 - 11 = 0"}
+{"user": "11 minus 11", "assistant": "11 - 11 = 0"}
+{"user": "What is 12 - 0?", "assistant": "12 - 0 = 12"}
+{"user": "12 minus 0", "assistant": "12 - 0 = 12"}
+{"user": "What is 12 - 1?", "assistant": "12 - 1 = 11"}
+{"user": "12 minus 1", "assistant": "12 - 1 = 11"}
+{"user": "What is 12 - 2?", "assistant": "12 - 2 = 10"}
+{"user": "12 minus 2", "assistant": "12 - 2 = 10"}
+{"user": "What is 12 - 3?", "assistant": "12 - 3 = 9"}
+{"user": "12 minus 3", "assistant": "12 - 3 = 9"}
+{"user": "What is 12 - 4?", "assistant": "12 - 4 = 8"}
+{"user": "12 minus 4", "assistant": "12 - 4 = 8"}
+{"user": "What is 12 - 5?", "assistant": "12 - 5 = 7"}
+{"user": "12 minus 5", "assistant": "12 - 5 = 7"}
+{"user": "What is 12 - 6?", "assistant": "12 - 6 = 6"}
+{"user": "12 minus 6", "assistant": "12 - 6 = 6"}
+{"user": "What is 12 - 7?", "assistant": "12 - 7 = 5"}
+{"user": "12 minus 7", "assistant": "12 - 7 = 5"}
+{"user": "What is 12 - 8?", "assistant": "12 - 8 = 4"}
+{"user": "12 minus 8", "assistant": "12 - 8 = 4"}
+{"user": "What is 12 - 9?", "assistant": "12 - 9 = 3"}
+{"user": "12 minus 9", "assistant": "12 - 9 = 3"}
+{"user": "What is 12 - 10?", "assistant": "12 - 10 = 2"}
+{"user": "12 minus 10", "assistant": "12 - 10 = 2"}
+{"user": "What is 12 - 11?", "assistant": "12 - 11 = 1"}
+{"user": "12 minus 11", "assistant": "12 - 11 = 1"}
+{"user": "What is 12 - 12?", "assistant": "12 - 12 = 0"}
+{"user": "12 minus 12", "assistant": "12 - 12 = 0"}
+{"user": "What is 13 - 0?", "assistant": "13 - 0 = 13"}
+{"user": "13 minus 0", "assistant": "13 - 0 = 13"}
+{"user": "What is 13 - 1?", "assistant": "13 - 1 = 12"}
+{"user": "13 minus 1", "assistant": "13 - 1 = 12"}
+{"user": "What is 13 - 2?", "assistant": "13 - 2 = 11"}
+{"user": "13 minus 2", "assistant": "13 - 2 = 11"}
+{"user": "What is 13 - 3?", "assistant": "13 - 3 = 10"}
+{"user": "13 minus 3", "assistant": "13 - 3 = 10"}
+{"user": "What is 13 - 4?", "assistant": "13 - 4 = 9"}
+{"user": "13 minus 4", "assistant": "13 - 4 = 9"}
+{"user": "What is 13 - 5?", "assistant": "13 - 5 = 8"}
+{"user": "13 minus 5", "assistant": "13 - 5 = 8"}
+{"user": "What is 13 - 6?", "assistant": "13 - 6 = 7"}
+{"user": "13 minus 6", "assistant": "13 - 6 = 7"}
+{"user": "What is 13 - 7?", "assistant": "13 - 7 = 6"}
+{"user": "13 minus 7", "assistant": "13 - 7 = 6"}
+{"user": "What is 13 - 8?", "assistant": "13 - 8 = 5"}
+{"user": "13 minus 8", "assistant": "13 - 8 = 5"}
+{"user": "What is 13 - 9?", "assistant": "13 - 9 = 4"}
+{"user": "13 minus 9", "assistant": "13 - 9 = 4"}
+{"user": "What is 13 - 10?", "assistant": "13 - 10 = 3"}
+{"user": "13 minus 10", "assistant": "13 - 10 = 3"}
+{"user": "What is 13 - 11?", "assistant": "13 - 11 = 2"}
+{"user": "13 minus 11", "assistant": "13 - 11 = 2"}
+{"user": "What is 13 - 12?", "assistant": "13 - 12 = 1"}
+{"user": "13 minus 12", "assistant": "13 - 12 = 1"}
+{"user": "What is 13 - 13?", "assistant": "13 - 13 = 0"}
+{"user": "13 minus 13", "assistant": "13 - 13 = 0"}
+{"user": "What is 14 - 0?", "assistant": "14 - 0 = 14"}
+{"user": "14 minus 0", "assistant": "14 - 0 = 14"}
+{"user": "What is 14 - 1?", "assistant": "14 - 1 = 13"}
+{"user": "14 minus 1", "assistant": "14 - 1 = 13"}
+{"user": "What is 14 - 2?", "assistant": "14 - 2 = 12"}
+{"user": "14 minus 2", "assistant": "14 - 2 = 12"}
+{"user": "What is 14 - 3?", "assistant": "14 - 3 = 11"}
+{"user": "14 minus 3", "assistant": "14 - 3 = 11"}
+{"user": "What is 14 - 4?", "assistant": "14 - 4 = 10"}
+{"user": "14 minus 4", "assistant": "14 - 4 = 10"}
+{"user": "What is 14 - 5?", "assistant": "14 - 5 = 9"}
+{"user": "14 minus 5", "assistant": "14 - 5 = 9"}
+{"user": "What is 14 - 6?", "assistant": "14 - 6 = 8"}
+{"user": "14 minus 6", "assistant": "14 - 6 = 8"}
+{"user": "What is 14 - 7?", "assistant": "14 - 7 = 7"}
+{"user": "14 minus 7", "assistant": "14 - 7 = 7"}
+{"user": "What is 14 - 8?", "assistant": "14 - 8 = 6"}
+{"user": "14 minus 8", "assistant": "14 - 8 = 6"}
+{"user": "What is 14 - 9?", "assistant": "14 - 9 = 5"}
+{"user": "14 minus 9", "assistant": "14 - 9 = 5"}
+{"user": "What is 14 - 10?", "assistant": "14 - 10 = 4"}
+{"user": "14 minus 10", "assistant": "14 - 10 = 4"}
+{"user": "What is 14 - 11?", "assistant": "14 - 11 = 3"}
+{"user": "14 minus 11", "assistant": "14 - 11 = 3"}
+{"user": "What is 14 - 12?", "assistant": "14 - 12 = 2"}
+{"user": "14 minus 12", "assistant": "14 - 12 = 2"}
+{"user": "What is 14 - 13?", "assistant": "14 - 13 = 1"}
+{"user": "14 minus 13", "assistant": "14 - 13 = 1"}
+{"user": "What is 14 - 14?", "assistant": "14 - 14 = 0"}
+{"user": "14 minus 14", "assistant": "14 - 14 = 0"}
+{"user": "What is 15 - 0?", "assistant": "15 - 0 = 15"}
+{"user": "15 minus 0", "assistant": "15 - 0 = 15"}
+{"user": "What is 15 - 1?", "assistant": "15 - 1 = 14"}
+{"user": "15 minus 1", "assistant": "15 - 1 = 14"}
+{"user": "What is 15 - 2?", "assistant": "15 - 2 = 13"}
+{"user": "15 minus 2", "assistant": "15 - 2 = 13"}
+{"user": "What is 15 - 3?", "assistant": "15 - 3 = 12"}
+{"user": "15 minus 3", "assistant": "15 - 3 = 12"}
+{"user": "What is 15 - 4?", "assistant": "15 - 4 = 11"}
+{"user": "15 minus 4", "assistant": "15 - 4 = 11"}
+{"user": "What is 15 - 5?", "assistant": "15 - 5 = 10"}
+{"user": "15 minus 5", "assistant": "15 - 5 = 10"}
+{"user": "What is 15 - 6?", "assistant": "15 - 6 = 9"}
+{"user": "15 minus 6", "assistant": "15 - 6 = 9"}
+{"user": "What is 15 - 7?", "assistant": "15 - 7 = 8"}
+{"user": "15 minus 7", "assistant": "15 - 7 = 8"}
+{"user": "What is 15 - 8?", "assistant": "15 - 8 = 7"}
+{"user": "15 minus 8", "assistant": "15 - 8 = 7"}
+{"user": "What is 15 - 9?", "assistant": "15 - 9 = 6"}
+{"user": "15 minus 9", "assistant": "15 - 9 = 6"}
+{"user": "What is 15 - 10?", "assistant": "15 - 10 = 5"}
+{"user": "15 minus 10", "assistant": "15 - 10 = 5"}
+{"user": "What is 15 - 11?", "assistant": "15 - 11 = 4"}
+{"user": "15 minus 11", "assistant": "15 - 11 = 4"}
+{"user": "What is 15 - 12?", "assistant": "15 - 12 = 3"}
+{"user": "15 minus 12", "assistant": "15 - 12 = 3"}
+{"user": "What is 15 - 13?", "assistant": "15 - 13 = 2"}
+{"user": "15 minus 13", "assistant": "15 - 13 = 2"}
+{"user": "What is 15 - 14?", "assistant": "15 - 14 = 1"}
+{"user": "15 minus 14", "assistant": "15 - 14 = 1"}
+{"user": "What is 15 - 15?", "assistant": "15 - 15 = 0"}
+{"user": "15 minus 15", "assistant": "15 - 15 = 0"}
+{"user": "What is 16 - 0?", "assistant": "16 - 0 = 16"}
+{"user": "16 minus 0", "assistant": "16 - 0 = 16"}
+{"user": "What is 16 - 1?", "assistant": "16 - 1 = 15"}
+{"user": "16 minus 1", "assistant": "16 - 1 = 15"}
+{"user": "What is 16 - 2?", "assistant": "16 - 2 = 14"}
+{"user": "16 minus 2", "assistant": "16 - 2 = 14"}
+{"user": "What is 16 - 3?", "assistant": "16 - 3 = 13"}
+{"user": "16 minus 3", "assistant": "16 - 3 = 13"}
+{"user": "What is 16 - 4?", "assistant": "16 - 4 = 12"}
+{"user": "16 minus 4", "assistant": "16 - 4 = 12"}
+{"user": "What is 16 - 5?", "assistant": "16 - 5 = 11"}
+{"user": "16 minus 5", "assistant": "16 - 5 = 11"}
+{"user": "What is 16 - 6?", "assistant": "16 - 6 = 10"}
+{"user": "16 minus 6", "assistant": "16 - 6 = 10"}
+{"user": "What is 16 - 7?", "assistant": "16 - 7 = 9"}
+{"user": "16 minus 7", "assistant": "16 - 7 = 9"}
+{"user": "What is 16 - 8?", "assistant": "16 - 8 = 8"}
+{"user": "16 minus 8", "assistant": "16 - 8 = 8"}
+{"user": "What is 16 - 9?", "assistant": "16 - 9 = 7"}
+{"user": "16 minus 9", "assistant": "16 - 9 = 7"}
+{"user": "What is 16 - 10?", "assistant": "16 - 10 = 6"}
+{"user": "16 minus 10", "assistant": "16 - 10 = 6"}
+{"user": "What is 16 - 11?", "assistant": "16 - 11 = 5"}
+{"user": "16 minus 11", "assistant": "16 - 11 = 5"}
+{"user": "What is 16 - 12?", "assistant": "16 - 12 = 4"}
+{"user": "16 minus 12", "assistant": "16 - 12 = 4"}
+{"user": "What is 16 - 13?", "assistant": "16 - 13 = 3"}
+{"user": "16 minus 13", "assistant": "16 - 13 = 3"}
+{"user": "What is 16 - 14?", "assistant": "16 - 14 = 2"}
+{"user": "16 minus 14", "assistant": "16 - 14 = 2"}
+{"user": "What is 16 - 15?", "assistant": "16 - 15 = 1"}
+{"user": "16 minus 15", "assistant": "16 - 15 = 1"}
+{"user": "What is 16 - 16?", "assistant": "16 - 16 = 0"}
+{"user": "16 minus 16", "assistant": "16 - 16 = 0"}
+{"user": "What is 17 - 0?", "assistant": "17 - 0 = 17"}
+{"user": "17 minus 0", "assistant": "17 - 0 = 17"}
+{"user": "What is 17 - 1?", "assistant": "17 - 1 = 16"}
+{"user": "17 minus 1", "assistant": "17 - 1 = 16"}
+{"user": "What is 17 - 2?", "assistant": "17 - 2 = 15"}
+{"user": "17 minus 2", "assistant": "17 - 2 = 15"}
+{"user": "What is 17 - 3?", "assistant": "17 - 3 = 14"}
+{"user": "17 minus 3", "assistant": "17 - 3 = 14"}
+{"user": "What is 17 - 4?", "assistant": "17 - 4 = 13"}
+{"user": "17 minus 4", "assistant": "17 - 4 = 13"}
+{"user": "What is 17 - 5?", "assistant": "17 - 5 = 12"}
+{"user": "17 minus 5", "assistant": "17 - 5 = 12"}
+{"user": "What is 17 - 6?", "assistant": "17 - 6 = 11"}
+{"user": "17 minus 6", "assistant": "17 - 6 = 11"}
+{"user": "What is 17 - 7?", "assistant": "17 - 7 = 10"}
+{"user": "17 minus 7", "assistant": "17 - 7 = 10"}
+{"user": "What is 17 - 8?", "assistant": "17 - 8 = 9"}
+{"user": "17 minus 8", "assistant": "17 - 8 = 9"}
+{"user": "What is 17 - 9?", "assistant": "17 - 9 = 8"}
+{"user": "17 minus 9", "assistant": "17 - 9 = 8"}
+{"user": "What is 17 - 10?", "assistant": "17 - 10 = 7"}
+{"user": "17 minus 10", "assistant": "17 - 10 = 7"}
+{"user": "What is 17 - 11?", "assistant": "17 - 11 = 6"}
+{"user": "17 minus 11", "assistant": "17 - 11 = 6"}
+{"user": "What is 17 - 12?", "assistant": "17 - 12 = 5"}
+{"user": "17 minus 12", "assistant": "17 - 12 = 5"}
+{"user": "What is 17 - 13?", "assistant": "17 - 13 = 4"}
+{"user": "17 minus 13", "assistant": "17 - 13 = 4"}
+{"user": "What is 17 - 14?", "assistant": "17 - 14 = 3"}
+{"user": "17 minus 14", "assistant": "17 - 14 = 3"}
+{"user": "What is 17 - 15?", "assistant": "17 - 15 = 2"}
+{"user": "17 minus 15", "assistant": "17 - 15 = 2"}
+{"user": "What is 17 - 16?", "assistant": "17 - 16 = 1"}
+{"user": "17 minus 16", "assistant": "17 - 16 = 1"}
+{"user": "What is 17 - 17?", "assistant": "17 - 17 = 0"}
+{"user": "17 minus 17", "assistant": "17 - 17 = 0"}
+{"user": "What is 18 - 0?", "assistant": "18 - 0 = 18"}
+{"user": "18 minus 0", "assistant": "18 - 0 = 18"}
+{"user": "What is 18 - 1?", "assistant": "18 - 1 = 17"}
+{"user": "18 minus 1", "assistant": "18 - 1 = 17"}
+{"user": "What is 18 - 2?", "assistant": "18 - 2 = 16"}
+{"user": "18 minus 2", "assistant": "18 - 2 = 16"}
+{"user": "What is 18 - 3?", "assistant": "18 - 3 = 15"}
+{"user": "18 minus 3", "assistant": "18 - 3 = 15"}
+{"user": "What is 18 - 4?", "assistant": "18 - 4 = 14"}
+{"user": "18 minus 4", "assistant": "18 - 4 = 14"}
+{"user": "What is 18 - 5?", "assistant": "18 - 5 = 13"}
+{"user": "18 minus 5", "assistant": "18 - 5 = 13"}
+{"user": "What is 18 - 6?", "assistant": "18 - 6 = 12"}
+{"user": "18 minus 6", "assistant": "18 - 6 = 12"}
+{"user": "What is 18 - 7?", "assistant": "18 - 7 = 11"}
+{"user": "18 minus 7", "assistant": "18 - 7 = 11"}
+{"user": "What is 18 - 8?", "assistant": "18 - 8 = 10"}
+{"user": "18 minus 8", "assistant": "18 - 8 = 10"}
+{"user": "What is 18 - 9?", "assistant": "18 - 9 = 9"}
+{"user": "18 minus 9", "assistant": "18 - 9 = 9"}
+{"user": "What is 18 - 10?", "assistant": "18 - 10 = 8"}
+{"user": "18 minus 10", "assistant": "18 - 10 = 8"}
+{"user": "What is 18 - 11?", "assistant": "18 - 11 = 7"}
+{"user": "18 minus 11", "assistant": "18 - 11 = 7"}
+{"user": "What is 18 - 12?", "assistant": "18 - 12 = 6"}
+{"user": "18 minus 12", "assistant": "18 - 12 = 6"}
+{"user": "What is 18 - 13?", "assistant": "18 - 13 = 5"}
+{"user": "18 minus 13", "assistant": "18 - 13 = 5"}
+{"user": "What is 18 - 14?", "assistant": "18 - 14 = 4"}
+{"user": "18 minus 14", "assistant": "18 - 14 = 4"}
+{"user": "What is 18 - 15?", "assistant": "18 - 15 = 3"}
+{"user": "18 minus 15", "assistant": "18 - 15 = 3"}
+{"user": "What is 18 - 16?", "assistant": "18 - 16 = 2"}
+{"user": "18 minus 16", "assistant": "18 - 16 = 2"}
+{"user": "What is 18 - 17?", "assistant": "18 - 17 = 1"}
+{"user": "18 minus 17", "assistant": "18 - 17 = 1"}
+{"user": "What is 18 - 18?", "assistant": "18 - 18 = 0"}
+{"user": "18 minus 18", "assistant": "18 - 18 = 0"}
+{"user": "What is 19 - 0?", "assistant": "19 - 0 = 19"}
+{"user": "19 minus 0", "assistant": "19 - 0 = 19"}
+{"user": "What is 19 - 1?", "assistant": "19 - 1 = 18"}
+{"user": "19 minus 1", "assistant": "19 - 1 = 18"}
+{"user": "What is 19 - 2?", "assistant": "19 - 2 = 17"}
+{"user": "19 minus 2", "assistant": "19 - 2 = 17"}
+{"user": "What is 19 - 3?", "assistant": "19 - 3 = 16"}
+{"user": "19 minus 3", "assistant": "19 - 3 = 16"}
+{"user": "What is 19 - 4?", "assistant": "19 - 4 = 15"}
+{"user": "19 minus 4", "assistant": "19 - 4 = 15"}
+{"user": "What is 19 - 5?", "assistant": "19 - 5 = 14"}
+{"user": "19 minus 5", "assistant": "19 - 5 = 14"}
+{"user": "What is 19 - 6?", "assistant": "19 - 6 = 13"}
+{"user": "19 minus 6", "assistant": "19 - 6 = 13"}
+{"user": "What is 19 - 7?", "assistant": "19 - 7 = 12"}
+{"user": "19 minus 7", "assistant": "19 - 7 = 12"}
+{"user": "What is 19 - 8?", "assistant": "19 - 8 = 11"}
+{"user": "19 minus 8", "assistant": "19 - 8 = 11"}
+{"user": "What is 19 - 9?", "assistant": "19 - 9 = 10"}
+{"user": "19 minus 9", "assistant": "19 - 9 = 10"}
+{"user": "What is 19 - 10?", "assistant": "19 - 10 = 9"}
+{"user": "19 minus 10", "assistant": "19 - 10 = 9"}
+{"user": "What is 19 - 11?", "assistant": "19 - 11 = 8"}
+{"user": "19 minus 11", "assistant": "19 - 11 = 8"}
+{"user": "What is 19 - 12?", "assistant": "19 - 12 = 7"}
+{"user": "19 minus 12", "assistant": "19 - 12 = 7"}
+{"user": "What is 19 - 13?", "assistant": "19 - 13 = 6"}
+{"user": "19 minus 13", "assistant": "19 - 13 = 6"}
+{"user": "What is 19 - 14?", "assistant": "19 - 14 = 5"}
+{"user": "19 minus 14", "assistant": "19 - 14 = 5"}
+{"user": "What is 19 - 15?", "assistant": "19 - 15 = 4"}
+{"user": "19 minus 15", "assistant": "19 - 15 = 4"}
+{"user": "What is 19 - 16?", "assistant": "19 - 16 = 3"}
+{"user": "19 minus 16", "assistant": "19 - 16 = 3"}
+{"user": "What is 19 - 17?", "assistant": "19 - 17 = 2"}
+{"user": "19 minus 17", "assistant": "19 - 17 = 2"}
+{"user": "What is 19 - 18?", "assistant": "19 - 18 = 1"}
+{"user": "19 minus 18", "assistant": "19 - 18 = 1"}
+{"user": "What is 19 - 19?", "assistant": "19 - 19 = 0"}
+{"user": "19 minus 19", "assistant": "19 - 19 = 0"}
+{"user": "What is 20 - 0?", "assistant": "20 - 0 = 20"}
+{"user": "20 minus 0", "assistant": "20 - 0 = 20"}
+{"user": "What is 20 - 1?", "assistant": "20 - 1 = 19"}
+{"user": "20 minus 1", "assistant": "20 - 1 = 19"}
+{"user": "What is 20 - 2?", "assistant": "20 - 2 = 18"}
+{"user": "20 minus 2", "assistant": "20 - 2 = 18"}
+{"user": "What is 20 - 3?", "assistant": "20 - 3 = 17"}
+{"user": "20 minus 3", "assistant": "20 - 3 = 17"}
+{"user": "What is 20 - 4?", "assistant": "20 - 4 = 16"}
+{"user": "20 minus 4", "assistant": "20 - 4 = 16"}
+{"user": "What is 20 - 5?", "assistant": "20 - 5 = 15"}
+{"user": "20 minus 5", "assistant": "20 - 5 = 15"}
+{"user": "What is 20 - 6?", "assistant": "20 - 6 = 14"}
+{"user": "20 minus 6", "assistant": "20 - 6 = 14"}
+{"user": "What is 20 - 7?", "assistant": "20 - 7 = 13"}
+{"user": "20 minus 7", "assistant": "20 - 7 = 13"}
+{"user": "What is 20 - 8?", "assistant": "20 - 8 = 12"}
+{"user": "20 minus 8", "assistant": "20 - 8 = 12"}
+{"user": "What is 20 - 9?", "assistant": "20 - 9 = 11"}
+{"user": "20 minus 9", "assistant": "20 - 9 = 11"}
+{"user": "What is 20 - 10?", "assistant": "20 - 10 = 10"}
+{"user": "20 minus 10", "assistant": "20 - 10 = 10"}
+{"user": "What is 20 - 11?", "assistant": "20 - 11 = 9"}
+{"user": "20 minus 11", "assistant": "20 - 11 = 9"}
+{"user": "What is 20 - 12?", "assistant": "20 - 12 = 8"}
+{"user": "20 minus 12", "assistant": "20 - 12 = 8"}
+{"user": "What is 20 - 13?", "assistant": "20 - 13 = 7"}
+{"user": "20 minus 13", "assistant": "20 - 13 = 7"}
+{"user": "What is 20 - 14?", "assistant": "20 - 14 = 6"}
+{"user": "20 minus 14", "assistant": "20 - 14 = 6"}
+{"user": "What is 20 - 15?", "assistant": "20 - 15 = 5"}
+{"user": "20 minus 15", "assistant": "20 - 15 = 5"}
+{"user": "What is 20 - 16?", "assistant": "20 - 16 = 4"}
+{"user": "20 minus 16", "assistant": "20 - 16 = 4"}
+{"user": "What is 20 - 17?", "assistant": "20 - 17 = 3"}
+{"user": "20 minus 17", "assistant": "20 - 17 = 3"}
+{"user": "What is 20 - 18?", "assistant": "20 - 18 = 2"}
+{"user": "20 minus 18", "assistant": "20 - 18 = 2"}
+{"user": "What is 20 - 19?", "assistant": "20 - 19 = 1"}
+{"user": "20 minus 19", "assistant": "20 - 19 = 1"}
+{"user": "What is 20 - 20?", "assistant": "20 - 20 = 0"}
+{"user": "20 minus 20", "assistant": "20 - 20 = 0"}
+{"user": "What is 0 x 0?", "assistant": "0 x 0 = 0"}
+{"user": "What is 0 x 1?", "assistant": "0 x 1 = 0"}
+{"user": "What is 0 x 2?", "assistant": "0 x 2 = 0"}
+{"user": "What is 0 x 3?", "assistant": "0 x 3 = 0"}
+{"user": "What is 0 x 4?", "assistant": "0 x 4 = 0"}
+{"user": "What is 0 x 5?", "assistant": "0 x 5 = 0"}
+{"user": "What is 0 x 6?", "assistant": "0 x 6 = 0"}
+{"user": "What is 0 x 7?", "assistant": "0 x 7 = 0"}
+{"user": "What is 0 x 8?", "assistant": "0 x 8 = 0"}
+{"user": "What is 0 x 9?", "assistant": "0 x 9 = 0"}
+{"user": "What is 0 x 10?", "assistant": "0 x 10 = 0"}
+{"user": "What is 0 x 11?", "assistant": "0 x 11 = 0"}
+{"user": "What is 0 x 12?", "assistant": "0 x 12 = 0"}
+{"user": "What is 1 x 0?", "assistant": "1 x 0 = 0"}
+{"user": "What is 1 x 1?", "assistant": "1 x 1 = 1"}
+{"user": "What is 1 x 2?", "assistant": "1 x 2 = 2"}
+{"user": "What is 1 x 3?", "assistant": "1 x 3 = 3"}
+{"user": "What is 1 x 4?", "assistant": "1 x 4 = 4"}
+{"user": "What is 1 x 5?", "assistant": "1 x 5 = 5"}
+{"user": "What is 1 x 6?", "assistant": "1 x 6 = 6"}
+{"user": "What is 1 x 7?", "assistant": "1 x 7 = 7"}
+{"user": "What is 1 x 8?", "assistant": "1 x 8 = 8"}
+{"user": "What is 1 x 9?", "assistant": "1 x 9 = 9"}
+{"user": "What is 1 x 10?", "assistant": "1 x 10 = 10"}
+{"user": "What is 1 x 11?", "assistant": "1 x 11 = 11"}
+{"user": "What is 1 x 12?", "assistant": "1 x 12 = 12"}
+{"user": "What is 2 x 0?", "assistant": "2 x 0 = 0"}
+{"user": "What is 2 x 1?", "assistant": "2 x 1 = 2"}
+{"user": "What is 3 x 0?", "assistant": "3 x 0 = 0"}
+{"user": "What is 3 x 1?", "assistant": "3 x 1 = 3"}
+{"user": "What is 4 x 0?", "assistant": "4 x 0 = 0"}
+{"user": "What is 4 x 1?", "assistant": "4 x 1 = 4"}
+{"user": "What is 5 x 0?", "assistant": "5 x 0 = 0"}
+{"user": "What is 5 x 1?", "assistant": "5 x 1 = 5"}
+{"user": "What is 6 x 0?", "assistant": "6 x 0 = 0"}
+{"user": "What is 6 x 1?", "assistant": "6 x 1 = 6"}
+{"user": "What is 7 x 0?", "assistant": "7 x 0 = 0"}
+{"user": "What is 7 x 1?", "assistant": "7 x 1 = 7"}
+{"user": "What is 8 x 0?", "assistant": "8 x 0 = 0"}
+{"user": "What is 8 x 1?", "assistant": "8 x 1 = 8"}
+{"user": "What is 9 x 0?", "assistant": "9 x 0 = 0"}
+{"user": "What is 9 x 1?", "assistant": "9 x 1 = 9"}
+{"user": "What is 10 x 0?", "assistant": "10 x 0 = 0"}
+{"user": "What is 10 x 1?", "assistant": "10 x 1 = 10"}
+{"user": "What is 11 x 0?", "assistant": "11 x 0 = 0"}
+{"user": "What is 11 x 1?", "assistant": "11 x 1 = 11"}
+{"user": "What is 12 x 0?", "assistant": "12 x 0 = 0"}
+{"user": "What is 12 x 1?", "assistant": "12 x 1 = 12"}
+{"user": "Add 51 + 25.", "assistant": "51 + 25 = 76"}
+{"user": "86 + 68 = ?", "assistant": "86 + 68 = 154"}
+{"user": "90 + 49 = ?", "assistant": "90 + 49 = 139"}
+{"user": "63 + 49 = ?", "assistant": "63 + 49 = 112"}
+{"user": "Add 41 + 64.", "assistant": "41 + 64 = 105"}
+{"user": "Add 94 + 57.", "assistant": "94 + 57 = 151"}
+{"user": "What is 74 + 66?", "assistant": "74 + 66 = 140"}
+{"user": "12 + 10 = ?", "assistant": "12 + 10 = 22"}
+{"user": "What is 72 + 69?", "assistant": "72 + 69 = 141"}
+{"user": "Add 67 + 89.", "assistant": "67 + 89 = 156"}
+{"user": "Add 32 + 70.", "assistant": "32 + 70 = 102"}
+{"user": "What is 23 + 18?", "assistant": "23 + 18 = 41"}
+{"user": "Add 55 + 65.", "assistant": "55 + 65 = 120"}
+{"user": "21 + 66 = ?", "assistant": "21 + 66 = 87"}
+{"user": "What is 75 + 94?", "assistant": "75 + 94 = 169"}
+{"user": "What is 15 + 91?", "assistant": "15 + 91 = 106"}
+{"user": "20 + 50 = ?", "assistant": "20 + 50 = 70"}
+{"user": "What is 75 + 20?", "assistant": "75 + 20 = 95"}
+{"user": "74 + 58 = ?", "assistant": "74 + 58 = 132"}
+{"user": "What is 27 + 13?", "assistant": "27 + 13 = 40"}
+{"user": "What is 88 + 98?", "assistant": "88 + 98 = 186"}
+{"user": "Add 34 + 26.", "assistant": "34 + 26 = 60"}
+{"user": "46 + 31 = ?", "assistant": "46 + 31 = 77"}
+{"user": "Add 38 + 18.", "assistant": "38 + 18 = 56"}
+{"user": "What is 88 + 42?", "assistant": "88 + 42 = 130"}
+{"user": "Add 51 + 88.", "assistant": "51 + 88 = 139"}
+{"user": "Add 68 + 28.", "assistant": "68 + 28 = 96"}
+{"user": "What is 74 + 71?", "assistant": "74 + 71 = 145"}
+{"user": "85 + 43 = ?", "assistant": "85 + 43 = 128"}
+{"user": "Add 74 + 40.", "assistant": "74 + 40 = 114"}
+{"user": "What is 57 + 14?", "assistant": "57 + 14 = 71"}
+{"user": "What is 33 + 61?", "assistant": "33 + 61 = 94"}
+{"user": "91 + 45 = ?", "assistant": "91 + 45 = 136"}
+{"user": "What is 51 + 58?", "assistant": "51 + 58 = 109"}
+{"user": "43 + 24 = ?", "assistant": "43 + 24 = 67"}
+{"user": "Add 16 + 91.", "assistant": "16 + 91 = 107"}
+{"user": "67 + 81 = ?", "assistant": "67 + 81 = 148"}
+{"user": "What is 84 + 98?", "assistant": "84 + 98 = 182"}
+{"user": "42 + 78 = ?", "assistant": "42 + 78 = 120"}
+{"user": "Add 60 + 57.", "assistant": "60 + 57 = 117"}
+{"user": "58 + 57 = ?", "assistant": "58 + 57 = 115"}
+{"user": "Add 28 + 56.", "assistant": "28 + 56 = 84"}
+{"user": "What is 20 + 66?", "assistant": "20 + 66 = 86"}
+{"user": "32 + 88 = ?", "assistant": "32 + 88 = 120"}
+{"user": "16 + 47 = ?", "assistant": "16 + 47 = 63"}
+{"user": "42 + 49 = ?", "assistant": "42 + 49 = 91"}
+{"user": "Add 84 + 94.", "assistant": "84 + 94 = 178"}
+{"user": "29 + 47 = ?", "assistant": "29 + 47 = 76"}
+{"user": "Add 90 + 65.", "assistant": "90 + 65 = 155"}
+{"user": "What is 75 + 56?", "assistant": "75 + 56 = 131"}
+{"user": "What is 26 + 72?", "assistant": "26 + 72 = 98"}
+{"user": "What is 88 + 93?", "assistant": "88 + 93 = 181"}
+{"user": "Add 82 + 55.", "assistant": "82 + 55 = 137"}
+{"user": "Add 23 + 76.", "assistant": "23 + 76 = 99"}
+{"user": "Add 78 + 38.", "assistant": "78 + 38 = 116"}
+{"user": "84 + 48 = ?", "assistant": "84 + 48 = 132"}
+{"user": "Add 27 + 36.", "assistant": "27 + 36 = 63"}
+{"user": "What is 89 + 70?", "assistant": "89 + 70 = 159"}
+{"user": "What is 27 + 11?", "assistant": "27 + 11 = 38"}
+{"user": "What is 29 + 67?", "assistant": "29 + 67 = 96"}
+{"user": "What is 18 + 91?", "assistant": "18 + 91 = 109"}
+{"user": "Add 95 + 44.", "assistant": "95 + 44 = 139"}
+{"user": "What is 43 + 11?", "assistant": "43 + 11 = 54"}
+{"user": "Add 92 + 81.", "assistant": "92 + 81 = 173"}
+{"user": "86 + 92 = ?", "assistant": "86 + 92 = 178"}
+{"user": "66 + 87 = ?", "assistant": "66 + 87 = 153"}
+{"user": "What is 73 + 41?", "assistant": "73 + 41 = 114"}
+{"user": "Add 78 + 13.", "assistant": "78 + 13 = 91"}
+{"user": "What is 33 + 40?", "assistant": "33 + 40 = 73"}
+{"user": "What is 17 + 23?", "assistant": "17 + 23 = 40"}
+{"user": "88 + 80 = ?", "assistant": "88 + 80 = 168"}
+{"user": "Add 35 + 28.", "assistant": "35 + 28 = 63"}
+{"user": "35 + 76 = ?", "assistant": "35 + 76 = 111"}
+{"user": "92 + 74 = ?", "assistant": "92 + 74 = 166"}
+{"user": "92 + 63 = ?", "assistant": "92 + 63 = 155"}
+{"user": "Add 32 + 75.", "assistant": "32 + 75 = 107"}
+{"user": "18 + 48 = ?", "assistant": "18 + 48 = 66"}
+{"user": "16 + 71 = ?", "assistant": "16 + 71 = 87"}
+{"user": "Add 78 + 10.", "assistant": "78 + 10 = 88"}
+{"user": "What is 65 + 69?", "assistant": "65 + 69 = 134"}
+{"user": "What is 93 + 67?", "assistant": "93 + 67 = 160"}
+{"user": "Add 38 + 23.", "assistant": "38 + 23 = 61"}
+{"user": "What is 39 + 92?", "assistant": "39 + 92 = 131"}
+{"user": "25 + 52 = ?", "assistant": "25 + 52 = 77"}
+{"user": "98 + 43 = ?", "assistant": "98 + 43 = 141"}
+{"user": "16 + 44 = ?", "assistant": "16 + 44 = 60"}
+{"user": "Add 80 + 96.", "assistant": "80 + 96 = 176"}
+{"user": "Add 97 + 76.", "assistant": "97 + 76 = 173"}
+{"user": "What is 47 + 92?", "assistant": "47 + 92 = 139"}
+{"user": "What is 20 + 74?", "assistant": "20 + 74 = 94"}
+{"user": "What is 31 + 43?", "assistant": "31 + 43 = 74"}
+{"user": "35 + 30 = ?", "assistant": "35 + 30 = 65"}
+{"user": "Add 51 + 34.", "assistant": "51 + 34 = 85"}
+{"user": "What is 52 + 86?", "assistant": "52 + 86 = 138"}
+{"user": "58 + 90 = ?", "assistant": "58 + 90 = 148"}
+{"user": "Add 95 + 78.", "assistant": "95 + 78 = 173"}
+{"user": "70 + 77 = ?", "assistant": "70 + 77 = 147"}
+{"user": "Add 10 + 13.", "assistant": "10 + 13 = 23"}
+{"user": "Add 39 + 83.", "assistant": "39 + 83 = 122"}
+{"user": "37 + 60 = ?", "assistant": "37 + 60 = 97"}
+{"user": "84 + 19 = ?", "assistant": "84 + 19 = 103"}
+{"user": "What is 31 + 28?", "assistant": "31 + 28 = 59"}
+{"user": "What is 13 + 24?", "assistant": "13 + 24 = 37"}
+{"user": "Add 89 + 30.", "assistant": "89 + 30 = 119"}
+{"user": "What is 28 + 99?", "assistant": "28 + 99 = 127"}
+{"user": "98 + 92 = ?", "assistant": "98 + 92 = 190"}
+{"user": "What is 15 + 99?", "assistant": "15 + 99 = 114"}
+{"user": "15 + 18 = ?", "assistant": "15 + 18 = 33"}
+{"user": "56 + 35 = ?", "assistant": "56 + 35 = 91"}
+{"user": "95 + 18 = ?", "assistant": "95 + 18 = 113"}
+{"user": "What is 59 + 23?", "assistant": "59 + 23 = 82"}
+{"user": "What is 36 + 36?", "assistant": "36 + 36 = 72"}
+{"user": "14 + 14 = ?", "assistant": "14 + 14 = 28"}
+{"user": "21 + 90 = ?", "assistant": "21 + 90 = 111"}
+{"user": "What is 46 + 71?", "assistant": "46 + 71 = 117"}
+{"user": "26 + 22 = ?", "assistant": "26 + 22 = 48"}
+{"user": "Add 36 + 47.", "assistant": "36 + 47 = 83"}
+{"user": "Add 53 + 64.", "assistant": "53 + 64 = 117"}
+{"user": "Add 12 + 54.", "assistant": "12 + 54 = 66"}
+{"user": "46 + 16 = ?", "assistant": "46 + 16 = 62"}
+{"user": "57 + 51 = ?", "assistant": "57 + 51 = 108"}
+{"user": "Add 74 + 70.", "assistant": "74 + 70 = 144"}
+{"user": "Add 89 + 13.", "assistant": "89 + 13 = 102"}
+{"user": "13 + 65 = ?", "assistant": "13 + 65 = 78"}
+{"user": "Add 22 + 54.", "assistant": "22 + 54 = 76"}
+{"user": "16 + 78 = ?", "assistant": "16 + 78 = 94"}
+{"user": "37 + 21 = ?", "assistant": "37 + 21 = 58"}
+{"user": "Add 46 + 31.", "assistant": "46 + 31 = 77"}
+{"user": "What is 10 + 77?", "assistant": "10 + 77 = 87"}
+{"user": "What is 46 + 16?", "assistant": "46 + 16 = 62"}
+{"user": "What is 54 + 72?", "assistant": "54 + 72 = 126"}
+{"user": "What is 72 + 98?", "assistant": "72 + 98 = 170"}
+{"user": "Add 73 + 85.", "assistant": "73 + 85 = 158"}
+{"user": "75 + 43 = ?", "assistant": "75 + 43 = 118"}
+{"user": "What is 30 + 46?", "assistant": "30 + 46 = 76"}
+{"user": "Add 99 + 39.", "assistant": "99 + 39 = 138"}
+{"user": "31 + 24 = ?", "assistant": "31 + 24 = 55"}
+{"user": "20 + 72 = ?", "assistant": "20 + 72 = 92"}
+{"user": "81 + 23 = ?", "assistant": "81 + 23 = 104"}
+{"user": "What is 51 + 55?", "assistant": "51 + 55 = 106"}
+{"user": "61 + 60 = ?", "assistant": "61 + 60 = 121"}
+{"user": "21 + 64 = ?", "assistant": "21 + 64 = 85"}
+{"user": "What is 13 + 57?", "assistant": "13 + 57 = 70"}
+{"user": "Add 48 + 43.", "assistant": "48 + 43 = 91"}
+{"user": "What is 79 + 74?", "assistant": "79 + 74 = 153"}
+{"user": "What is 58 + 90?", "assistant": "58 + 90 = 148"}
+{"user": "68 + 26 = ?", "assistant": "68 + 26 = 94"}
+{"user": "86 + 98 = ?", "assistant": "86 + 98 = 184"}
+{"user": "Add 92 + 14.", "assistant": "92 + 14 = 106"}
+{"user": "84 + 51 = ?", "assistant": "84 + 51 = 135"}
+{"user": "29 + 67 = ?", "assistant": "29 + 67 = 96"}
+{"user": "What is 80 + 51?", "assistant": "80 + 51 = 131"}
+{"user": "69 + 66 = ?", "assistant": "69 + 66 = 135"}
+{"user": "What is 42 + 84?", "assistant": "42 + 84 = 126"}
+{"user": "Add 26 + 52.", "assistant": "26 + 52 = 78"}
+{"user": "What is 92 + 99?", "assistant": "92 + 99 = 191"}
+{"user": "Add 74 + 34.", "assistant": "74 + 34 = 108"}
+{"user": "What is 48 + 89?", "assistant": "48 + 89 = 137"}
+{"user": "29 + 41 = ?", "assistant": "29 + 41 = 70"}
+{"user": "51 + 87 = ?", "assistant": "51 + 87 = 138"}
+{"user": "What is 54 + 30?", "assistant": "54 + 30 = 84"}
+{"user": "23 + 31 = ?", "assistant": "23 + 31 = 54"}
+{"user": "Add 23 + 35.", "assistant": "23 + 35 = 58"}
+{"user": "Add 29 + 28.", "assistant": "29 + 28 = 57"}
+{"user": "Add 48 + 65.", "assistant": "48 + 65 = 113"}
+{"user": "35 + 23 = ?", "assistant": "35 + 23 = 58"}
+{"user": "What is 23 + 45?", "assistant": "23 + 45 = 68"}
+{"user": "What is 59 + 69?", "assistant": "59 + 69 = 128"}
+{"user": "Add 11 + 61.", "assistant": "11 + 61 = 72"}
+{"user": "98 + 38 = ?", "assistant": "98 + 38 = 136"}
+{"user": "Add 90 + 47.", "assistant": "90 + 47 = 137"}
+{"user": "Add 12 + 28.", "assistant": "12 + 28 = 40"}
+{"user": "What is 87 + 61?", "assistant": "87 + 61 = 148"}
+{"user": "41 + 65 = ?", "assistant": "41 + 65 = 106"}
+{"user": "83 + 85 = ?", "assistant": "83 + 85 = 168"}
+{"user": "What is 92 + 63?", "assistant": "92 + 63 = 155"}
+{"user": "95 + 93 = ?", "assistant": "95 + 93 = 188"}
+{"user": "What is 99 + 84?", "assistant": "99 + 84 = 183"}
+{"user": "96 + 33 = ?", "assistant": "96 + 33 = 129"}
+{"user": "Add 25 + 68.", "assistant": "25 + 68 = 93"}
+{"user": "50 + 43 = ?", "assistant": "50 + 43 = 93"}
+{"user": "Add 99 + 22.", "assistant": "99 + 22 = 121"}
+{"user": "41 + 61 = ?", "assistant": "41 + 61 = 102"}
+{"user": "Add 90 + 30.", "assistant": "90 + 30 = 120"}
+{"user": "Add 64 + 71.", "assistant": "64 + 71 = 135"}
+{"user": "Add 12 + 89.", "assistant": "12 + 89 = 101"}
+{"user": "76 + 96 = ?", "assistant": "76 + 96 = 172"}
+{"user": "Add 33 + 93.", "assistant": "33 + 93 = 126"}
+{"user": "Add 11 + 59.", "assistant": "11 + 59 = 70"}
+{"user": "Add 23 + 14.", "assistant": "23 + 14 = 37"}
+{"user": "What is 79 + 37?", "assistant": "79 + 37 = 116"}
+{"user": "Add 35 + 76.", "assistant": "35 + 76 = 111"}
+{"user": "Add 22 + 83.", "assistant": "22 + 83 = 105"}
+{"user": "79 + 36 = ?", "assistant": "79 + 36 = 115"}
+{"user": "What is 70 + 75?", "assistant": "70 + 75 = 145"}
+{"user": "91 + 57 = ?", "assistant": "91 + 57 = 148"}
+{"user": "53 + 62 = ?", "assistant": "53 + 62 = 115"}
+{"user": "68 + 36 = ?", "assistant": "68 + 36 = 104"}
+{"user": "33 + 60 = ?", "assistant": "33 + 60 = 93"}
+{"user": "Add 25 + 88.", "assistant": "25 + 88 = 113"}
+{"user": "Add 91 + 17.", "assistant": "91 + 17 = 108"}
+{"user": "Add 45 + 58.", "assistant": "45 + 58 = 103"}
+{"user": "63 + 63 = ?", "assistant": "63 + 63 = 126"}
+{"user": "Add 99 + 96.", "assistant": "99 + 96 = 195"}
+{"user": "What is 84 + 43?", "assistant": "84 + 43 = 127"}
+{"user": "38 + 48 = ?", "assistant": "38 + 48 = 86"}
+{"user": "What is 61 + 77?", "assistant": "61 + 77 = 138"}
+{"user": "What is 60 + 69?", "assistant": "60 + 69 = 129"}
+{"user": "What is 31 + 26?", "assistant": "31 + 26 = 57"}
+{"user": "Add 91 + 34.", "assistant": "91 + 34 = 125"}
+{"user": "92 + 81 = ?", "assistant": "92 + 81 = 173"}
+{"user": "Add 38 + 28.", "assistant": "38 + 28 = 66"}
+{"user": "Add 95 + 91.", "assistant": "95 + 91 = 186"}
+{"user": "69 + 47 = ?", "assistant": "69 + 47 = 116"}
+{"user": "Add 93 + 26.", "assistant": "93 + 26 = 119"}
+{"user": "Add 55 + 39.", "assistant": "55 + 39 = 94"}
+{"user": "Add 58 + 97.", "assistant": "58 + 97 = 155"}
+{"user": "What is 64 + 96?", "assistant": "64 + 96 = 160"}
+{"user": "71 + 10 = ?", "assistant": "71 + 10 = 81"}
+{"user": "What is 45 + 55?", "assistant": "45 + 55 = 100"}
+{"user": "Add 93 + 48.", "assistant": "93 + 48 = 141"}
+{"user": "Add 71 + 72.", "assistant": "71 + 72 = 143"}
+{"user": "What is 89 + 91?", "assistant": "89 + 91 = 180"}
+{"user": "What is 94 + 56?", "assistant": "94 + 56 = 150"}
+{"user": "What is 48 + 59?", "assistant": "48 + 59 = 107"}
+{"user": "Add 20 + 82.", "assistant": "20 + 82 = 102"}
+{"user": "Add 27 + 77.", "assistant": "27 + 77 = 104"}
+{"user": "What is 91 + 84?", "assistant": "91 + 84 = 175"}
+{"user": "What is 94 + 11?", "assistant": "94 + 11 = 105"}
+{"user": "Add 19 + 93.", "assistant": "19 + 93 = 112"}
+{"user": "What is 42 + 87?", "assistant": "42 + 87 = 129"}
+{"user": "What is 84 + 28?", "assistant": "84 + 28 = 112"}
+{"user": "Add 33 + 67.", "assistant": "33 + 67 = 100"}
+{"user": "Add 29 + 36.", "assistant": "29 + 36 = 65"}
+{"user": "78 + 31 = ?", "assistant": "78 + 31 = 109"}
+{"user": "What is 98 + 87?", "assistant": "98 + 87 = 185"}
+{"user": "95 + 80 = ?", "assistant": "95 + 80 = 175"}
+{"user": "Add 48 + 35.", "assistant": "48 + 35 = 83"}
+{"user": "98 + 37 = ?", "assistant": "98 + 37 = 135"}
+{"user": "20 + 66 = ?", "assistant": "20 + 66 = 86"}
+{"user": "What is 24 + 81?", "assistant": "24 + 81 = 105"}
+{"user": "What is 43 + 63?", "assistant": "43 + 63 = 106"}
+{"user": "Add 27 + 70.", "assistant": "27 + 70 = 97"}
+{"user": "Add 81 + 17.", "assistant": "81 + 17 = 98"}
+{"user": "69 + 28 = ?", "assistant": "69 + 28 = 97"}
+{"user": "Add 72 + 41.", "assistant": "72 + 41 = 113"}
+{"user": "31 + 79 = ?", "assistant": "31 + 79 = 110"}
+{"user": "Add 10 + 30.", "assistant": "10 + 30 = 40"}
+{"user": "69 + 99 = ?", "assistant": "69 + 99 = 168"}
+{"user": "Add 73 + 95.", "assistant": "73 + 95 = 168"}
+{"user": "Add 69 + 57.", "assistant": "69 + 57 = 126"}
+{"user": "What is 63 + 96?", "assistant": "63 + 96 = 159"}
+{"user": "Add 33 + 91.", "assistant": "33 + 91 = 124"}
+{"user": "What is 91 + 92?", "assistant": "91 + 92 = 183"}
+{"user": "What is 22 - 19?", "assistant": "22 - 19 = 3"}
+{"user": "What is 62 - 61?", "assistant": "62 - 61 = 1"}
+{"user": "Subtract 71 from 85.", "assistant": "85 - 71 = 14"}
+{"user": "What is 38 - 11?", "assistant": "38 - 11 = 27"}
+{"user": "Subtract 26 from 73.", "assistant": "73 - 26 = 47"}
+{"user": "Subtract 31 from 32.", "assistant": "32 - 31 = 1"}
+{"user": "What is 63 - 40?", "assistant": "63 - 40 = 23"}
+{"user": "Subtract 37 from 56.", "assistant": "56 - 37 = 19"}
+{"user": "What is 74 - 42?", "assistant": "74 - 42 = 32"}
+{"user": "Subtract 28 from 57.", "assistant": "57 - 28 = 29"}
+{"user": "Subtract 61 from 83.", "assistant": "83 - 61 = 22"}
+{"user": "Subtract 44 from 84.", "assistant": "84 - 44 = 40"}
+{"user": "What is 46 - 41?", "assistant": "46 - 41 = 5"}
+{"user": "Subtract 22 from 62.", "assistant": "62 - 22 = 40"}
+{"user": "What is 58 - 18?", "assistant": "58 - 18 = 40"}
+{"user": "Subtract 22 from 25.", "assistant": "25 - 22 = 3"}
+{"user": "What is 89 - 83?", "assistant": "89 - 83 = 6"}
+{"user": "What is 71 - 29?", "assistant": "71 - 29 = 42"}
+{"user": "Subtract 17 from 80.", "assistant": "80 - 17 = 63"}
+{"user": "What is 98 - 28?", "assistant": "98 - 28 = 70"}
+{"user": "Subtract 12 from 47.", "assistant": "47 - 12 = 35"}
+{"user": "What is 42 - 16?", "assistant": "42 - 16 = 26"}
+{"user": "What is 24 - 16?", "assistant": "24 - 16 = 8"}
+{"user": "What is 21 - 15?", "assistant": "21 - 15 = 6"}
+{"user": "Subtract 45 from 59.", "assistant": "59 - 45 = 14"}
+{"user": "Subtract 21 from 58.", "assistant": "58 - 21 = 37"}
+{"user": "What is 24 - 15?", "assistant": "24 - 15 = 9"}
+{"user": "Subtract 16 from 75.", "assistant": "75 - 16 = 59"}
+{"user": "What is 92 - 76?", "assistant": "92 - 76 = 16"}
+{"user": "Subtract 34 from 35.", "assistant": "35 - 34 = 1"}
+{"user": "Subtract 61 from 93.", "assistant": "93 - 61 = 32"}
+{"user": "Subtract 10 from 28.", "assistant": "28 - 10 = 18"}
+{"user": "What is 96 - 85?", "assistant": "96 - 85 = 11"}
+{"user": "What is 80 - 62?", "assistant": "80 - 62 = 18"}
+{"user": "Subtract 30 from 30.", "assistant": "30 - 30 = 0"}
+{"user": "What is 47 - 19?", "assistant": "47 - 19 = 28"}
+{"user": "What is 74 - 10?", "assistant": "74 - 10 = 64"}
+{"user": "What is 35 - 12?", "assistant": "35 - 12 = 23"}
+{"user": "Subtract 14 from 35.", "assistant": "35 - 14 = 21"}
+{"user": "What is 22 - 14?", "assistant": "22 - 14 = 8"}
+{"user": "What is 77 - 33?", "assistant": "77 - 33 = 44"}
+{"user": "What is 66 - 59?", "assistant": "66 - 59 = 7"}
+{"user": "Subtract 19 from 30.", "assistant": "30 - 19 = 11"}
+{"user": "What is 78 - 42?", "assistant": "78 - 42 = 36"}
+{"user": "What is 24 - 10?", "assistant": "24 - 10 = 14"}
+{"user": "What is 21 - 20?", "assistant": "21 - 20 = 1"}
+{"user": "Subtract 29 from 69.", "assistant": "69 - 29 = 40"}
+{"user": "Subtract 31 from 96.", "assistant": "96 - 31 = 65"}
+{"user": "Subtract 17 from 97.", "assistant": "97 - 17 = 80"}
+{"user": "Subtract 46 from 67.", "assistant": "67 - 46 = 21"}
+{"user": "What is 80 - 31?", "assistant": "80 - 31 = 49"}
+{"user": "What is 34 - 21?", "assistant": "34 - 21 = 13"}
+{"user": "Subtract 71 from 73.", "assistant": "73 - 71 = 2"}
+{"user": "Subtract 44 from 77.", "assistant": "77 - 44 = 33"}
+{"user": "What is 57 - 27?", "assistant": "57 - 27 = 30"}
+{"user": "Subtract 93 from 99.", "assistant": "99 - 93 = 6"}
+{"user": "What is 97 - 11?", "assistant": "97 - 11 = 86"}
+{"user": "Subtract 49 from 96.", "assistant": "96 - 49 = 47"}
+{"user": "Subtract 34 from 51.", "assistant": "51 - 34 = 17"}
+{"user": "What is 68 - 48?", "assistant": "68 - 48 = 20"}
+{"user": "What is 77 - 46?", "assistant": "77 - 46 = 31"}
+{"user": "Subtract 26 from 61.", "assistant": "61 - 26 = 35"}
+{"user": "What is 74 - 30?", "assistant": "74 - 30 = 44"}
+{"user": "What is 56 - 19?", "assistant": "56 - 19 = 37"}
+{"user": "Subtract 45 from 55.", "assistant": "55 - 45 = 10"}
+{"user": "What is 64 - 44?", "assistant": "64 - 44 = 20"}
+{"user": "Subtract 80 from 89.", "assistant": "89 - 80 = 9"}
+{"user": "What is 68 - 22?", "assistant": "68 - 22 = 46"}
+{"user": "What is 59 - 48?", "assistant": "59 - 48 = 11"}
+{"user": "What is 70 - 39?", "assistant": "70 - 39 = 31"}
+{"user": "What is 52 - 47?", "assistant": "52 - 47 = 5"}
+{"user": "What is 69 - 39?", "assistant": "69 - 39 = 30"}
+{"user": "What is 88 - 55?", "assistant": "88 - 55 = 33"}
+{"user": "Subtract 35 from 49.", "assistant": "49 - 35 = 14"}
+{"user": "Subtract 51 from 86.", "assistant": "86 - 51 = 35"}
+{"user": "What is 84 - 35?", "assistant": "84 - 35 = 49"}
+{"user": "What is 47 - 22?", "assistant": "47 - 22 = 25"}
+{"user": "Subtract 28 from 43.", "assistant": "43 - 28 = 15"}
+{"user": "Subtract 82 from 93.", "assistant": "93 - 82 = 11"}
+{"user": "What is 71 - 59?", "assistant": "71 - 59 = 12"}
+{"user": "Subtract 12 from 51.", "assistant": "51 - 12 = 39"}
+{"user": "What is 67 - 65?", "assistant": "67 - 65 = 2"}
+{"user": "Subtract 50 from 67.", "assistant": "67 - 50 = 17"}
+{"user": "Subtract 14 from 30.", "assistant": "30 - 14 = 16"}
+{"user": "Subtract 13 from 96.", "assistant": "96 - 13 = 83"}
+{"user": "What is 55 - 43?", "assistant": "55 - 43 = 12"}
+{"user": "What is 32 - 11?", "assistant": "32 - 11 = 21"}
+{"user": "What is 92 - 72?", "assistant": "92 - 72 = 20"}
+{"user": "Subtract 27 from 53.", "assistant": "53 - 27 = 26"}
+{"user": "What is 32 - 24?", "assistant": "32 - 24 = 8"}
+{"user": "Subtract 12 from 52.", "assistant": "52 - 12 = 40"}
+{"user": "Subtract 21 from 45.", "assistant": "45 - 21 = 24"}
+{"user": "What is 30 - 10?", "assistant": "30 - 10 = 20"}
+{"user": "Subtract 18 from 24.", "assistant": "24 - 18 = 6"}
+{"user": "What is 78 - 72?", "assistant": "78 - 72 = 6"}
+{"user": "Subtract 91 from 96.", "assistant": "96 - 91 = 5"}
+{"user": "What is 35 - 32?", "assistant": "35 - 32 = 3"}
+{"user": "What is 52 - 30?", "assistant": "52 - 30 = 22"}
+{"user": "Subtract 31 from 31.", "assistant": "31 - 31 = 0"}
+{"user": "What is 43 - 38?", "assistant": "43 - 38 = 5"}
+{"user": "What is 67 - 25?", "assistant": "67 - 25 = 42"}
+{"user": "Subtract 12 from 42.", "assistant": "42 - 12 = 30"}
+{"user": "What is 65 - 13?", "assistant": "65 - 13 = 52"}
+{"user": "Subtract 18 from 26.", "assistant": "26 - 18 = 8"}
+{"user": "What is 27 - 13?", "assistant": "27 - 13 = 14"}
+{"user": "What is 60 - 58?", "assistant": "60 - 58 = 2"}
+{"user": "Subtract 29 from 45.", "assistant": "45 - 29 = 16"}
+{"user": "Subtract 25 from 33.", "assistant": "33 - 25 = 8"}
+{"user": "Subtract 26 from 67.", "assistant": "67 - 26 = 41"}
+{"user": "Subtract 21 from 35.", "assistant": "35 - 21 = 14"}
+{"user": "Subtract 20 from 68.", "assistant": "68 - 20 = 48"}
+{"user": "What is 50 - 19?", "assistant": "50 - 19 = 31"}
+{"user": "What is 79 - 34?", "assistant": "79 - 34 = 45"}
+{"user": "What is 40 - 39?", "assistant": "40 - 39 = 1"}
+{"user": "Subtract 29 from 29.", "assistant": "29 - 29 = 0"}
+{"user": "Subtract 34 from 37.", "assistant": "37 - 34 = 3"}
+{"user": "What is 32 - 22?", "assistant": "32 - 22 = 10"}
+{"user": "Subtract 24 from 29.", "assistant": "29 - 24 = 5"}
+{"user": "Subtract 24 from 61.", "assistant": "61 - 24 = 37"}
+{"user": "Subtract 30 from 34.", "assistant": "34 - 30 = 4"}
+{"user": "What is 38 - 20?", "assistant": "38 - 20 = 18"}
+{"user": "Subtract 15 from 27.", "assistant": "27 - 15 = 12"}
+{"user": "Subtract 28 from 90.", "assistant": "90 - 28 = 62"}
+{"user": "Subtract 18 from 39.", "assistant": "39 - 18 = 21"}
+{"user": "What is 72 - 25?", "assistant": "72 - 25 = 47"}
+{"user": "Subtract 14 from 23.", "assistant": "23 - 14 = 9"}
+{"user": "What is 53 - 41?", "assistant": "53 - 41 = 12"}
+{"user": "Subtract 39 from 60.", "assistant": "60 - 39 = 21"}
+{"user": "What is 34 - 14?", "assistant": "34 - 14 = 20"}
+{"user": "Subtract 45 from 47.", "assistant": "47 - 45 = 2"}
+{"user": "Subtract 17 from 56.", "assistant": "56 - 17 = 39"}
+{"user": "Subtract 33 from 45.", "assistant": "45 - 33 = 12"}
+{"user": "What is 53 - 25?", "assistant": "53 - 25 = 28"}
+{"user": "Subtract 22 from 32.", "assistant": "32 - 22 = 10"}
+{"user": "What is 73 - 30?", "assistant": "73 - 30 = 43"}
+{"user": "What is 57 - 19?", "assistant": "57 - 19 = 38"}
+{"user": "Subtract 74 from 76.", "assistant": "76 - 74 = 2"}
+{"user": "Subtract 27 from 85.", "assistant": "85 - 27 = 58"}
+{"user": "Subtract 18 from 20.", "assistant": "20 - 18 = 2"}
+{"user": "Subtract 33 from 43.", "assistant": "43 - 33 = 10"}
+{"user": "What is 25 - 23?", "assistant": "25 - 23 = 2"}
+{"user": "What is 55 - 46?", "assistant": "55 - 46 = 9"}
+{"user": "What is 37 - 36?", "assistant": "37 - 36 = 1"}
+{"user": "What is 86 - 39?", "assistant": "86 - 39 = 47"}
+{"user": "What is 45 - 15?", "assistant": "45 - 15 = 30"}
+{"user": "Subtract 73 from 97.", "assistant": "97 - 73 = 24"}
+{"user": "What is 42 - 23?", "assistant": "42 - 23 = 19"}
+{"user": "What is 98 - 95?", "assistant": "98 - 95 = 3"}
+{"user": "What is 94 - 49?", "assistant": "94 - 49 = 45"}
+{"user": "Subtract 11 from 21.", "assistant": "21 - 11 = 10"}
+{"user": "Subtract 26 from 27.", "assistant": "27 - 26 = 1"}
+{"user": "Subtract 28 from 62.", "assistant": "62 - 28 = 34"}
+{"user": "Subtract 10 from 31.", "assistant": "31 - 10 = 21"}
+{"user": "Subtract 27 from 81.", "assistant": "81 - 27 = 54"}
+{"user": "Subtract 21 from 51.", "assistant": "51 - 21 = 30"}
+{"user": "Subtract 12 from 24.", "assistant": "24 - 12 = 12"}
+{"user": "What is 93 - 86?", "assistant": "93 - 86 = 7"}
+{"user": "Subtract 43 from 65.", "assistant": "65 - 43 = 22"}
+{"user": "What is 86 - 19?", "assistant": "86 - 19 = 67"}
+{"user": "What is 65 - 55?", "assistant": "65 - 55 = 10"}
+{"user": "Subtract 59 from 61.", "assistant": "61 - 59 = 2"}
+{"user": "Subtract 17 from 93.", "assistant": "93 - 17 = 76"}
+{"user": "Subtract 33 from 33.", "assistant": "33 - 33 = 0"}
+{"user": "What is 77 - 75?", "assistant": "77 - 75 = 2"}
+{"user": "What is 87 - 78?", "assistant": "87 - 78 = 9"}
+{"user": "What is 22 - 13?", "assistant": "22 - 13 = 9"}
+{"user": "What is 48 - 21?", "assistant": "48 - 21 = 27"}
+{"user": "Subtract 19 from 33.", "assistant": "33 - 19 = 14"}
+{"user": "What is 91 - 13?", "assistant": "91 - 13 = 78"}
+{"user": "What is 32 - 32?", "assistant": "32 - 32 = 0"}
+{"user": "Subtract 11 from 53.", "assistant": "53 - 11 = 42"}
+{"user": "Subtract 40 from 86.", "assistant": "86 - 40 = 46"}
+{"user": "What is 33 - 21?", "assistant": "33 - 21 = 12"}
+{"user": "Subtract 24 from 35.", "assistant": "35 - 24 = 11"}
+{"user": "Subtract 74 from 94.", "assistant": "94 - 74 = 20"}
+{"user": "What is 34 - 13?", "assistant": "34 - 13 = 21"}
+{"user": "What is 71 - 66?", "assistant": "71 - 66 = 5"}
+{"user": "What is 89 - 85?", "assistant": "89 - 85 = 4"}
+{"user": "Subtract 19 from 49.", "assistant": "49 - 19 = 30"}
+{"user": "What is 70 - 20?", "assistant": "70 - 20 = 50"}
+{"user": "Subtract 54 from 69.", "assistant": "69 - 54 = 15"}
+{"user": "What is 96 - 87?", "assistant": "96 - 87 = 9"}
+{"user": "What is 70 - 70?", "assistant": "70 - 70 = 0"}
+{"user": "Subtract 31 from 66.", "assistant": "66 - 31 = 35"}
+{"user": "Subtract 31 from 50.", "assistant": "50 - 31 = 19"}
+{"user": "Subtract 51 from 92.", "assistant": "92 - 51 = 41"}
+{"user": "Subtract 16 from 91.", "assistant": "91 - 16 = 75"}
+{"user": "Subtract 28 from 86.", "assistant": "86 - 28 = 58"}
+{"user": "What is 51 - 37?", "assistant": "51 - 37 = 14"}
+{"user": "What is 66 - 16?", "assistant": "66 - 16 = 50"}
+{"user": "Subtract 20 from 28.", "assistant": "28 - 20 = 8"}
+{"user": "What is 45 - 42?", "assistant": "45 - 42 = 3"}
+{"user": "Subtract 18 from 48.", "assistant": "48 - 18 = 30"}
+{"user": "Subtract 59 from 70.", "assistant": "70 - 59 = 11"}
+{"user": "What is 25 - 11?", "assistant": "25 - 11 = 14"}
+{"user": "Subtract 44 from 99.", "assistant": "99 - 44 = 55"}
+{"user": "What is 89 - 14?", "assistant": "89 - 14 = 75"}
+{"user": "Solve 5x + 34 = 54", "assistant": "5x = 54 - 34 = 20, so x = 4"}
+{"user": "Solve 1x + 16 = 30", "assistant": "1x = 30 - 16 = 14, so x = 14"}
+{"user": "Solve 1x + 8 = 18", "assistant": "1x = 18 - 8 = 10, so x = 10"}
+{"user": "Solve 5x + 11 = 71", "assistant": "5x = 71 - 11 = 60, so x = 12"}
+{"user": "Solve 2x + 39 = 43", "assistant": "2x = 43 - 39 = 4, so x = 2"}
+{"user": "Solve 9x + 6 = 87", "assistant": "9x = 87 - 6 = 81, so x = 9"}
+{"user": "Solve 8x + 35 = 187", "assistant": "8x = 187 - 35 = 152, so x = 19"}
+{"user": "Solve 3x + 8 = 53", "assistant": "3x = 53 - 8 = 45, so x = 15"}
+{"user": "Solve 9x + 19 = 64", "assistant": "9x = 64 - 19 = 45, so x = 5"}
+{"user": "Solve 7x + 19 = 152", "assistant": "7x = 152 - 19 = 133, so x = 19"}
+{"user": "Solve 5x + 6 = 46", "assistant": "5x = 46 - 6 = 40, so x = 8"}
+{"user": "Solve 12x + 19 = 235", "assistant": "12x = 235 - 19 = 216, so x = 18"}
+{"user": "Solve 8x + 37 = 197", "assistant": "8x = 197 - 37 = 160, so x = 20"}
+{"user": "Solve 4x + 13 = 65", "assistant": "4x = 65 - 13 = 52, so x = 13"}
+{"user": "Solve 9x + 30 = 138", "assistant": "9x = 138 - 30 = 108, so x = 12"}
+{"user": "Solve 9x + 40 = 130", "assistant": "9x = 130 - 40 = 90, so x = 10"}
+{"user": "Solve 8x + 20 = 148", "assistant": "8x = 148 - 20 = 128, so x = 16"}
+{"user": "Solve 1x + 22 = 30", "assistant": "1x = 30 - 22 = 8, so x = 8"}
+{"user": "Solve 4x + 33 = 61", "assistant": "4x = 61 - 33 = 28, so x = 7"}
+{"user": "Solve 9x + 38 = 155", "assistant": "9x = 155 - 38 = 117, so x = 13"}
+{"user": "Solve 7x + 23 = 30", "assistant": "7x = 30 - 23 = 7, so x = 1"}
+{"user": "Solve 3x + 21 = 45", "assistant": "3x = 45 - 21 = 24, so x = 8"}
+{"user": "Solve 9x + 32 = 131", "assistant": "9x = 131 - 32 = 99, so x = 11"}
+{"user": "Solve 5x + 14 = 64", "assistant": "5x = 64 - 14 = 50, so x = 10"}
+{"user": "Solve 5x + 2 = 12", "assistant": "5x = 12 - 2 = 10, so x = 2"}
+{"user": "Solve 3x + 5 = 59", "assistant": "3x = 59 - 5 = 54, so x = 18"}
+{"user": "Solve 10x + 29 = 149", "assistant": "10x = 149 - 29 = 120, so x = 12"}
+{"user": "Solve 11x + 34 = 56", "assistant": "11x = 56 - 34 = 22, so x = 2"}
+{"user": "Solve 7x + 23 = 128", "assistant": "7x = 128 - 23 = 105, so x = 15"}
+{"user": "Solve 12x + 34 = 82", "assistant": "12x = 82 - 34 = 48, so x = 4"}
+{"user": "Solve 4x + 27 = 47", "assistant": "4x = 47 - 27 = 20, so x = 5"}
+{"user": "Solve 6x + 9 = 81", "assistant": "6x = 81 - 9 = 72, so x = 12"}
+{"user": "Solve 11x + 40 = 117", "assistant": "11x = 117 - 40 = 77, so x = 7"}
+{"user": "Solve 10x + 34 = 124", "assistant": "10x = 124 - 34 = 90, so x = 9"}
+{"user": "Solve 2x + 18 = 50", "assistant": "2x = 50 - 18 = 32, so x = 16"}
+{"user": "Solve 11x + 27 = 82", "assistant": "11x = 82 - 27 = 55, so x = 5"}
+{"user": "Solve 2x + 27 = 29", "assistant": "2x = 29 - 27 = 2, so x = 1"}
+{"user": "Solve 9x + 8 = 179", "assistant": "9x = 179 - 8 = 171, so x = 19"}
+{"user": "Solve 8x + 37 = 141", "assistant": "8x = 141 - 37 = 104, so x = 13"}
+{"user": "Solve 3x + 18 = 60", "assistant": "3x = 60 - 18 = 42, so x = 14"}
+{"user": "Solve 10x + 8 = 208", "assistant": "10x = 208 - 8 = 200, so x = 20"}
+{"user": "Solve 7x + 30 = 135", "assistant": "7x = 135 - 30 = 105, so x = 15"}
+{"user": "Solve 5x + 19 = 79", "assistant": "5x = 79 - 19 = 60, so x = 12"}
+{"user": "Solve 6x + 34 = 112", "assistant": "6x = 112 - 34 = 78, so x = 13"}
+{"user": "Solve 9x + 25 = 205", "assistant": "9x = 205 - 25 = 180, so x = 20"}
+{"user": "Solve 11x + 1 = 122", "assistant": "11x = 122 - 1 = 121, so x = 11"}
+{"user": "Solve 12x + 25 = 217", "assistant": "12x = 217 - 25 = 192, so x = 16"}
+{"user": "Solve 8x + 12 = 92", "assistant": "8x = 92 - 12 = 80, so x = 10"}
+{"user": "Solve 9x + 10 = 100", "assistant": "9x = 100 - 10 = 90, so x = 10"}
+{"user": "Solve 7x + 25 = 158", "assistant": "7x = 158 - 25 = 133, so x = 19"}
+{"user": "Solve 10x + 6 = 86", "assistant": "10x = 86 - 6 = 80, so x = 8"}
+{"user": "Solve 6x + 39 = 105", "assistant": "6x = 105 - 39 = 66, so x = 11"}
+{"user": "Solve 4x + 14 = 58", "assistant": "4x = 58 - 14 = 44, so x = 11"}
+{"user": "Solve 7x + 2 = 9", "assistant": "7x = 9 - 2 = 7, so x = 1"}
+{"user": "Solve 1x + 37 = 46", "assistant": "1x = 46 - 37 = 9, so x = 9"}
+{"user": "Solve 8x + 35 = 115", "assistant": "8x = 115 - 35 = 80, so x = 10"}
+{"user": "Solve 5x + 40 = 130", "assistant": "5x = 130 - 40 = 90, so x = 18"}
+{"user": "Solve 7x + 34 = 153", "assistant": "7x = 153 - 34 = 119, so x = 17"}
+{"user": "Solve 12x + 25 = 193", "assistant": "12x = 193 - 25 = 168, so x = 14"}
+{"user": "Solve 8x + 3 = 99", "assistant": "8x = 99 - 3 = 96, so x = 12"}
+{"user": "Solve 1x + 34 = 37", "assistant": "1x = 37 - 34 = 3, so x = 3"}
+{"user": "Solve 4x + 27 = 43", "assistant": "4x = 43 - 27 = 16, so x = 4"}
+{"user": "Solve 6x + 26 = 128", "assistant": "6x = 128 - 26 = 102, so x = 17"}
+{"user": "Solve 11x + 37 = 235", "assistant": "11x = 235 - 37 = 198, so x = 18"}
+{"user": "Solve 3x + 27 = 48", "assistant": "3x = 48 - 27 = 21, so x = 7"}
+{"user": "Solve 8x + 29 = 133", "assistant": "8x = 133 - 29 = 104, so x = 13"}
+{"user": "Solve 10x + 22 = 212", "assistant": "10x = 212 - 22 = 190, so x = 19"}
+{"user": "Solve 12x + 6 = 210", "assistant": "12x = 210 - 6 = 204, so x = 17"}
+{"user": "Solve 3x + 21 = 57", "assistant": "3x = 57 - 21 = 36, so x = 12"}
+{"user": "Solve 6x + 20 = 38", "assistant": "6x = 38 - 20 = 18, so x = 3"}
+{"user": "Solve 9x + 8 = 62", "assistant": "9x = 62 - 8 = 54, so x = 6"}
+{"user": "Solve 11x + 22 = 132", "assistant": "11x = 132 - 22 = 110, so x = 10"}
+{"user": "Solve 9x + 11 = 137", "assistant": "9x = 137 - 11 = 126, so x = 14"}
+{"user": "Solve 9x + 33 = 123", "assistant": "9x = 123 - 33 = 90, so x = 10"}
+{"user": "Solve 4x + 13 = 81", "assistant": "4x = 81 - 13 = 68, so x = 17"}
+{"user": "Solve 7x + 4 = 46", "assistant": "7x = 46 - 4 = 42, so x = 6"}
+{"user": "Solve 11x + 39 = 248", "assistant": "11x = 248 - 39 = 209, so x = 19"}
+{"user": "Solve 2x + 37 = 61", "assistant": "2x = 61 - 37 = 24, so x = 12"}
+{"user": "Solve 11x + 27 = 49", "assistant": "11x = 49 - 27 = 22, so x = 2"}
+{"user": "Solve 1x + 20 = 21", "assistant": "1x = 21 - 20 = 1, so x = 1"}
+{"user": "Solve 12x + 1 = 217", "assistant": "12x = 217 - 1 = 216, so x = 18"}
+{"user": "Solve 5x + 7 = 72", "assistant": "5x = 72 - 7 = 65, so x = 13"}
+{"user": "Solve 10x + 2 = 12", "assistant": "10x = 12 - 2 = 10, so x = 1"}
+{"user": "Solve 4x + 32 = 56", "assistant": "4x = 56 - 32 = 24, so x = 6"}
+{"user": "Solve 9x + 18 = 189", "assistant": "9x = 189 - 18 = 171, so x = 19"}
+{"user": "Solve 11x + 33 = 231", "assistant": "11x = 231 - 33 = 198, so x = 18"}
+{"user": "Solve 3x + 13 = 70", "assistant": "3x = 70 - 13 = 57, so x = 19"}
+{"user": "Solve 7x + 8 = 148", "assistant": "7x = 148 - 8 = 140, so x = 20"}
+{"user": "Solve 3x + 34 = 52", "assistant": "3x = 52 - 34 = 18, so x = 6"}
+{"user": "Solve 9x + 2 = 38", "assistant": "9x = 38 - 2 = 36, so x = 4"}
+{"user": "Solve 2x + 11 = 17", "assistant": "2x = 17 - 11 = 6, so x = 3"}
+{"user": "Solve 9x + 30 = 174", "assistant": "9x = 174 - 30 = 144, so x = 16"}
+{"user": "Solve 10x + 4 = 144", "assistant": "10x = 144 - 4 = 140, so x = 14"}
+{"user": "Solve 11x + 38 = 49", "assistant": "11x = 49 - 38 = 11, so x = 1"}
+{"user": "Solve 6x + 16 = 46", "assistant": "6x = 46 - 16 = 30, so x = 5"}
+{"user": "Solve 6x + 11 = 65", "assistant": "6x = 65 - 11 = 54, so x = 9"}
+{"user": "Solve 1x + 7 = 16", "assistant": "1x = 16 - 7 = 9, so x = 9"}
+{"user": "Solve 10x + 23 = 53", "assistant": "10x = 53 - 23 = 30, so x = 3"}
+{"user": "Solve 4x + 40 = 100", "assistant": "4x = 100 - 40 = 60, so x = 15"}
+{"user": "Solve 7x + 4 = 11", "assistant": "7x = 11 - 4 = 7, so x = 1"}
+{"user": "Solve 4x + 38 = 90", "assistant": "4x = 90 - 38 = 52, so x = 13"}
+{"user": "Solve 1x + 4 = 19", "assistant": "1x = 19 - 4 = 15, so x = 15"}
+{"user": "Solve 10x + 16 = 96", "assistant": "10x = 96 - 16 = 80, so x = 8"}
+{"user": "Solve 4x + 11 = 19", "assistant": "4x = 19 - 11 = 8, so x = 2"}
+{"user": "Solve 10x + 21 = 81", "assistant": "10x = 81 - 21 = 60, so x = 6"}
+{"user": "Solve 1x + 20 = 35", "assistant": "1x = 35 - 20 = 15, so x = 15"}
+{"user": "Solve 7x + 17 = 157", "assistant": "7x = 157 - 17 = 140, so x = 20"}
+{"user": "Solve 8x + 16 = 40", "assistant": "8x = 40 - 16 = 24, so x = 3"}
+{"user": "Solve 11x + 38 = 181", "assistant": "11x = 181 - 38 = 143, so x = 13"}
+{"user": "Solve 4x + 20 = 76", "assistant": "4x = 76 - 20 = 56, so x = 14"}
+{"user": "Solve 7x + 2 = 114", "assistant": "7x = 114 - 2 = 112, so x = 16"}
+{"user": "Solve 4x + 12 = 24", "assistant": "4x = 24 - 12 = 12, so x = 3"}
+{"user": "Solve 3x + 25 = 61", "assistant": "3x = 61 - 25 = 36, so x = 12"}
+{"user": "Solve 3x + 19 = 22", "assistant": "3x = 22 - 19 = 3, so x = 1"}
+{"user": "Solve 7x + 24 = 150", "assistant": "7x = 150 - 24 = 126, so x = 18"}
+{"user": "Solve 2x + 35 = 57", "assistant": "2x = 57 - 35 = 22, so x = 11"}
+{"user": "Solve 7x + 26 = 103", "assistant": "7x = 103 - 26 = 77, so x = 11"}
+{"user": "Solve 11x + 8 = 41", "assistant": "11x = 41 - 8 = 33, so x = 3"}
+{"user": "Solve 7x + 36 = 120", "assistant": "7x = 120 - 36 = 84, so x = 12"}
+{"user": "Solve 8x + 23 = 103", "assistant": "8x = 103 - 23 = 80, so x = 10"}
+{"user": "Solve 4x + 3 = 59", "assistant": "4x = 59 - 3 = 56, so x = 14"}
+{"user": "Solve 5x + 22 = 27", "assistant": "5x = 27 - 22 = 5, so x = 1"}
+{"user": "Solve 3x + 9 = 33", "assistant": "3x = 33 - 9 = 24, so x = 8"}
+{"user": "Solve 2x + 18 = 32", "assistant": "2x = 32 - 18 = 14, so x = 7"}
+{"user": "Solve 9x + 36 = 81", "assistant": "9x = 81 - 36 = 45, so x = 5"}
+{"user": "Solve 8x + 16 = 136", "assistant": "8x = 136 - 16 = 120, so x = 15"}
+{"user": "Solve 3x + 23 = 59", "assistant": "3x = 59 - 23 = 36, so x = 12"}
+{"user": "Solve 4x + 25 = 77", "assistant": "4x = 77 - 25 = 52, so x = 13"}
+{"user": "Solve 11x + 14 = 223", "assistant": "11x = 223 - 14 = 209, so x = 19"}
+{"user": "Solve 5x + 33 = 113", "assistant": "5x = 113 - 33 = 80, so x = 16"}
+{"user": "Solve 4x + 29 = 61", "assistant": "4x = 61 - 29 = 32, so x = 8"}
+{"user": "Solve 11x + 17 = 72", "assistant": "11x = 72 - 17 = 55, so x = 5"}
+{"user": "Solve 10x + 38 = 188", "assistant": "10x = 188 - 38 = 150, so x = 15"}
+{"user": "Solve 6x + 16 = 124", "assistant": "6x = 124 - 16 = 108, so x = 18"}
+{"user": "Solve 7x + 33 = 173", "assistant": "7x = 173 - 33 = 140, so x = 20"}
+{"user": "Solve 4x + 8 = 28", "assistant": "4x = 28 - 8 = 20, so x = 5"}
+{"user": "Solve 11x + 6 = 193", "assistant": "11x = 193 - 6 = 187, so x = 17"}
+{"user": "Solve 9x + 25 = 106", "assistant": "9x = 106 - 25 = 81, so x = 9"}
+{"user": "Solve 1x + 10 = 29", "assistant": "1x = 29 - 10 = 19, so x = 19"}
+{"user": "Solve 5x + 25 = 30", "assistant": "5x = 30 - 25 = 5, so x = 1"}
+{"user": "Solve 12x + 12 = 48", "assistant": "12x = 48 - 12 = 36, so x = 3"}
+{"user": "Solve 4x + 13 = 57", "assistant": "4x = 57 - 13 = 44, so x = 11"}
+{"user": "Solve 11x + 5 = 49", "assistant": "11x = 49 - 5 = 44, so x = 4"}
+{"user": "Solve 9x + 33 = 141", "assistant": "9x = 141 - 33 = 108, so x = 12"}
+{"user": "Solve 5x + 5 = 40", "assistant": "5x = 40 - 5 = 35, so x = 7"}
+{"user": "Solve 12x + 6 = 126", "assistant": "12x = 126 - 6 = 120, so x = 10"}
+{"user": "Solve 4x + 9 = 49", "assistant": "4x = 49 - 9 = 40, so x = 10"}
+{"user": "Solve 12x + 19 = 175", "assistant": "12x = 175 - 19 = 156, so x = 13"}
+{"user": "Solve 6x + 30 = 108", "assistant": "6x = 108 - 30 = 78, so x = 13"}
+{"user": "Solve 11x + 18 = 73", "assistant": "11x = 73 - 18 = 55, so x = 5"}
+{"user": "Solve 3x + 24 = 27", "assistant": "3x = 27 - 24 = 3, so x = 1"}
+{"user": "Solve 11x + 27 = 159", "assistant": "11x = 159 - 27 = 132, so x = 12"}
+{"user": "Solve 1x + 16 = 31", "assistant": "1x = 31 - 16 = 15, so x = 15"}
+{"user": "Solve 7x + 7 = 91", "assistant": "7x = 91 - 7 = 84, so x = 12"}
+{"user": "Solve 3x + 8 = 38", "assistant": "3x = 38 - 8 = 30, so x = 10"}
+{"user": "Solve 5x + 15 = 115", "assistant": "5x = 115 - 15 = 100, so x = 20"}
+{"user": "Solve 12x + 26 = 50", "assistant": "12x = 50 - 26 = 24, so x = 2"}
+{"user": "Solve 1x + 11 = 31", "assistant": "1x = 31 - 11 = 20, so x = 20"}
+{"user": "Solve 7x + 20 = 69", "assistant": "7x = 69 - 20 = 49, so x = 7"}
+{"user": "Solve 3x + 3 = 42", "assistant": "3x = 42 - 3 = 39, so x = 13"}
+{"user": "Solve 9x + 12 = 102", "assistant": "9x = 102 - 12 = 90, so x = 10"}
+{"user": "Solve 10x + 37 = 117", "assistant": "10x = 117 - 37 = 80, so x = 8"}
+{"user": "Solve 8x + 17 = 153", "assistant": "8x = 153 - 17 = 136, so x = 17"}
+{"user": "Solve 7x + 23 = 156", "assistant": "7x = 156 - 23 = 133, so x = 19"}
+{"user": "Solve 1x + 19 = 23", "assistant": "1x = 23 - 19 = 4, so x = 4"}
+{"user": "Solve 1x + 39 = 58", "assistant": "1x = 58 - 39 = 19, so x = 19"}
+{"user": "Solve 12x + 16 = 40", "assistant": "12x = 40 - 16 = 24, so x = 2"}
+{"user": "Solve 11x + 3 = 47", "assistant": "11x = 47 - 3 = 44, so x = 4"}
+{"user": "Solve 6x + 23 = 65", "assistant": "6x = 65 - 23 = 42, so x = 7"}
+{"user": "Solve 12x + 27 = 63", "assistant": "12x = 63 - 27 = 36, so x = 3"}
+{"user": "Solve 12x + 40 = 196", "assistant": "12x = 196 - 40 = 156, so x = 13"}
+{"user": "Solve 4x + 34 = 70", "assistant": "4x = 70 - 34 = 36, so x = 9"}
+{"user": "Solve 2x + 28 = 52", "assistant": "2x = 52 - 28 = 24, so x = 12"}
+{"user": "Solve 8x + 33 = 121", "assistant": "8x = 121 - 33 = 88, so x = 11"}
+{"user": "Solve 12x + 33 = 213", "assistant": "12x = 213 - 33 = 180, so x = 15"}
+{"user": "Solve 1x + 28 = 35", "assistant": "1x = 35 - 28 = 7, so x = 7"}
+{"user": "Solve 11x + 9 = 196", "assistant": "11x = 196 - 9 = 187, so x = 17"}
+{"user": "Solve 8x + 3 = 59", "assistant": "8x = 59 - 3 = 56, so x = 7"}
+{"user": "Solve 10x - 6 = 84", "assistant": "10x = 84 + 6 = 90, so x = 9"}
+{"user": "Solve 10x - 25 = 35", "assistant": "10x = 35 + 25 = 60, so x = 6"}
+{"user": "Solve 12x - 18 = 78", "assistant": "12x = 78 + 18 = 96, so x = 8"}
+{"user": "Solve 6x - 2 = 46", "assistant": "6x = 46 + 2 = 48, so x = 8"}
+{"user": "Solve 4x - 12 = 36", "assistant": "4x = 36 + 12 = 48, so x = 12"}
+{"user": "Solve 8x - 7 = 17", "assistant": "8x = 17 + 7 = 24, so x = 3"}
+{"user": "Solve 12x - 5 = 115", "assistant": "12x = 115 + 5 = 120, so x = 10"}
+{"user": "Solve 4x - 22 = 42", "assistant": "4x = 42 + 22 = 64, so x = 16"}
+{"user": "Solve 9x - 23 = 49", "assistant": "9x = 49 + 23 = 72, so x = 8"}
+{"user": "Solve 5x - 17 = -12", "assistant": "5x = -12 + 17 = 5, so x = 1"}
+{"user": "Solve 9x - 30 = 15", "assistant": "9x = 15 + 30 = 45, so x = 5"}
+{"user": "Solve 12x - 23 = 121", "assistant": "12x = 121 + 23 = 144, so x = 12"}
+{"user": "Solve 6x - 29 = 1", "assistant": "6x = 1 + 29 = 30, so x = 5"}
+{"user": "Solve 4x - 19 = 57", "assistant": "4x = 57 + 19 = 76, so x = 19"}
+{"user": "Solve 5x - 21 = 34", "assistant": "5x = 34 + 21 = 55, so x = 11"}
+{"user": "Solve 3x - 14 = 40", "assistant": "3x = 40 + 14 = 54, so x = 18"}
+{"user": "Solve 4x - 20 = 0", "assistant": "4x = 0 + 20 = 20, so x = 5"}
+{"user": "Solve 9x - 27 = 90", "assistant": "9x = 90 + 27 = 117, so x = 13"}
+{"user": "Solve 5x - 23 = -3", "assistant": "5x = -3 + 23 = 20, so x = 4"}
+{"user": "Solve 6x - 12 = -6", "assistant": "6x = -6 + 12 = 6, so x = 1"}
+{"user": "Solve 9x - 2 = 61", "assistant": "9x = 61 + 2 = 63, so x = 7"}
+{"user": "Solve 2x - 10 = 8", "assistant": "2x = 8 + 10 = 18, so x = 9"}
+{"user": "Solve 6x - 4 = 86", "assistant": "6x = 86 + 4 = 90, so x = 15"}
+{"user": "Solve 4x - 15 = 29", "assistant": "4x = 29 + 15 = 44, so x = 11"}
+{"user": "Solve 9x - 12 = 159", "assistant": "9x = 159 + 12 = 171, so x = 19"}
+{"user": "Solve 6x - 18 = 18", "assistant": "6x = 18 + 18 = 36, so x = 6"}
+{"user": "Solve 3x - 1 = 5", "assistant": "3x = 5 + 1 = 6, so x = 2"}
+{"user": "Solve 9x - 3 = 141", "assistant": "9x = 141 + 3 = 144, so x = 16"}
+{"user": "Solve 7x - 9 = 124", "assistant": "7x = 124 + 9 = 133, so x = 19"}
+{"user": "Solve 3x - 14 = 34", "assistant": "3x = 34 + 14 = 48, so x = 16"}
+{"user": "Solve 9x - 26 = 37", "assistant": "9x = 37 + 26 = 63, so x = 7"}
+{"user": "Solve 10x - 1 = 109", "assistant": "10x = 109 + 1 = 110, so x = 11"}
+{"user": "Solve 7x - 21 = 0", "assistant": "7x = 0 + 21 = 21, so x = 3"}
+{"user": "Solve 6x - 30 = 90", "assistant": "6x = 90 + 30 = 120, so x = 20"}
+{"user": "Solve 12x - 21 = 87", "assistant": "12x = 87 + 21 = 108, so x = 9"}
+{"user": "Solve 5x - 5 = 10", "assistant": "5x = 10 + 5 = 15, so x = 3"}
+{"user": "Solve 2x - 25 = -23", "assistant": "2x = -23 + 25 = 2, so x = 1"}
+{"user": "Solve 8x - 10 = 30", "assistant": "8x = 30 + 10 = 40, so x = 5"}
+{"user": "Solve 7x - 21 = 21", "assistant": "7x = 21 + 21 = 42, so x = 6"}
+{"user": "Solve 10x - 4 = 56", "assistant": "10x = 56 + 4 = 60, so x = 6"}
+{"user": "Solve 6x - 11 = 109", "assistant": "6x = 109 + 11 = 120, so x = 20"}
+{"user": "Solve 8x - 21 = 27", "assistant": "8x = 27 + 21 = 48, so x = 6"}
+{"user": "Solve 7x - 8 = 69", "assistant": "7x = 69 + 8 = 77, so x = 11"}
+{"user": "Solve 7x - 18 = 17", "assistant": "7x = 17 + 18 = 35, so x = 5"}
+{"user": "Solve 7x - 8 = 55", "assistant": "7x = 55 + 8 = 63, so x = 9"}
+{"user": "Solve 2x - 4 = 0", "assistant": "2x = 0 + 4 = 4, so x = 2"}
+{"user": "Solve 11x - 29 = 114", "assistant": "11x = 114 + 29 = 143, so x = 13"}
+{"user": "Solve 2x - 16 = -2", "assistant": "2x = -2 + 16 = 14, so x = 7"}
+{"user": "Solve 8x - 24 = 104", "assistant": "8x = 104 + 24 = 128, so x = 16"}
+{"user": "Solve 4x - 20 = 20", "assistant": "4x = 20 + 20 = 40, so x = 10"}
+{"user": "Solve 11x - 5 = 28", "assistant": "11x = 28 + 5 = 33, so x = 3"}
+{"user": "Solve 5x - 5 = 25", "assistant": "5x = 25 + 5 = 30, so x = 6"}
+{"user": "Solve 9x - 3 = 114", "assistant": "9x = 114 + 3 = 117, so x = 13"}
+{"user": "Solve 2x - 16 = 14", "assistant": "2x = 14 + 16 = 30, so x = 15"}
+{"user": "Solve 5x - 24 = 11", "assistant": "5x = 11 + 24 = 35, so x = 7"}
+{"user": "Solve 7x - 2 = 5", "assistant": "7x = 5 + 2 = 7, so x = 1"}
+{"user": "Solve 11x - 14 = 173", "assistant": "11x = 173 + 14 = 187, so x = 17"}
+{"user": "Solve 4x - 3 = 37", "assistant": "4x = 37 + 3 = 40, so x = 10"}
+{"user": "Solve 12x - 17 = 7", "assistant": "12x = 7 + 17 = 24, so x = 2"}
+{"user": "Solve 8x - 3 = 85", "assistant": "8x = 85 + 3 = 88, so x = 11"}
+{"user": "Solve 9x - 22 = -13", "assistant": "9x = -13 + 22 = 9, so x = 1"}
+{"user": "Solve 4x - 13 = 11", "assistant": "4x = 11 + 13 = 24, so x = 6"}
+{"user": "Solve 6x - 15 = -9", "assistant": "6x = -9 + 15 = 6, so x = 1"}
+{"user": "Solve 11x - 19 = 113", "assistant": "11x = 113 + 19 = 132, so x = 12"}
+{"user": "Solve 5x - 3 = 77", "assistant": "5x = 77 + 3 = 80, so x = 16"}
+{"user": "Solve 10x - 17 = 93", "assistant": "10x = 93 + 17 = 110, so x = 11"}
+{"user": "Solve 9x - 18 = 108", "assistant": "9x = 108 + 18 = 126, so x = 14"}
+{"user": "Solve 12x - 13 = 47", "assistant": "12x = 47 + 13 = 60, so x = 5"}
+{"user": "Solve 11x - 3 = 217", "assistant": "11x = 217 + 3 = 220, so x = 20"}
+{"user": "Solve 2x - 20 = 2", "assistant": "2x = 2 + 20 = 22, so x = 11"}
+{"user": "Solve 12x - 19 = 101", "assistant": "12x = 101 + 19 = 120, so x = 10"}
+{"user": "Solve 11x - 12 = 142", "assistant": "11x = 142 + 12 = 154, so x = 14"}
+{"user": "Solve 9x - 10 = 35", "assistant": "9x = 35 + 10 = 45, so x = 5"}
+{"user": "Solve 7x - 29 = 90", "assistant": "7x = 90 + 29 = 119, so x = 17"}
+{"user": "Solve 12x - 28 = -16", "assistant": "12x = -16 + 28 = 12, so x = 1"}
+{"user": "Solve 5x - 22 = 18", "assistant": "5x = 18 + 22 = 40, so x = 8"}
+{"user": "Solve 9x - 5 = 22", "assistant": "9x = 22 + 5 = 27, so x = 3"}
+{"user": "Solve 12x - 12 = 216", "assistant": "12x = 216 + 12 = 228, so x = 19"}
+{"user": "Solve 10x - 14 = 176", "assistant": "10x = 176 + 14 = 190, so x = 19"}
+{"user": "Solve 7x - 8 = 111", "assistant": "7x = 111 + 8 = 119, so x = 17"}
+{"user": "Solve 11x - 13 = 152", "assistant": "11x = 152 + 13 = 165, so x = 15"}
+{"user": "Solve 6x - 8 = 16", "assistant": "6x = 16 + 8 = 24, so x = 4"}
+{"user": "Solve 4x - 18 = 10", "assistant": "4x = 10 + 18 = 28, so x = 7"}
+{"user": "Solve 3x - 28 = -4", "assistant": "3x = -4 + 28 = 24, so x = 8"}
+{"user": "Solve 6x - 7 = 17", "assistant": "6x = 17 + 7 = 24, so x = 4"}
+{"user": "Solve 10x - 23 = 67", "assistant": "10x = 67 + 23 = 90, so x = 9"}
+{"user": "Solve 9x - 18 = 54", "assistant": "9x = 54 + 18 = 72, so x = 8"}
+{"user": "Solve 11x - 24 = 20", "assistant": "11x = 20 + 24 = 44, so x = 4"}
+{"user": "Solve 10x - 19 = 171", "assistant": "10x = 171 + 19 = 190, so x = 19"}
+{"user": "Solve 3x - 22 = 20", "assistant": "3x = 20 + 22 = 42, so x = 14"}
+{"user": "Solve 3x - 5 = 40", "assistant": "3x = 40 + 5 = 45, so x = 15"}
+{"user": "Solve 10x - 17 = 163", "assistant": "10x = 163 + 17 = 180, so x = 18"}
+{"user": "Solve 3x - 4 = 47", "assistant": "3x = 47 + 4 = 51, so x = 17"}
+{"user": "Solve 9x - 18 = 99", "assistant": "9x = 99 + 18 = 117, so x = 13"}
+{"user": "Solve 4x - 19 = 9", "assistant": "4x = 9 + 19 = 28, so x = 7"}
+{"user": "Solve 7x - 2 = 138", "assistant": "7x = 138 + 2 = 140, so x = 20"}
+{"user": "Solve 8x - 2 = 62", "assistant": "8x = 62 + 2 = 64, so x = 8"}
+{"user": "Solve 7x - 1 = 13", "assistant": "7x = 13 + 1 = 14, so x = 2"}
+{"user": "Solve 11x - 15 = 62", "assistant": "11x = 62 + 15 = 77, so x = 7"}
+{"user": "Solve 6x - 23 = 1", "assistant": "6x = 1 + 23 = 24, so x = 4"}
+{"user": "Solve 4x - 30 = 26", "assistant": "4x = 26 + 30 = 56, so x = 14"}
+{"user": "Solve 3x - 28 = 32", "assistant": "3x = 32 + 28 = 60, so x = 20"}
+{"user": "Solve 5x - 4 = 91", "assistant": "5x = 91 + 4 = 95, so x = 19"}
+{"user": "Solve 7x - 12 = 30", "assistant": "7x = 30 + 12 = 42, so x = 6"}
+{"user": "Solve 7x - 27 = -20", "assistant": "7x = -20 + 27 = 7, so x = 1"}
+{"user": "Solve 7x - 24 = 95", "assistant": "7x = 95 + 24 = 119, so x = 17"}
+{"user": "Solve 10x - 24 = 96", "assistant": "10x = 96 + 24 = 120, so x = 12"}
+{"user": "Solve 9x - 27 = -9", "assistant": "9x = -9 + 27 = 18, so x = 2"}
+{"user": "Solve 11x - 4 = 128", "assistant": "11x = 128 + 4 = 132, so x = 12"}
+{"user": "Solve 7x - 11 = 115", "assistant": "7x = 115 + 11 = 126, so x = 18"}
+{"user": "Solve 11x - 2 = 42", "assistant": "11x = 42 + 2 = 44, so x = 4"}
+{"user": "Solve 12x - 9 = 87", "assistant": "12x = 87 + 9 = 96, so x = 8"}
+{"user": "Solve 7x - 23 = 26", "assistant": "7x = 26 + 23 = 49, so x = 7"}
+{"user": "Solve 9x - 27 = -18", "assistant": "9x = -18 + 27 = 9, so x = 1"}
+{"user": "Solve 11x - 4 = 161", "assistant": "11x = 161 + 4 = 165, so x = 15"}
+{"user": "Solve 2x - 4 = 28", "assistant": "2x = 28 + 4 = 32, so x = 16"}
+{"user": "Solve x + 5 = 22", "assistant": "x = 22 - 5 = 17"}
+{"user": "Solve x + 12 = 22", "assistant": "x = 22 - 12 = 10"}
+{"user": "Solve x + 36 = 55", "assistant": "x = 55 - 36 = 19"}
+{"user": "Solve x + 44 = 87", "assistant": "x = 87 - 44 = 43"}
+{"user": "Solve x + 25 = 35", "assistant": "x = 35 - 25 = 10"}
+{"user": "Solve x + 38 = 55", "assistant": "x = 55 - 38 = 17"}
+{"user": "Solve x + 35 = 80", "assistant": "x = 80 - 35 = 45"}
+{"user": "Solve x + 49 = 67", "assistant": "x = 67 - 49 = 18"}
+{"user": "Solve x + 29 = 30", "assistant": "x = 30 - 29 = 1"}
+{"user": "Solve x + 2 = 24", "assistant": "x = 24 - 2 = 22"}
+{"user": "Solve x + 10 = 42", "assistant": "x = 42 - 10 = 32"}
+{"user": "Solve x + 33 = 64", "assistant": "x = 64 - 33 = 31"}
+{"user": "Solve x + 3 = 6", "assistant": "x = 6 - 3 = 3"}
+{"user": "Solve x + 5 = 17", "assistant": "x = 17 - 5 = 12"}
+{"user": "Solve x + 40 = 82", "assistant": "x = 82 - 40 = 42"}
+{"user": "Solve x + 44 = 83", "assistant": "x = 83 - 44 = 39"}
+{"user": "Solve x + 26 = 57", "assistant": "x = 57 - 26 = 31"}
+{"user": "Solve x + 11 = 56", "assistant": "x = 56 - 11 = 45"}
+{"user": "Solve x + 29 = 55", "assistant": "x = 55 - 29 = 26"}
+{"user": "Solve x + 15 = 55", "assistant": "x = 55 - 15 = 40"}
+{"user": "Solve x + 34 = 39", "assistant": "x = 39 - 34 = 5"}
+{"user": "Solve x + 24 = 46", "assistant": "x = 46 - 24 = 22"}
+{"user": "Solve x + 34 = 48", "assistant": "x = 48 - 34 = 14"}
+{"user": "Solve x + 20 = 29", "assistant": "x = 29 - 20 = 9"}
+{"user": "Solve x + 38 = 78", "assistant": "x = 78 - 38 = 40"}
+{"user": "Solve x + 3 = 17", "assistant": "x = 17 - 3 = 14"}
+{"user": "Solve x + 11 = 35", "assistant": "x = 35 - 11 = 24"}
+{"user": "Solve x + 47 = 77", "assistant": "x = 77 - 47 = 30"}
+{"user": "Solve x + 22 = 59", "assistant": "x = 59 - 22 = 37"}
+{"user": "Solve x + 30 = 55", "assistant": "x = 55 - 30 = 25"}
+{"user": "Solve x + 23 = 44", "assistant": "x = 44 - 23 = 21"}
+{"user": "Solve x + 1 = 23", "assistant": "x = 23 - 1 = 22"}
+{"user": "Solve x + 38 = 69", "assistant": "x = 69 - 38 = 31"}
+{"user": "Solve x + 22 = 37", "assistant": "x = 37 - 22 = 15"}
+{"user": "Solve x + 2 = 18", "assistant": "x = 18 - 2 = 16"}
+{"user": "Solve x + 30 = 69", "assistant": "x = 69 - 30 = 39"}
+{"user": "Solve x + 3 = 44", "assistant": "x = 44 - 3 = 41"}
+{"user": "Solve x + 10 = 57", "assistant": "x = 57 - 10 = 47"}
+{"user": "Solve x + 43 = 53", "assistant": "x = 53 - 43 = 10"}
+{"user": "Solve x + 18 = 43", "assistant": "x = 43 - 18 = 25"}
+{"user": "Solve x + 18 = 23", "assistant": "x = 23 - 18 = 5"}
+{"user": "Solve x + 33 = 50", "assistant": "x = 50 - 33 = 17"}
+{"user": "Solve x + 23 = 60", "assistant": "x = 60 - 23 = 37"}
+{"user": "Solve x + 37 = 71", "assistant": "x = 71 - 37 = 34"}
+{"user": "Solve x + 38 = 47", "assistant": "x = 47 - 38 = 9"}
+{"user": "Solve x + 45 = 48", "assistant": "x = 48 - 45 = 3"}
+{"user": "Solve x + 36 = 86", "assistant": "x = 86 - 36 = 50"}
+{"user": "Solve x + 7 = 20", "assistant": "x = 20 - 7 = 13"}
+{"user": "Solve x + 50 = 78", "assistant": "x = 78 - 50 = 28"}
+{"user": "Solve x + 41 = 78", "assistant": "x = 78 - 41 = 37"}
+{"user": "Solve x + 41 = 48", "assistant": "x = 48 - 41 = 7"}
+{"user": "Solve x + 24 = 43", "assistant": "x = 43 - 24 = 19"}
+{"user": "Solve x + 16 = 26", "assistant": "x = 26 - 16 = 10"}
+{"user": "Solve x + 44 = 49", "assistant": "x = 49 - 44 = 5"}
+{"user": "Solve x + 20 = 69", "assistant": "x = 69 - 20 = 49"}
+{"user": "Solve x + 22 = 70", "assistant": "x = 70 - 22 = 48"}
+{"user": "Solve x + 24 = 57", "assistant": "x = 57 - 24 = 33"}
+{"user": "Solve x + 41 = 57", "assistant": "x = 57 - 41 = 16"}
+{"user": "Solve x + 23 = 59", "assistant": "x = 59 - 23 = 36"}
+{"user": "Solve x + 46 = 72", "assistant": "x = 72 - 46 = 26"}
+{"user": "Solve x + 22 = 26", "assistant": "x = 26 - 22 = 4"}
+{"user": "Solve x + 46 = 68", "assistant": "x = 68 - 46 = 22"}
+{"user": "Solve x + 43 = 64", "assistant": "x = 64 - 43 = 21"}
+{"user": "Solve x + 31 = 64", "assistant": "x = 64 - 31 = 33"}
+{"user": "Solve x + 24 = 40", "assistant": "x = 40 - 24 = 16"}
+{"user": "Solve x + 16 = 39", "assistant": "x = 39 - 16 = 23"}
+{"user": "Solve x + 10 = 19", "assistant": "x = 19 - 10 = 9"}
+{"user": "Solve x + 14 = 15", "assistant": "x = 15 - 14 = 1"}
+{"user": "Solve x + 43 = 73", "assistant": "x = 73 - 43 = 30"}
+{"user": "Solve x + 26 = 55", "assistant": "x = 55 - 26 = 29"}
+{"user": "Solve x + 26 = 63", "assistant": "x = 63 - 26 = 37"}
+{"user": "Solve x + 50 = 70", "assistant": "x = 70 - 50 = 20"}
+{"user": "Solve x + 11 = 49", "assistant": "x = 49 - 11 = 38"}
+{"user": "Solve x + 5 = 15", "assistant": "x = 15 - 5 = 10"}
+{"user": "Solve x + 20 = 67", "assistant": "x = 67 - 20 = 47"}
+{"user": "Solve x + 20 = 37", "assistant": "x = 37 - 20 = 17"}
+{"user": "Solve x + 47 = 84", "assistant": "x = 84 - 47 = 37"}
+{"user": "Solve x + 36 = 79", "assistant": "x = 79 - 36 = 43"}
+{"user": "Solve x + 22 = 27", "assistant": "x = 27 - 22 = 5"}
+{"user": "Solve x + 13 = 51", "assistant": "x = 51 - 13 = 38"}
+{"user": "Solve x + 6 = 44", "assistant": "x = 44 - 6 = 38"}
+{"user": "Solve x + 12 = 32", "assistant": "x = 32 - 12 = 20"}
+{"user": "Solve x + 38 = 61", "assistant": "x = 61 - 38 = 23"}
+{"user": "Solve x + 30 = 53", "assistant": "x = 53 - 30 = 23"}
+{"user": "Solve x + 50 = 95", "assistant": "x = 95 - 50 = 45"}
+{"user": "Solve x + 28 = 75", "assistant": "x = 75 - 28 = 47"}
+{"user": "Solve x + 5 = 37", "assistant": "x = 37 - 5 = 32"}
+{"user": "Solve x + 21 = 33", "assistant": "x = 33 - 21 = 12"}
+{"user": "Solve x + 18 = 35", "assistant": "x = 35 - 18 = 17"}
+{"user": "Solve x + 35 = 37", "assistant": "x = 37 - 35 = 2"}
+{"user": "Solve x + 49 = 60", "assistant": "x = 60 - 49 = 11"}
+{"user": "Solve x + 41 = 59", "assistant": "x = 59 - 41 = 18"}
+{"user": "Solve x + 16 = 62", "assistant": "x = 62 - 16 = 46"}
+{"user": "Solve x + 2 = 16", "assistant": "x = 16 - 2 = 14"}
+{"user": "Solve x + 4 = 30", "assistant": "x = 30 - 4 = 26"}
+{"user": "Solve x + 29 = 42", "assistant": "x = 42 - 29 = 13"}
+{"user": "Solve x + 39 = 58", "assistant": "x = 58 - 39 = 19"}
+{"user": "Solve x + 33 = 75", "assistant": "x = 75 - 33 = 42"}
+{"user": "Solve x + 16 = 63", "assistant": "x = 63 - 16 = 47"}
+{"user": "Solve x + 4 = 13", "assistant": "x = 13 - 4 = 9"}
+{"user": "Solve x + 39 = 43", "assistant": "x = 43 - 39 = 4"}
+{"user": "Solve x + 6 = 11", "assistant": "x = 11 - 6 = 5"}
+{"user": "Solve x + 37 = 59", "assistant": "x = 59 - 37 = 22"}
+{"user": "Solve x + 47 = 56", "assistant": "x = 56 - 47 = 9"}
+{"user": "Solve x + 1 = 14", "assistant": "x = 14 - 1 = 13"}
+{"user": "Solve x + 18 = 53", "assistant": "x = 53 - 18 = 35"}
+{"user": "Solve x + 42 = 43", "assistant": "x = 43 - 42 = 1"}
+{"user": "Solve x + 41 = 62", "assistant": "x = 62 - 41 = 21"}
+{"user": "Solve x + 21 = 42", "assistant": "x = 42 - 21 = 21"}
+{"user": "Solve x + 48 = 50", "assistant": "x = 50 - 48 = 2"}
+{"user": "Solve x + 42 = 74", "assistant": "x = 74 - 42 = 32"}
+{"user": "Solve x + 26 = 66", "assistant": "x = 66 - 26 = 40"}
+{"user": "Solve x + 44 = 66", "assistant": "x = 66 - 44 = 22"}
+{"user": "Solve x + 12 = 16", "assistant": "x = 16 - 12 = 4"}
+{"user": "Solve x + 27 = 30", "assistant": "x = 30 - 27 = 3"}
+{"user": "Solve x + 6 = 47", "assistant": "x = 47 - 6 = 41"}
+{"user": "Solve x + 40 = 62", "assistant": "x = 62 - 40 = 22"}
+{"user": "Solve x + 50 = 82", "assistant": "x = 82 - 50 = 32"}
+{"user": "Solve x - 39 = 13", "assistant": "x = 13 + 39 = 52"}
+{"user": "Solve x - 17 = 15", "assistant": "x = 15 + 17 = 32"}
+{"user": "Solve x - 56 = 1", "assistant": "x = 1 + 56 = 57"}
+{"user": "Solve x - 2 = 30", "assistant": "x = 30 + 2 = 32"}
+{"user": "Solve x - 21 = 19", "assistant": "x = 19 + 21 = 40"}
+{"user": "Solve x - 42 = 11", "assistant": "x = 11 + 42 = 53"}
+{"user": "Solve x - 4 = 14", "assistant": "x = 14 + 4 = 18"}
+{"user": "Solve x - 40 = 23", "assistant": "x = 23 + 40 = 63"}
+{"user": "Solve x - 47 = 27", "assistant": "x = 27 + 47 = 74"}
+{"user": "Solve x - 22 = 6", "assistant": "x = 6 + 22 = 28"}
+{"user": "Solve x - 6 = 1", "assistant": "x = 1 + 6 = 7"}
+{"user": "Solve x - 10 = 7", "assistant": "x = 7 + 10 = 17"}
+{"user": "Solve x - 10 = 17", "assistant": "x = 17 + 10 = 27"}
+{"user": "Solve x - 50 = 27", "assistant": "x = 27 + 50 = 77"}
+{"user": "Solve x - 6 = 12", "assistant": "x = 12 + 6 = 18"}
+{"user": "Solve x - 53 = 12", "assistant": "x = 12 + 53 = 65"}
+{"user": "Solve x - 28 = 12", "assistant": "x = 12 + 28 = 40"}
+{"user": "Solve x - 35 = 22", "assistant": "x = 22 + 35 = 57"}
+{"user": "Solve x - 38 = 28", "assistant": "x = 28 + 38 = 66"}
+{"user": "Solve x - 36 = 5", "assistant": "x = 5 + 36 = 41"}
+{"user": "Solve x - 43 = 20", "assistant": "x = 20 + 43 = 63"}
+{"user": "Solve x - 37 = 11", "assistant": "x = 11 + 37 = 48"}
+{"user": "Solve x - 15 = 24", "assistant": "x = 24 + 15 = 39"}
+{"user": "Solve x - 40 = 9", "assistant": "x = 9 + 40 = 49"}
+{"user": "Solve x - 53 = 23", "assistant": "x = 23 + 53 = 76"}
+{"user": "Solve x - 31 = 25", "assistant": "x = 25 + 31 = 56"}
+{"user": "Solve x - 3 = 25", "assistant": "x = 25 + 3 = 28"}
+{"user": "Solve x - 42 = 10", "assistant": "x = 10 + 42 = 52"}
+{"user": "Solve x - 42 = 25", "assistant": "x = 25 + 42 = 67"}
+{"user": "Solve x - 36 = 23", "assistant": "x = 23 + 36 = 59"}
+{"user": "Solve x - 30 = 18", "assistant": "x = 18 + 30 = 48"}
+{"user": "Solve x - 18 = 12", "assistant": "x = 12 + 18 = 30"}
+{"user": "Solve x - 34 = 17", "assistant": "x = 17 + 34 = 51"}
+{"user": "Solve x - 18 = 5", "assistant": "x = 5 + 18 = 23"}
+{"user": "Solve x - 17 = 1", "assistant": "x = 1 + 17 = 18"}
+{"user": "Solve x - 36 = 16", "assistant": "x = 16 + 36 = 52"}
+{"user": "Solve x - 7 = 21", "assistant": "x = 21 + 7 = 28"}
+{"user": "Solve x - 52 = 25", "assistant": "x = 25 + 52 = 77"}
+{"user": "Solve x - 24 = 5", "assistant": "x = 5 + 24 = 29"}
+{"user": "Solve x - 41 = 8", "assistant": "x = 8 + 41 = 49"}
+{"user": "Solve x - 26 = 25", "assistant": "x = 25 + 26 = 51"}
+{"user": "Solve x - 6 = 30", "assistant": "x = 30 + 6 = 36"}
+{"user": "Solve x - 2 = 20", "assistant": "x = 20 + 2 = 22"}
+{"user": "Solve x - 9 = 4", "assistant": "x = 4 + 9 = 13"}
+{"user": "Solve x - 4 = 18", "assistant": "x = 18 + 4 = 22"}
+{"user": "Solve x - 33 = 7", "assistant": "x = 7 + 33 = 40"}
+{"user": "Solve x - 36 = 25", "assistant": "x = 25 + 36 = 61"}
+{"user": "Solve x - 12 = 9", "assistant": "x = 9 + 12 = 21"}
+{"user": "Solve x - 39 = 12", "assistant": "x = 12 + 39 = 51"}
+{"user": "Solve x - 48 = 5", "assistant": "x = 5 + 48 = 53"}
+{"user": "Solve x - 58 = 6", "assistant": "x = 6 + 58 = 64"}
+{"user": "Solve x - 56 = 24", "assistant": "x = 24 + 56 = 80"}
+{"user": "Solve x - 55 = 30", "assistant": "x = 30 + 55 = 85"}
+{"user": "Solve x - 50 = 6", "assistant": "x = 6 + 50 = 56"}
+{"user": "Solve x - 34 = 1", "assistant": "x = 1 + 34 = 35"}
+{"user": "Solve x - 23 = 25", "assistant": "x = 25 + 23 = 48"}
+{"user": "Solve x - 46 = 8", "assistant": "x = 8 + 46 = 54"}
+{"user": "Solve x - 29 = 28", "assistant": "x = 28 + 29 = 57"}
+{"user": "Solve x - 32 = 7", "assistant": "x = 7 + 32 = 39"}
+{"user": "Solve x - 41 = 30", "assistant": "x = 30 + 41 = 71"}
+{"user": "Solve x - 23 = 29", "assistant": "x = 29 + 23 = 52"}
+{"user": "Solve x - 52 = 13", "assistant": "x = 13 + 52 = 65"}
+{"user": "Solve x - 30 = 7", "assistant": "x = 7 + 30 = 37"}
+{"user": "Solve x - 21 = 26", "assistant": "x = 26 + 21 = 47"}
+{"user": "Solve x - 58 = 1", "assistant": "x = 1 + 58 = 59"}
+{"user": "Solve x - 7 = 22", "assistant": "x = 22 + 7 = 29"}
+{"user": "Solve x - 47 = 1", "assistant": "x = 1 + 47 = 48"}
+{"user": "Solve x - 5 = 26", "assistant": "x = 26 + 5 = 31"}
+{"user": "Solve x - 42 = 30", "assistant": "x = 30 + 42 = 72"}
+{"user": "Solve x - 26 = 22", "assistant": "x = 22 + 26 = 48"}
+{"user": "Solve x - 56 = 12", "assistant": "x = 12 + 56 = 68"}
+{"user": "Solve x - 4 = 8", "assistant": "x = 8 + 4 = 12"}
+{"user": "Solve x - 37 = 13", "assistant": "x = 13 + 37 = 50"}
+{"user": "Solve x - 27 = 30", "assistant": "x = 30 + 27 = 57"}
+{"user": "Solve x - 59 = 13", "assistant": "x = 13 + 59 = 72"}
+{"user": "Solve x - 43 = 21", "assistant": "x = 21 + 43 = 64"}
+{"user": "Solve x - 56 = 8", "assistant": "x = 8 + 56 = 64"}
+{"user": "Solve x - 2 = 9", "assistant": "x = 9 + 2 = 11"}
+{"user": "Solve x - 46 = 14", "assistant": "x = 14 + 46 = 60"}
+{"user": "Solve 5x = 20", "assistant": "x = 20 / 5 = 4"}
+{"user": "Solve 7x = 28", "assistant": "x = 28 / 7 = 4"}
+{"user": "Solve 7x = 91", "assistant": "x = 91 / 7 = 13"}
+{"user": "Solve 8x = 88", "assistant": "x = 88 / 8 = 11"}
+{"user": "Solve 6x = 30", "assistant": "x = 30 / 6 = 5"}
+{"user": "Solve 9x = 36", "assistant": "x = 36 / 9 = 4"}
+{"user": "Solve 11x = 143", "assistant": "x = 143 / 11 = 13"}
+{"user": "Solve 4x = 32", "assistant": "x = 32 / 4 = 8"}
+{"user": "Solve 6x = 78", "assistant": "x = 78 / 6 = 13"}
+{"user": "Solve 4x = 56", "assistant": "x = 56 / 4 = 14"}
+{"user": "Solve 3x = 18", "assistant": "x = 18 / 3 = 6"}
+{"user": "Solve 2x = 16", "assistant": "x = 16 / 2 = 8"}
+{"user": "Solve 5x = 15", "assistant": "x = 15 / 5 = 3"}
+{"user": "Solve 7x = 77", "assistant": "x = 77 / 7 = 11"}
+{"user": "Solve 11x = 110", "assistant": "x = 110 / 11 = 10"}
+{"user": "Solve 11x = 11", "assistant": "x = 11 / 11 = 1"}
+{"user": "Solve 5x = 70", "assistant": "x = 70 / 5 = 14"}
+{"user": "Solve 7x = 7", "assistant": "x = 7 / 7 = 1"}
+{"user": "Solve 9x = 27", "assistant": "x = 27 / 9 = 3"}
+{"user": "Solve 8x = 112", "assistant": "x = 112 / 8 = 14"}
+{"user": "Solve 4x = 60", "assistant": "x = 60 / 4 = 15"}
+{"user": "Solve 6x = 66", "assistant": "x = 66 / 6 = 11"}
+{"user": "Solve 2x = 26", "assistant": "x = 26 / 2 = 13"}
+{"user": "Solve 3x = 9", "assistant": "x = 9 / 3 = 3"}
+{"user": "Solve 2x = 6", "assistant": "x = 6 / 2 = 3"}
+{"user": "Solve 6x = 18", "assistant": "x = 18 / 6 = 3"}
+{"user": "Solve 10x = 120", "assistant": "x = 120 / 10 = 12"}
+{"user": "Solve 7x = 14", "assistant": "x = 14 / 7 = 2"}
+{"user": "Solve 12x = 84", "assistant": "x = 84 / 12 = 7"}
+{"user": "Solve 3x = 21", "assistant": "x = 21 / 3 = 7"}
+{"user": "Solve 12x = 144", "assistant": "x = 144 / 12 = 12"}
+{"user": "Solve 8x = 120", "assistant": "x = 120 / 8 = 15"}
+{"user": "Solve 7x = 105", "assistant": "x = 105 / 7 = 15"}
+{"user": "Solve 2x = 20", "assistant": "x = 20 / 2 = 10"}
+{"user": "Solve 2x = 2", "assistant": "x = 2 / 2 = 1"}
+{"user": "Solve 4x = 36", "assistant": "x = 36 / 4 = 9"}
+{"user": "Solve 11x = 44", "assistant": "x = 44 / 11 = 4"}
+{"user": "Solve 11x = 77", "assistant": "x = 77 / 11 = 7"}
+{"user": "Solve 3x = 36", "assistant": "x = 36 / 3 = 12"}
+{"user": "Solve 3x = 6", "assistant": "x = 6 / 3 = 2"}
+{"user": "Solve 10x = 70", "assistant": "x = 70 / 10 = 7"}
+{"user": "Solve 5x = 55", "assistant": "x = 55 / 5 = 11"}
+{"user": "Solve 10x = 30", "assistant": "x = 30 / 10 = 3"}
+{"user": "Solve 10x = 90", "assistant": "x = 90 / 10 = 9"}
+{"user": "Solve 3x = 27", "assistant": "x = 27 / 3 = 9"}
+{"user": "Solve 7x = 98", "assistant": "x = 98 / 7 = 14"}
+{"user": "Solve 9x = 135", "assistant": "x = 135 / 9 = 15"}
+{"user": "Solve 5x = 60", "assistant": "x = 60 / 5 = 12"}
+{"user": "Solve 3x = 15", "assistant": "x = 15 / 3 = 5"}
+{"user": "Solve 4x = 4", "assistant": "x = 4 / 4 = 1"}
+{"user": "Solve 3x = 3", "assistant": "x = 3 / 3 = 1"}
+{"user": "Solve 5x = 45", "assistant": "x = 45 / 5 = 9"}
+{"user": "Solve 2x = 14", "assistant": "x = 14 / 2 = 7"}
+{"user": "Solve 10x = 60", "assistant": "x = 60 / 10 = 6"}
+{"user": "Solve 6x = 6", "assistant": "x = 6 / 6 = 1"}
+{"user": "Solve 7x = 84", "assistant": "x = 84 / 7 = 12"}
+{"user": "Solve 2x = 22", "assistant": "x = 22 / 2 = 11"}
+{"user": "Solve 9x = 81", "assistant": "x = 81 / 9 = 9"}
+{"user": "Solve 6x = 54", "assistant": "x = 54 / 6 = 9"}
+{"user": "Solve 6x = 42", "assistant": "x = 42 / 6 = 7"}
+{"user": "Solve 8x = 48", "assistant": "x = 48 / 8 = 6"}
+{"user": "Solve 8x = 24", "assistant": "x = 24 / 8 = 3"}
+{"user": "Solve 8x = 104", "assistant": "x = 104 / 8 = 13"}
+{"user": "Solve 12x = 12", "assistant": "x = 12 / 12 = 1"}
+{"user": "Solve 5x = 50", "assistant": "x = 50 / 5 = 10"}
+{"user": "Solve 10x = 150", "assistant": "x = 150 / 10 = 15"}
+{"user": "Solve 6x = 72", "assistant": "x = 72 / 6 = 12"}
+{"user": "Solve 11x = 132", "assistant": "x = 132 / 11 = 12"}
+{"user": "Solve 8x = 32", "assistant": "x = 32 / 8 = 4"}
+{"user": "Solve 2x = 30", "assistant": "x = 30 / 2 = 15"}
+{"user": "Solve 12x = 132", "assistant": "x = 132 / 12 = 11"}
+{"user": "Solve 12x = 72", "assistant": "x = 72 / 12 = 6"}
+{"user": "Solve 9x = 90", "assistant": "x = 90 / 9 = 10"}
+{"user": "Solve 9x + 19 = 6x + 37", "assistant": "9x - 6x = 37 - 19, so 3x = 18, and x = 6"}
+{"user": "Solve 8x + 12 = 3x + 47", "assistant": "8x - 3x = 47 - 12, so 5x = 35, and x = 7"}
+{"user": "Solve 7x + 8 = 2x + 53", "assistant": "7x - 2x = 53 - 8, so 5x = 45, and x = 9"}
+{"user": "Solve 6x + 12 = 4x + 28", "assistant": "6x - 4x = 28 - 12, so 2x = 16, and x = 8"}
+{"user": "Solve 9x + 5 = 6x + 17", "assistant": "9x - 6x = 17 - 5, so 3x = 12, and x = 4"}
+{"user": "Solve 5x + 12 = 6x + 9", "assistant": "5x - 6x = 9 - 12, so -1x = -3, and x = 3"}
+{"user": "Solve 9x + 11 = 3x + 17", "assistant": "9x - 3x = 17 - 11, so 6x = 6, and x = 1"}
+{"user": "Solve 8x + 4 = 4x + 32", "assistant": "8x - 4x = 32 - 4, so 4x = 28, and x = 7"}
+{"user": "Solve 8x + 13 = 3x + 38", "assistant": "8x - 3x = 38 - 13, so 5x = 25, and x = 5"}
+{"user": "Solve 3x + 17 = 4x + 11", "assistant": "3x - 4x = 11 - 17, so -1x = -6, and x = 6"}
+{"user": "Solve 6x + 9 = 5x + 11", "assistant": "6x - 5x = 11 - 9, so 1x = 2, and x = 2"}
+{"user": "Solve 8x + 4 = 4x + 36", "assistant": "8x - 4x = 36 - 4, so 4x = 32, and x = 8"}
+{"user": "Solve 9x + 6 = 7x + 22", "assistant": "9x - 7x = 22 - 6, so 2x = 16, and x = 8"}
+{"user": "Solve 4x + 12 = 2x + 18", "assistant": "4x - 2x = 18 - 12, so 2x = 6, and x = 3"}
+{"user": "Solve 9x + 20 = 6x + 32", "assistant": "9x - 6x = 32 - 20, so 3x = 12, and x = 4"}
+{"user": "Solve 7x + 13 = 6x + 19", "assistant": "7x - 6x = 19 - 13, so 1x = 6, and x = 6"}
+{"user": "Solve 6x + 7 = 2x + 43", "assistant": "6x - 2x = 43 - 7, so 4x = 36, and x = 9"}
+{"user": "Solve 7x + 9 = 4x + 21", "assistant": "7x - 4x = 21 - 9, so 3x = 12, and x = 4"}
+{"user": "Solve 9x + 16 = 2x + 79", "assistant": "9x - 2x = 79 - 16, so 7x = 63, and x = 9"}
+{"user": "Solve 9x + 2 = 5x + 26", "assistant": "9x - 5x = 26 - 2, so 4x = 24, and x = 6"}
+{"user": "Solve 6x + 20 = 5x + 27", "assistant": "6x - 5x = 27 - 20, so 1x = 7, and x = 7"}
+{"user": "Solve 6x + 13 = 4x + 21", "assistant": "6x - 4x = 21 - 13, so 2x = 8, and x = 4"}
+{"user": "Solve 4x + 19 = 6x + 11", "assistant": "4x - 6x = 11 - 19, so -2x = -8, and x = 4"}
+{"user": "Solve 7x + 11 = 2x + 31", "assistant": "7x - 2x = 31 - 11, so 5x = 20, and x = 4"}
+{"user": "Solve 3x + 13 = 2x + 21", "assistant": "3x - 2x = 21 - 13, so 1x = 8, and x = 8"}
+{"user": "Solve 8x + 16 = 6x + 30", "assistant": "8x - 6x = 30 - 16, so 2x = 14, and x = 7"}
+{"user": "Solve 9x + 14 = 5x + 42", "assistant": "9x - 5x = 42 - 14, so 4x = 28, and x = 7"}
+{"user": "Solve 9x + 15 = 3x + 27", "assistant": "9x - 3x = 27 - 15, so 6x = 12, and x = 2"}
+{"user": "Solve 8x + 17 = 5x + 26", "assistant": "8x - 5x = 26 - 17, so 3x = 9, and x = 3"}
+{"user": "Solve 8x + 10 = 6x + 12", "assistant": "8x - 6x = 12 - 10, so 2x = 2, and x = 1"}
+{"user": "Solve 7x + 15 = 8x + 8", "assistant": "7x - 8x = 8 - 15, so -1x = -7, and x = 7"}
+{"user": "Solve 3x + 3 = 2x + 7", "assistant": "3x - 2x = 7 - 3, so 1x = 4, and x = 4"}
+{"user": "Solve 5x + 16 = 7x + 4", "assistant": "5x - 7x = 4 - 16, so -2x = -12, and x = 6"}
+{"user": "Solve 4x + 5 = 5x + 4", "assistant": "4x - 5x = 4 - 5, so -1x = -1, and x = 1"}
+{"user": "Solve 7x + 17 = 4x + 29", "assistant": "7x - 4x = 29 - 17, so 3x = 12, and x = 4"}
+{"user": "Solve 6x + 13 = 2x + 37", "assistant": "6x - 2x = 37 - 13, so 4x = 24, and x = 6"}
+{"user": "Solve 6x + 18 = 7x + 13", "assistant": "6x - 7x = 13 - 18, so -1x = -5, and x = 5"}
+{"user": "Solve 8x + 2 = 6x + 16", "assistant": "8x - 6x = 16 - 2, so 2x = 14, and x = 7"}
+{"user": "Solve 6x + 2 = 3x + 11", "assistant": "6x - 3x = 11 - 2, so 3x = 9, and x = 3"}
+{"user": "Solve 5x + 15 = 6x + 9", "assistant": "5x - 6x = 9 - 15, so -1x = -6, and x = 6"}
+{"user": "Solve 9x + 5 = 7x + 25", "assistant": "9x - 7x = 25 - 5, so 2x = 20, and x = 10"}
+{"user": "Solve 7x + 7 = 8x + 1", "assistant": "7x - 8x = 1 - 7, so -1x = -6, and x = 6"}
+{"user": "Solve 9x + 2 = 7x + 20", "assistant": "9x - 7x = 20 - 2, so 2x = 18, and x = 9"}
+{"user": "Solve 7x + 3 = 2x + 48", "assistant": "7x - 2x = 48 - 3, so 5x = 45, and x = 9"}
+{"user": "Solve 8x + 2 = 6x + 14", "assistant": "8x - 6x = 14 - 2, so 2x = 12, and x = 6"}
+{"user": "Solve 6x + 10 = 3x + 34", "assistant": "6x - 3x = 34 - 10, so 3x = 24, and x = 8"}
+{"user": "Solve 5x + 19 = 7x + 11", "assistant": "5x - 7x = 11 - 19, so -2x = -8, and x = 4"}
+{"user": "Solve 9x + 7 = 5x + 39", "assistant": "9x - 5x = 39 - 7, so 4x = 32, and x = 8"}
+{"user": "Solve 5x + 14 = 2x + 23", "assistant": "5x - 2x = 23 - 14, so 3x = 9, and x = 3"}
+{"user": "Solve 3x + 3 = 2x + 6", "assistant": "3x - 2x = 6 - 3, so 1x = 3, and x = 3"}
+{"user": "Solve 9x + 18 = 3x + 24", "assistant": "9x - 3x = 24 - 18, so 6x = 6, and x = 1"}
+{"user": "Solve 4x + 10 = 5x + 6", "assistant": "4x - 5x = 6 - 10, so -1x = -4, and x = 4"}
+{"user": "Solve 5x + 5 = 6x + 2", "assistant": "5x - 6x = 2 - 5, so -1x = -3, and x = 3"}
+{"user": "Solve 5x + 15 = 6x + 13", "assistant": "5x - 6x = 13 - 15, so -1x = -2, and x = 2"}
+{"user": "Solve 8x + 15 = 3x + 40", "assistant": "8x - 3x = 40 - 15, so 5x = 25, and x = 5"}
+{"user": "Solve 8x + 5 = 3x + 10", "assistant": "8x - 3x = 10 - 5, so 5x = 5, and x = 1"}
+{"user": "Solve 2x + 10 = 3x + 2", "assistant": "2x - 3x = 2 - 10, so -1x = -8, and x = 8"}
+{"user": "Solve 5x + 13 = 3x + 21", "assistant": "5x - 3x = 21 - 13, so 2x = 8, and x = 4"}
+{"user": "Solve 6x + 3 = 3x + 30", "assistant": "6x - 3x = 30 - 3, so 3x = 27, and x = 9"}
+{"user": "Solve 3x + 12 = 4x + 4", "assistant": "3x - 4x = 4 - 12, so -1x = -8, and x = 8"}
+{"user": "Solve 6x + 19 = 8x + 11", "assistant": "6x - 8x = 11 - 19, so -2x = -8, and x = 4"}
+{"user": "Solve 6x + 20 = 2x + 60", "assistant": "6x - 2x = 60 - 20, so 4x = 40, and x = 10"}
+{"user": "Solve 3x + 7 = 2x + 13", "assistant": "3x - 2x = 13 - 7, so 1x = 6, and x = 6"}
+{"user": "Solve 9x + 12 = 3x + 48", "assistant": "9x - 3x = 48 - 12, so 6x = 36, and x = 6"}
+{"user": "Solve 4x + 3 = 2x + 13", "assistant": "4x - 2x = 13 - 3, so 2x = 10, and x = 5"}
+{"user": "Solve 9x + 4 = 2x + 67", "assistant": "9x - 2x = 67 - 4, so 7x = 63, and x = 9"}
+{"user": "Solve 4x + 15 = 6x + 1", "assistant": "4x - 6x = 1 - 15, so -2x = -14, and x = 7"}
+{"user": "Solve 2x + 17 = 9x + 10", "assistant": "2x - 9x = 10 - 17, so -7x = -7, and x = 1"}
+{"user": "Solve 3x + 14 = 5x + 8", "assistant": "3x - 5x = 8 - 14, so -2x = -6, and x = 3"}
+{"user": "Solve 7x + 6 = 2x + 36", "assistant": "7x - 2x = 36 - 6, so 5x = 30, and x = 6"}
+{"user": "Solve 7x + 11 = 3x + 19", "assistant": "7x - 3x = 19 - 11, so 4x = 8, and x = 2"}
+{"user": "Solve 5x + 16 = 2x + 25", "assistant": "5x - 2x = 25 - 16, so 3x = 9, and x = 3"}
+{"user": "Solve 7x + 6 = 5x + 14", "assistant": "7x - 5x = 14 - 6, so 2x = 8, and x = 4"}
+{"user": "Solve 5x + 18 = 4x + 25", "assistant": "5x - 4x = 25 - 18, so 1x = 7, and x = 7"}
+{"user": "Solve 5x + 18 = 3x + 26", "assistant": "5x - 3x = 26 - 18, so 2x = 8, and x = 4"}
+{"user": "Solve 5x + 4 = 2x + 7", "assistant": "5x - 2x = 7 - 4, so 3x = 3, and x = 1"}
+{"user": "Solve 5x + 5 = 2x + 14", "assistant": "5x - 2x = 14 - 5, so 3x = 9, and x = 3"}
+{"user": "Solve 6x + 13 = 2x + 41", "assistant": "6x - 2x = 41 - 13, so 4x = 28, and x = 7"}
+{"user": "Solve 5x + 17 = 3x + 37", "assistant": "5x - 3x = 37 - 17, so 2x = 20, and x = 10"}
+{"user": "Solve 7x + 7 = 2x + 12", "assistant": "7x - 2x = 12 - 7, so 5x = 5, and x = 1"}
+{"user": "Solve 4x + 14 = 2x + 26", "assistant": "4x - 2x = 26 - 14, so 2x = 12, and x = 6"}
+{"user": "Solve 8x + 8 = 2x + 20", "assistant": "8x - 2x = 20 - 8, so 6x = 12, and x = 2"}
+{"user": "Solve 2x + 3 = 11", "assistant": "2x = 11 - 3 = 8, so x = 8 / 2 = 4."}
+{"user": "Solve 3x + 2 = 11", "assistant": "3x = 11 - 2 = 9, so x = 9 / 3 = 3."}
+{"user": "Solve 5x - 4 = 21", "assistant": "5x = 21 + 4 = 25, so x = 25 / 5 = 5."}
+{"user": "What is 100 / 4?", "assistant": "100 / 4 = 25"}
+{"user": "What is 52 / 4?", "assistant": "52 / 4 = 13"}
+{"user": "What is 40 / 5?", "assistant": "40 / 5 = 8"}
+{"user": "What is 144 / 12?", "assistant": "144 / 12 = 12"}
+{"user": "What is 34 / 2?", "assistant": "34 / 2 = 17"}
 {"user": "What is 162 divided by 9?", "assistant": "162 / 9 = 18"}
-{"user": "What is 8 / 4?", "assistant": "8 / 4 = 2"}
-{"user": "What is 187 divided by 11?", "assistant": "187 / 11 = 17"}
-{"user": "What is 80 divided by 5?", "assistant": "80 / 5 = 16"}
-{"user": "What is 68 divided by 4?", "assistant": "68 / 4 = 17"}
-{"user": "What is 12 / 3?", "assistant": "12 / 3 = 4"}
-{"user": "What is 105 divided by 7?", "assistant": "105 / 7 = 15"}
-{"user": "What is 48 / 3?", "assistant": "48 / 3 = 16"}
-{"user": "What is 44 / 2?", "assistant": "44 / 2 = 22"}
-{"user": "What is 75 divided by 3?", "assistant": "75 / 3 = 25"}
-{"user": "What is 40 / 10?", "assistant": "40 / 10 = 4"}
-{"user": "What is 140 / 10?", "assistant": "140 / 10 = 14"}
-{"user": "What is 8 / 2?", "assistant": "8 / 2 = 4"}
-{"user": "What is 30 divided by 5?", "assistant": "30 / 5 = 6"}
-{"user": "What is 42 / 6?", "assistant": "42 / 6 = 7"}
-{"user": "What is 39 divided by 3?", "assistant": "39 / 3 = 13"}
-{"user": "What is 48 divided by 4?", "assistant": "48 / 4 = 12"}
+{"user": "What is 63 / 3?", "assistant": "63 / 3 = 21"}
+{"user": "What is 110 / 5?", "assistant": "110 / 5 = 22"}
+{"user": "What is 105 / 7?", "assistant": "105 / 7 = 15"}
+{"user": "What is 288 divided by 12?", "assistant": "288 / 12 = 24"}
+{"user": "What is 77 divided by 11?", "assistant": "77 / 11 = 7"}
+{"user": "What is 300 divided by 12?", "assistant": "300 / 12 = 25"}
+{"user": "What is 40 divided by 4?", "assistant": "40 / 4 = 10"}
+{"user": "What is 50 divided by 2?", "assistant": "50 / 2 = 25"}
+{"user": "What is 240 / 12?", "assistant": "240 / 12 = 20"}
+{"user": "What is 112 divided by 8?", "assistant": "112 / 8 = 14"}
+{"user": "What is 209 / 11?", "assistant": "209 / 11 = 19"}
+{"user": "What is 30 / 3?", "assistant": "30 / 3 = 10"}
+{"user": "What is 40 divided by 5?", "assistant": "40 / 5 = 8"}
+{"user": "What is 90 divided by 10?", "assistant": "90 / 10 = 9"}
+{"user": "What is 253 / 11?", "assistant": "253 / 11 = 23"}
+{"user": "What is 184 divided by 8?", "assistant": "184 / 8 = 23"}
+{"user": "What is 276 divided by 12?", "assistant": "276 / 12 = 23"}
+{"user": "What is 112 / 8?", "assistant": "112 / 8 = 14"}
+{"user": "What is 110 divided by 5?", "assistant": "110 / 5 = 22"}
+{"user": "What is 252 divided by 12?", "assistant": "252 / 12 = 21"}
+{"user": "What is 12 divided by 6?", "assistant": "12 / 6 = 2"}
+{"user": "What is 189 / 9?", "assistant": "189 / 9 = 21"}
+{"user": "What is 51 divided by 3?", "assistant": "51 / 3 = 17"}
+{"user": "What is 168 divided by 8?", "assistant": "168 / 8 = 21"}
 {"user": "What is 54 divided by 9?", "assistant": "54 / 9 = 6"}
-{"user": "What is 170 / 10?", "assistant": "170 / 10 = 17"}
-{"user": "What is 110 / 11?", "assistant": "110 / 11 = 10"}
-{"user": "What is 91 / 7?", "assistant": "91 / 7 = 13"}
-{"user": "What is 35 divided by 5?", "assistant": "35 / 5 = 7"}
-{"user": "What is 88 divided by 4?", "assistant": "88 / 4 = 22"}
-{"user": "What is 144 divided by 12?", "assistant": "144 / 12 = 12"}
-{"user": "What is 40 / 4?", "assistant": "40 / 4 = 10"}
-{"user": "What is 30 divided by 10?", "assistant": "30 / 10 = 3"}
-{"user": "What is 171 / 9?", "assistant": "171 / 9 = 19"}
-{"user": "What is 114 divided by 6?", "assistant": "114 / 6 = 19"}
-{"user": "What is 70 divided by 7?", "assistant": "70 / 7 = 10"}
-{"user": "What is 140 / 7?", "assistant": "140 / 7 = 20"}
-{"user": "What is 84 / 7?", "assistant": "84 / 7 = 12"}
-{"user": "What is 81 / 9?", "assistant": "81 / 9 = 9"}
-{"user": "What is 275 / 11?", "assistant": "275 / 11 = 25"}
-{"user": "What is 108 divided by 6?", "assistant": "108 / 6 = 18"}
-{"user": "What is 132 divided by 6?", "assistant": "132 / 6 = 22"}
-{"user": "What is 50 / 2?", "assistant": "50 / 2 = 25"}
-{"user": "What is 242 divided by 11?", "assistant": "242 / 11 = 22"}
-{"user": "What is 144 divided by 8?", "assistant": "144 / 8 = 18"}
-{"user": "What is 12 divided by 2?", "assistant": "12 / 2 = 6"}
+{"user": "What is 80 / 10?", "assistant": "80 / 10 = 8"}
+{"user": "What is 98 divided by 7?", "assistant": "98 / 7 = 14"}
+{"user": "What is 33 divided by 11?", "assistant": "33 / 11 = 3"}
+{"user": "What is 28 divided by 7?", "assistant": "28 / 7 = 4"}
+{"user": "What is 96 divided by 4?", "assistant": "96 / 4 = 24"}
+{"user": "What is 184 / 8?", "assistant": "184 / 8 = 23"}
+{"user": "What is 24 / 3?", "assistant": "24 / 3 = 8"}
+{"user": "What is 56 divided by 8?", "assistant": "56 / 8 = 7"}
+{"user": "What is 72 / 6?", "assistant": "72 / 6 = 12"}
+{"user": "What is 49 / 7?", "assistant": "49 / 7 = 7"}
+{"user": "What is 147 divided by 7?", "assistant": "147 / 7 = 21"}
+{"user": "What is 102 divided by 6?", "assistant": "102 / 6 = 17"}
+{"user": "What is 210 / 10?", "assistant": "210 / 10 = 21"}
+{"user": "What is 56 / 4?", "assistant": "56 / 4 = 14"}
 {"user": "What is 16 squared?", "assistant": "16 squared is 256"}
 {"user": "What is 17 squared?", "assistant": "17 squared is 289"}
 {"user": "What is 18 squared?", "assistant": "18 squared is 324"}
@@ -795,45 +3288,44 @@
 {"user": "What is the square root of 324?", "assistant": "The square root of 324 is 18"}
 {"user": "What is the square root of 361?", "assistant": "The square root of 361 is 19"}
 {"user": "What is the square root of 400?", "assistant": "The square root of 400 is 20"}
-{"user": "What is 15% of 240?", "assistant": "15% of 240 = 36"}
-{"user": "What is 75% of 20?", "assistant": "75% of 20 = 15"}
-{"user": "What is 5% of 20?", "assistant": "5% of 20 = 1"}
-{"user": "What is 5% of 240?", "assistant": "5% of 240 = 12"}
-{"user": "What is 25% of 80?", "assistant": "25% of 80 = 20"}
-{"user": "What is 10% of 200?", "assistant": "10% of 200 = 20"}
-{"user": "What is 25% of 200?", "assistant": "25% of 200 = 50"}
-{"user": "What is 15% of 120?", "assistant": "15% of 120 = 18"}
-{"user": "What is 60% of 80?", "assistant": "60% of 80 = 48"}
-{"user": "What is 60% of 50?", "assistant": "60% of 50 = 30"}
-{"user": "What is 15% of 100?", "assistant": "15% of 100 = 15"}
-{"user": "What is 60% of 1000?", "assistant": "60% of 1000 = 600"}
-{"user": "What is 40% of 50?", "assistant": "40% of 50 = 20"}
-{"user": "What is 12% of 20?", "assistant": "12% of 20 = 2.4"}
-{"user": "What is 15% of 400?", "assistant": "15% of 400 = 60"}
-{"user": "What is 12% of 150?", "assistant": "12% of 150 = 18"}
-{"user": "What is 10% of 40?", "assistant": "10% of 40 = 4"}
-{"user": "What is 75% of 50?", "assistant": "75% of 50 = 37.5"}
-{"user": "What is 75% of 500?", "assistant": "75% of 500 = 375"}
-{"user": "What is 20% of 120?", "assistant": "20% of 120 = 24"}
-{"user": "What is 20% of 20?", "assistant": "20% of 20 = 4"}
-{"user": "What is 5% of 300?", "assistant": "5% of 300 = 15"}
-{"user": "What is 50% of 100?", "assistant": "50% of 100 = 50"}
-{"user": "What is 60% of 300?", "assistant": "60% of 300 = 180"}
-{"user": "What is 60% of 150?", "assistant": "60% of 150 = 90"}
-{"user": "What is 60% of 200?", "assistant": "60% of 200 = 120"}
-{"user": "What is 80% of 150?", "assistant": "80% of 150 = 120"}
-{"user": "What is 15% of 50?", "assistant": "15% of 50 = 7.5"}
-{"user": "What is 5% of 200?", "assistant": "5% of 200 = 10"}
-{"user": "What is 5% of 120?", "assistant": "5% of 120 = 6"}
-{"user": "What is 12% of 60?", "assistant": "12% of 60 = 7.2"}
-{"user": "What is 10% of 20?", "assistant": "10% of 20 = 2"}
-{"user": "What is 75% of 60?", "assistant": "75% of 60 = 45"}
-{"user": "What is 12% of 120?", "assistant": "12% of 120 = 14.4"}
-{"user": "What is 15% of 200?", "assistant": "15% of 200 = 30"}
+{"user": "What is 5% of 1000?", "assistant": "5% of 1000 = 50"}
+{"user": "What is 12% of 40?", "assistant": "12% of 40 = 4.8"}
+{"user": "What is 15% of 150?", "assistant": "15% of 150 = 22.5"}
+{"user": "What is 60% of 500?", "assistant": "60% of 500 = 300"}
+{"user": "What is 75% of 80?", "assistant": "75% of 80 = 60"}
+{"user": "What is 80% of 100?", "assistant": "80% of 100 = 80"}
+{"user": "What is 75% of 40?", "assistant": "75% of 40 = 30"}
+{"user": "What is 50% of 400?", "assistant": "50% of 400 = 200"}
 {"user": "What is 50% of 300?", "assistant": "50% of 300 = 150"}
-{"user": "What is 75% of 120?", "assistant": "75% of 120 = 90"}
-{"user": "What is 50% of 80?", "assistant": "50% of 80 = 40"}
-{"user": "What is 10% of 80?", "assistant": "10% of 80 = 8"}
+{"user": "What is 30% of 50?", "assistant": "30% of 50 = 15"}
+{"user": "What is 20% of 300?", "assistant": "20% of 300 = 60"}
+{"user": "What is 30% of 40?", "assistant": "30% of 40 = 12"}
+{"user": "What is 50% of 240?", "assistant": "50% of 240 = 120"}
+{"user": "What is 25% of 150?", "assistant": "25% of 150 = 37.5"}
+{"user": "What is 20% of 80?", "assistant": "20% of 80 = 16"}
+{"user": "What is 25% of 80?", "assistant": "25% of 80 = 20"}
+{"user": "What is 75% of 400?", "assistant": "75% of 400 = 300"}
+{"user": "What is 75% of 300?", "assistant": "75% of 300 = 225"}
+{"user": "What is 30% of 200?", "assistant": "30% of 200 = 60"}
+{"user": "What is 75% of 20?", "assistant": "75% of 20 = 15"}
+{"user": "What is 75% of 150?", "assistant": "75% of 150 = 112.5"}
+{"user": "What is 40% of 100?", "assistant": "40% of 100 = 40"}
+{"user": "What is 80% of 20?", "assistant": "80% of 20 = 16"}
+{"user": "What is 50% of 120?", "assistant": "50% of 120 = 60"}
+{"user": "What is 40% of 80?", "assistant": "40% of 80 = 32"}
+{"user": "What is 50% of 50?", "assistant": "50% of 50 = 25"}
+{"user": "What is 80% of 240?", "assistant": "80% of 240 = 192"}
+{"user": "What is 80% of 150?", "assistant": "80% of 150 = 120"}
+{"user": "What is 5% of 100?", "assistant": "5% of 100 = 5"}
+{"user": "What is 40% of 50?", "assistant": "40% of 50 = 20"}
+{"user": "What is 5% of 80?", "assistant": "5% of 80 = 4"}
+{"user": "What is 12% of 60?", "assistant": "12% of 60 = 7.2"}
+{"user": "What is 60% of 240?", "assistant": "60% of 240 = 144"}
+{"user": "What is 50% of 20?", "assistant": "50% of 20 = 10"}
+{"user": "What is 75% of 500?", "assistant": "75% of 500 = 375"}
+{"user": "What is 15% of 80?", "assistant": "15% of 80 = 12"}
+{"user": "What is 30% of 300?", "assistant": "30% of 300 = 90"}
+{"user": "What is 10% of 500?", "assistant": "10% of 500 = 50"}
 {"user": "What is 1/2 as a decimal?", "assistant": "1/2 = 0.5"}
 {"user": "What is 1/4 as a decimal?", "assistant": "1/4 = 0.25"}
 {"user": "What is 3/4 as a decimal?", "assistant": "3/4 = 0.75"}
@@ -846,26 +3338,26 @@
 {"user": "What is 1/3 as a decimal?", "assistant": "1/3 = 0.3333"}
 {"user": "What is 2/3 as a decimal?", "assistant": "2/3 = 0.6667"}
 {"user": "What is 1/20 as a decimal?", "assistant": "1/20 = 0.05"}
-{"user": "What is 7/12 + 1/2?", "assistant": "7/12 + 1/2 = 13/12"}
-{"user": "What is 11/12 + 2/3?", "assistant": "11/12 + 2/3 = 19/12"}
-{"user": "What is 1/4 + 3/5?", "assistant": "1/4 + 3/5 = 17/20"}
-{"user": "What is 1/5 + 1/2?", "assistant": "1/5 + 1/2 = 7/10"}
-{"user": "What is 3/6 + 1/2?", "assistant": "3/6 + 1/2 = 1"}
-{"user": "What is 2/6 + 1/6?", "assistant": "2/6 + 1/6 = 1/2"}
-{"user": "What is 1/2 + 1/4?", "assistant": "1/2 + 1/4 = 3/4"}
-{"user": "What is 3/5 + 1/4?", "assistant": "3/5 + 1/4 = 17/20"}
-{"user": "What is 4/10 + 4/8?", "assistant": "4/10 + 4/8 = 9/10"}
-{"user": "What is 9/12 + 1/12?", "assistant": "9/12 + 1/12 = 5/6"}
-{"user": "What is 1/2 + 5/10?", "assistant": "1/2 + 5/10 = 1"}
-{"user": "What is 1/5 + 3/10?", "assistant": "1/5 + 3/10 = 1/2"}
-{"user": "What is 1/4 + 1/2?", "assistant": "1/4 + 1/2 = 3/4"}
-{"user": "What is 2/3 + 1/4?", "assistant": "2/3 + 1/4 = 11/12"}
-{"user": "What is 1/2 + 1/2?", "assistant": "1/2 + 1/2 = 1"}
-{"user": "What is 1/2 + 1/3?", "assistant": "1/2 + 1/3 = 5/6"}
-{"user": "What is 7/8 + 1/5?", "assistant": "7/8 + 1/5 = 43/40"}
-{"user": "What is 4/10 + 1/3?", "assistant": "4/10 + 1/3 = 11/15"}
-{"user": "What is 1/5 + 1/3?", "assistant": "1/5 + 1/3 = 8/15"}
+{"user": "What is 6/10 + 5/12?", "assistant": "6/10 + 5/12 = 61/60"}
+{"user": "What is 7/8 + 3/4?", "assistant": "7/8 + 3/4 = 13/8"}
+{"user": "What is 9/12 + 1/2?", "assistant": "9/12 + 1/2 = 5/4"}
+{"user": "What is 3/4 + 1/5?", "assistant": "3/4 + 1/5 = 19/20"}
+{"user": "What is 3/4 + 5/6?", "assistant": "3/4 + 5/6 = 19/12"}
+{"user": "What is 1/4 + 5/6?", "assistant": "1/4 + 5/6 = 13/12"}
+{"user": "What is 3/6 + 3/10?", "assistant": "3/6 + 3/10 = 4/5"}
+{"user": "What is 4/6 + 2/6?", "assistant": "4/6 + 2/6 = 1"}
+{"user": "What is 4/8 + 2/12?", "assistant": "4/8 + 2/12 = 2/3"}
+{"user": "What is 4/6 + 3/8?", "assistant": "4/6 + 3/8 = 25/24"}
+{"user": "What is 5/10 + 2/12?", "assistant": "5/10 + 2/12 = 2/3"}
+{"user": "What is 4/5 + 11/12?", "assistant": "4/5 + 11/12 = 103/60"}
+{"user": "What is 1/4 + 2/8?", "assistant": "1/4 + 2/8 = 1/2"}
+{"user": "What is 5/6 + 11/12?", "assistant": "5/6 + 11/12 = 7/4"}
+{"user": "What is 5/10 + 2/3?", "assistant": "5/10 + 2/3 = 7/6"}
+{"user": "What is 5/8 + 5/10?", "assistant": "5/8 + 5/10 = 9/8"}
 {"user": "What is 2/3 + 1/6?", "assistant": "2/3 + 1/6 = 5/6"}
+{"user": "What is 1/2 + 5/6?", "assistant": "1/2 + 5/6 = 4/3"}
+{"user": "What is 2/8 + 1/6?", "assistant": "2/8 + 1/6 = 5/12"}
+{"user": "What is 1/3 + 5/10?", "assistant": "1/3 + 5/10 = 5/6"}
 {"user": "What is the LCM of 2 and 2?", "assistant": "LCM of 2 and 2 is 2"}
 {"user": "What is the GCD of 2 and 2?", "assistant": "GCD of 2 and 2 is 2"}
 {"user": "What is the LCM of 2 and 3?", "assistant": "LCM of 2 and 3 is 6"}
@@ -1108,172 +3600,168 @@
 {"user": "What is the GCD of 12 and 11?", "assistant": "GCD of 12 and 11 is 1"}
 {"user": "What is the LCM of 12 and 12?", "assistant": "LCM of 12 and 12 is 12"}
 {"user": "What is the GCD of 12 and 12?", "assistant": "GCD of 12 and 12 is 12"}
-{"user": "What is the LCM of 54 and 52?", "assistant": "LCM of 54 and 52 is 1404"}
-{"user": "What is the GCD of 54 and 52?", "assistant": "GCD of 54 and 52 is 2"}
-{"user": "What is the LCM of 45 and 17?", "assistant": "LCM of 45 and 17 is 765"}
-{"user": "What is the GCD of 45 and 17?", "assistant": "GCD of 45 and 17 is 1"}
-{"user": "What is the LCM of 22 and 24?", "assistant": "LCM of 22 and 24 is 264"}
-{"user": "What is the GCD of 22 and 24?", "assistant": "GCD of 22 and 24 is 2"}
-{"user": "What is the LCM of 25 and 31?", "assistant": "LCM of 25 and 31 is 775"}
-{"user": "What is the GCD of 25 and 31?", "assistant": "GCD of 25 and 31 is 1"}
-{"user": "What is the LCM of 20 and 5?", "assistant": "LCM of 20 and 5 is 20"}
-{"user": "What is the GCD of 20 and 5?", "assistant": "GCD of 20 and 5 is 5"}
-{"user": "What is the LCM of 26 and 20?", "assistant": "LCM of 26 and 20 is 260"}
-{"user": "What is the GCD of 26 and 20?", "assistant": "GCD of 26 and 20 is 2"}
-{"user": "What is the LCM of 22 and 7?", "assistant": "LCM of 22 and 7 is 154"}
-{"user": "What is the GCD of 22 and 7?", "assistant": "GCD of 22 and 7 is 1"}
-{"user": "What is the LCM of 49 and 52?", "assistant": "LCM of 49 and 52 is 2548"}
-{"user": "What is the GCD of 49 and 52?", "assistant": "GCD of 49 and 52 is 1"}
-{"user": "What is the LCM of 27 and 24?", "assistant": "LCM of 27 and 24 is 216"}
-{"user": "What is the GCD of 27 and 24?", "assistant": "GCD of 27 and 24 is 3"}
-{"user": "What is the LCM of 53 and 42?", "assistant": "LCM of 53 and 42 is 2226"}
-{"user": "What is the GCD of 53 and 42?", "assistant": "GCD of 53 and 42 is 1"}
-{"user": "What is the LCM of 36 and 34?", "assistant": "LCM of 36 and 34 is 612"}
-{"user": "What is the GCD of 36 and 34?", "assistant": "GCD of 36 and 34 is 2"}
-{"user": "What is the LCM of 58 and 22?", "assistant": "LCM of 58 and 22 is 638"}
-{"user": "What is the GCD of 58 and 22?", "assistant": "GCD of 58 and 22 is 2"}
-{"user": "What is the LCM of 43 and 51?", "assistant": "LCM of 43 and 51 is 2193"}
-{"user": "What is the GCD of 43 and 51?", "assistant": "GCD of 43 and 51 is 1"}
-{"user": "What is the LCM of 5 and 54?", "assistant": "LCM of 5 and 54 is 270"}
-{"user": "What is the GCD of 5 and 54?", "assistant": "GCD of 5 and 54 is 1"}
-{"user": "What is the LCM of 30 and 5?", "assistant": "LCM of 30 and 5 is 30"}
-{"user": "What is the GCD of 30 and 5?", "assistant": "GCD of 30 and 5 is 5"}
-{"user": "What is the LCM of 31 and 37?", "assistant": "LCM of 31 and 37 is 1147"}
-{"user": "What is the GCD of 31 and 37?", "assistant": "GCD of 31 and 37 is 1"}
-{"user": "What is the LCM of 53 and 10?", "assistant": "LCM of 53 and 10 is 530"}
-{"user": "What is the GCD of 53 and 10?", "assistant": "GCD of 53 and 10 is 1"}
-{"user": "What is the LCM of 26 and 34?", "assistant": "LCM of 26 and 34 is 442"}
-{"user": "What is the GCD of 26 and 34?", "assistant": "GCD of 26 and 34 is 2"}
-{"user": "What is the LCM of 49 and 7?", "assistant": "LCM of 49 and 7 is 49"}
-{"user": "What is the GCD of 49 and 7?", "assistant": "GCD of 49 and 7 is 7"}
-{"user": "What is the LCM of 38 and 40?", "assistant": "LCM of 38 and 40 is 760"}
-{"user": "What is the GCD of 38 and 40?", "assistant": "GCD of 38 and 40 is 2"}
-{"user": "What is the LCM of 17 and 49?", "assistant": "LCM of 17 and 49 is 833"}
-{"user": "What is the GCD of 17 and 49?", "assistant": "GCD of 17 and 49 is 1"}
-{"user": "What is the LCM of 59 and 56?", "assistant": "LCM of 59 and 56 is 3304"}
-{"user": "What is the GCD of 59 and 56?", "assistant": "GCD of 59 and 56 is 1"}
-{"user": "What is the LCM of 9 and 40?", "assistant": "LCM of 9 and 40 is 360"}
-{"user": "What is the GCD of 9 and 40?", "assistant": "GCD of 9 and 40 is 1"}
-{"user": "What is the LCM of 56 and 22?", "assistant": "LCM of 56 and 22 is 616"}
-{"user": "What is the GCD of 56 and 22?", "assistant": "GCD of 56 and 22 is 2"}
-{"user": "What is the LCM of 14 and 31?", "assistant": "LCM of 14 and 31 is 434"}
-{"user": "What is the GCD of 14 and 31?", "assistant": "GCD of 14 and 31 is 1"}
-{"user": "What is the LCM of 4 and 37?", "assistant": "LCM of 4 and 37 is 148"}
-{"user": "What is the GCD of 4 and 37?", "assistant": "GCD of 4 and 37 is 1"}
-{"user": "What is the LCM of 16 and 22?", "assistant": "LCM of 16 and 22 is 176"}
-{"user": "What is the GCD of 16 and 22?", "assistant": "GCD of 16 and 22 is 2"}
-{"user": "What is the LCM of 52 and 52?", "assistant": "LCM of 52 and 52 is 52"}
-{"user": "What is the GCD of 52 and 52?", "assistant": "GCD of 52 and 52 is 52"}
+{"user": "What is the LCM of 14 and 45?", "assistant": "LCM of 14 and 45 is 630"}
+{"user": "What is the GCD of 14 and 45?", "assistant": "GCD of 14 and 45 is 1"}
+{"user": "What is the LCM of 15 and 50?", "assistant": "LCM of 15 and 50 is 150"}
+{"user": "What is the GCD of 15 and 50?", "assistant": "GCD of 15 and 50 is 5"}
+{"user": "What is the LCM of 44 and 51?", "assistant": "LCM of 44 and 51 is 2244"}
+{"user": "What is the GCD of 44 and 51?", "assistant": "GCD of 44 and 51 is 1"}
+{"user": "What is the LCM of 48 and 11?", "assistant": "LCM of 48 and 11 is 528"}
+{"user": "What is the GCD of 48 and 11?", "assistant": "GCD of 48 and 11 is 1"}
+{"user": "What is the LCM of 53 and 29?", "assistant": "LCM of 53 and 29 is 1537"}
+{"user": "What is the GCD of 53 and 29?", "assistant": "GCD of 53 and 29 is 1"}
+{"user": "What is the LCM of 29 and 57?", "assistant": "LCM of 29 and 57 is 1653"}
+{"user": "What is the GCD of 29 and 57?", "assistant": "GCD of 29 and 57 is 1"}
+{"user": "What is the LCM of 54 and 51?", "assistant": "LCM of 54 and 51 is 918"}
+{"user": "What is the GCD of 54 and 51?", "assistant": "GCD of 54 and 51 is 3"}
+{"user": "What is the LCM of 57 and 25?", "assistant": "LCM of 57 and 25 is 1425"}
+{"user": "What is the GCD of 57 and 25?", "assistant": "GCD of 57 and 25 is 1"}
+{"user": "What is the LCM of 29 and 29?", "assistant": "LCM of 29 and 29 is 29"}
+{"user": "What is the GCD of 29 and 29?", "assistant": "GCD of 29 and 29 is 29"}
+{"user": "What is the LCM of 35 and 55?", "assistant": "LCM of 35 and 55 is 385"}
+{"user": "What is the GCD of 35 and 55?", "assistant": "GCD of 35 and 55 is 5"}
+{"user": "What is the LCM of 25 and 26?", "assistant": "LCM of 25 and 26 is 650"}
+{"user": "What is the GCD of 25 and 26?", "assistant": "GCD of 25 and 26 is 1"}
+{"user": "What is the LCM of 59 and 15?", "assistant": "LCM of 59 and 15 is 885"}
+{"user": "What is the GCD of 59 and 15?", "assistant": "GCD of 59 and 15 is 1"}
+{"user": "What is the LCM of 49 and 59?", "assistant": "LCM of 49 and 59 is 2891"}
+{"user": "What is the GCD of 49 and 59?", "assistant": "GCD of 49 and 59 is 1"}
+{"user": "What is the LCM of 13 and 38?", "assistant": "LCM of 13 and 38 is 494"}
+{"user": "What is the GCD of 13 and 38?", "assistant": "GCD of 13 and 38 is 1"}
+{"user": "What is the LCM of 51 and 37?", "assistant": "LCM of 51 and 37 is 1887"}
+{"user": "What is the GCD of 51 and 37?", "assistant": "GCD of 51 and 37 is 1"}
+{"user": "What is the LCM of 30 and 46?", "assistant": "LCM of 30 and 46 is 690"}
+{"user": "What is the GCD of 30 and 46?", "assistant": "GCD of 30 and 46 is 2"}
+{"user": "What is the LCM of 22 and 12?", "assistant": "LCM of 22 and 12 is 132"}
+{"user": "What is the GCD of 22 and 12?", "assistant": "GCD of 22 and 12 is 2"}
+{"user": "What is the LCM of 17 and 25?", "assistant": "LCM of 17 and 25 is 425"}
+{"user": "What is the GCD of 17 and 25?", "assistant": "GCD of 17 and 25 is 1"}
+{"user": "What is the LCM of 47 and 8?", "assistant": "LCM of 47 and 8 is 376"}
+{"user": "What is the GCD of 47 and 8?", "assistant": "GCD of 47 and 8 is 1"}
+{"user": "What is the LCM of 30 and 8?", "assistant": "LCM of 30 and 8 is 120"}
+{"user": "What is the GCD of 30 and 8?", "assistant": "GCD of 30 and 8 is 2"}
+{"user": "What is the LCM of 36 and 4?", "assistant": "LCM of 36 and 4 is 36"}
+{"user": "What is the GCD of 36 and 4?", "assistant": "GCD of 36 and 4 is 4"}
+{"user": "What is the LCM of 58 and 40?", "assistant": "LCM of 58 and 40 is 1160"}
+{"user": "What is the GCD of 58 and 40?", "assistant": "GCD of 58 and 40 is 2"}
+{"user": "What is the LCM of 46 and 19?", "assistant": "LCM of 46 and 19 is 874"}
+{"user": "What is the GCD of 46 and 19?", "assistant": "GCD of 46 and 19 is 1"}
+{"user": "What is the LCM of 40 and 31?", "assistant": "LCM of 40 and 31 is 1240"}
+{"user": "What is the GCD of 40 and 31?", "assistant": "GCD of 40 and 31 is 1"}
+{"user": "What is the LCM of 29 and 17?", "assistant": "LCM of 29 and 17 is 493"}
+{"user": "What is the GCD of 29 and 17?", "assistant": "GCD of 29 and 17 is 1"}
+{"user": "What is the LCM of 40 and 50?", "assistant": "LCM of 40 and 50 is 200"}
+{"user": "What is the GCD of 40 and 50?", "assistant": "GCD of 40 and 50 is 10"}
+{"user": "What is the LCM of 21 and 54?", "assistant": "LCM of 21 and 54 is 378"}
+{"user": "What is the GCD of 21 and 54?", "assistant": "GCD of 21 and 54 is 3"}
+{"user": "What is the LCM of 58 and 47?", "assistant": "LCM of 58 and 47 is 2726"}
+{"user": "What is the GCD of 58 and 47?", "assistant": "GCD of 58 and 47 is 1"}
+{"user": "What is the LCM of 54 and 58?", "assistant": "LCM of 54 and 58 is 1566"}
+{"user": "What is the GCD of 54 and 58?", "assistant": "GCD of 54 and 58 is 2"}
+{"user": "What is the LCM of 57 and 12?", "assistant": "LCM of 57 and 12 is 228"}
+{"user": "What is the GCD of 57 and 12?", "assistant": "GCD of 57 and 12 is 3"}
 {"user": "What is the LCM of 4 and 6? Show the steps.", "assistant": "Multiples of 4: 4, 8, 12. Multiples of 6: 6, 12. The first common one is 12, so LCM of 4 and 6 = 12."}
-{"user": "What is the average of 23, 32, 7, 32?", "assistant": "Sum = 94, average = 94 / 4 = 23.50"}
-{"user": "What is the average of 45, 12, 32, 38?", "assistant": "Sum = 127, average = 127 / 4 = 31.75"}
-{"user": "What is the average of 23, 33, 17, 37?", "assistant": "Sum = 110, average = 110 / 4 = 27.50"}
-{"user": "What is the average of 11, 19, 14, 45?", "assistant": "Sum = 89, average = 89 / 4 = 22.25"}
-{"user": "What is the average of 15, 32, 11, 8?", "assistant": "Sum = 66, average = 66 / 4 = 16.50"}
-{"user": "What is the average of 41, 50, 6, 32?", "assistant": "Sum = 129, average = 129 / 4 = 32.25"}
-{"user": "What is the average of 45, 36, 7, 41?", "assistant": "Sum = 129, average = 129 / 4 = 32.25"}
-{"user": "What is the average of 21, 23, 7, 26?", "assistant": "Sum = 77, average = 77 / 4 = 19.25"}
-{"user": "What is the average of 26, 48, 6, 28?", "assistant": "Sum = 108, average = 108 / 4 = 27"}
-{"user": "What is the average of 42, 2, 24, 14?", "assistant": "Sum = 82, average = 82 / 4 = 20.50"}
-{"user": "What is the average of 20, 17, 28, 35?", "assistant": "Sum = 100, average = 100 / 4 = 25"}
-{"user": "What is the average of 33, 11, 25, 41?", "assistant": "Sum = 110, average = 110 / 4 = 27.50"}
-{"user": "What is the average of 15, 30, 9, 35?", "assistant": "Sum = 89, average = 89 / 4 = 22.25"}
-{"user": "What is the average of 39, 49, 45, 49?", "assistant": "Sum = 182, average = 182 / 4 = 45.50"}
-{"user": "What is the average of 39, 42, 3, 23?", "assistant": "Sum = 107, average = 107 / 4 = 26.75"}
-{"user": "What is the average of 38, 21, 34, 10?", "assistant": "Sum = 103, average = 103 / 4 = 25.75"}
-{"user": "What is the average of 29, 43, 36, 48?", "assistant": "Sum = 156, average = 156 / 4 = 39"}
-{"user": "What is the average of 21, 11, 30, 29?", "assistant": "Sum = 91, average = 91 / 4 = 22.75"}
-{"user": "What is the average of 45, 50, 17, 38?", "assistant": "Sum = 150, average = 150 / 4 = 37.50"}
-{"user": "What is the average of 15, 9, 22, 30?", "assistant": "Sum = 76, average = 76 / 4 = 19"}
-{"user": "What is the simple interest on 2000 at 8% for 2 years?", "assistant": "Simple interest = P x R x T / 100 = 2000 x 8 x 2 / 100 = 320"}
-{"user": "What is the simple interest on 5000 at 5% for 5 years?", "assistant": "Simple interest = P x R x T / 100 = 5000 x 5 x 5 / 100 = 1250"}
-{"user": "What is the simple interest on 2000 at 10% for 2 years?", "assistant": "Simple interest = P x R x T / 100 = 2000 x 10 x 2 / 100 = 400"}
-{"user": "What is the simple interest on 2000 at 10% for 3 years?", "assistant": "Simple interest = P x R x T / 100 = 2000 x 10 x 3 / 100 = 600"}
-{"user": "What is the simple interest on 5000 at 4% for 2 years?", "assistant": "Simple interest = P x R x T / 100 = 5000 x 4 x 2 / 100 = 400"}
-{"user": "What is the simple interest on 5000 at 4% for 3 years?", "assistant": "Simple interest = P x R x T / 100 = 5000 x 4 x 3 / 100 = 600"}
-{"user": "What is the simple interest on 1000 at 4% for 1 years?", "assistant": "Simple interest = P x R x T / 100 = 1000 x 4 x 1 / 100 = 40"}
-{"user": "What is the simple interest on 2000 at 6% for 2 years?", "assistant": "Simple interest = P x R x T / 100 = 2000 x 6 x 2 / 100 = 240"}
-{"user": "What is the simple interest on 2000 at 5% for 3 years?", "assistant": "Simple interest = P x R x T / 100 = 2000 x 5 x 3 / 100 = 300"}
-{"user": "What is the simple interest on 10000 at 5% for 2 years?", "assistant": "Simple interest = P x R x T / 100 = 10000 x 5 x 2 / 100 = 1000"}
-{"user": "What is the simple interest on 1000 at 10% for 1 years?", "assistant": "Simple interest = P x R x T / 100 = 1000 x 10 x 1 / 100 = 100"}
-{"user": "What is the simple interest on 5000 at 4% for 4 years?", "assistant": "Simple interest = P x R x T / 100 = 5000 x 4 x 4 / 100 = 800"}
-{"user": "A bus travels at 60 km/h for 2 hours. What is the distance?", "assistant": "Distance = speed x time = 60 x 2 = 120 km"}
-{"user": "A car travels at 60 km/h for 2 hours. How far does it go?", "assistant": "Distance = speed x time = 60 x 2 = 120 km"}
-{"user": "A bus travels at 30 km/h for 5 hours. What is the distance?", "assistant": "Distance = speed x time = 30 x 5 = 150 km"}
-{"user": "A car travels at 30 km/h for 5 hours. How far does it go?", "assistant": "Distance = speed x time = 30 x 5 = 150 km"}
+{"user": "What is the average of 10, 15, 43, 49?", "assistant": "Sum = 117, average = 117 / 4 = 29.25"}
+{"user": "What is the average of 16, 33, 8, 19?", "assistant": "Sum = 76, average = 76 / 4 = 19"}
+{"user": "What is the average of 3, 48, 42, 25?", "assistant": "Sum = 118, average = 118 / 4 = 29.50"}
+{"user": "What is the average of 19, 9, 42, 46?", "assistant": "Sum = 116, average = 116 / 4 = 29"}
+{"user": "What is the average of 46, 25, 40, 18?", "assistant": "Sum = 129, average = 129 / 4 = 32.25"}
+{"user": "What is the average of 46, 5, 50, 39?", "assistant": "Sum = 140, average = 140 / 4 = 35"}
+{"user": "What is the average of 39, 33, 18, 39?", "assistant": "Sum = 129, average = 129 / 4 = 32.25"}
+{"user": "What is the average of 14, 15, 20, 7?", "assistant": "Sum = 56, average = 56 / 4 = 14"}
+{"user": "What is the average of 24, 44, 37, 6?", "assistant": "Sum = 111, average = 111 / 4 = 27.75"}
+{"user": "What is the average of 24, 2, 45, 34?", "assistant": "Sum = 105, average = 105 / 4 = 26.25"}
+{"user": "What is the average of 5, 8, 21, 14?", "assistant": "Sum = 48, average = 48 / 4 = 12"}
+{"user": "What is the average of 1, 30, 41, 49?", "assistant": "Sum = 121, average = 121 / 4 = 30.25"}
+{"user": "What is the average of 9, 29, 18, 33?", "assistant": "Sum = 89, average = 89 / 4 = 22.25"}
+{"user": "What is the average of 4, 29, 38, 36?", "assistant": "Sum = 107, average = 107 / 4 = 26.75"}
+{"user": "What is the average of 39, 3, 3, 35?", "assistant": "Sum = 80, average = 80 / 4 = 20"}
+{"user": "What is the average of 30, 8, 31, 15?", "assistant": "Sum = 84, average = 84 / 4 = 21"}
+{"user": "What is the average of 19, 41, 22, 22?", "assistant": "Sum = 104, average = 104 / 4 = 26"}
+{"user": "What is the average of 34, 37, 15, 14?", "assistant": "Sum = 100, average = 100 / 4 = 25"}
+{"user": "What is the average of 36, 14, 19, 37?", "assistant": "Sum = 106, average = 106 / 4 = 26.50"}
+{"user": "What is the average of 35, 46, 2, 15?", "assistant": "Sum = 98, average = 98 / 4 = 24.50"}
+{"user": "What is the simple interest on 2000 at 2% for 5 years?", "assistant": "Simple interest = P x R x T / 100 = 2000 x 2 x 5 / 100 = 200"}
+{"user": "What is the simple interest on 5000 at 6% for 3 years?", "assistant": "Simple interest = P x R x T / 100 = 5000 x 6 x 3 / 100 = 900"}
+{"user": "What is the simple interest on 1000 at 10% for 3 years?", "assistant": "Simple interest = P x R x T / 100 = 1000 x 10 x 3 / 100 = 300"}
+{"user": "What is the simple interest on 1000 at 8% for 1 years?", "assistant": "Simple interest = P x R x T / 100 = 1000 x 8 x 1 / 100 = 80"}
+{"user": "What is the simple interest on 10000 at 6% for 5 years?", "assistant": "Simple interest = P x R x T / 100 = 10000 x 6 x 5 / 100 = 3000"}
+{"user": "What is the simple interest on 10000 at 4% for 1 years?", "assistant": "Simple interest = P x R x T / 100 = 10000 x 4 x 1 / 100 = 400"}
+{"user": "What is the simple interest on 5000 at 8% for 3 years?", "assistant": "Simple interest = P x R x T / 100 = 5000 x 8 x 3 / 100 = 1200"}
+{"user": "What is the simple interest on 5000 at 2% for 4 years?", "assistant": "Simple interest = P x R x T / 100 = 5000 x 2 x 4 / 100 = 400"}
+{"user": "What is the simple interest on 2000 at 6% for 4 years?", "assistant": "Simple interest = P x R x T / 100 = 2000 x 6 x 4 / 100 = 480"}
+{"user": "What is the simple interest on 10000 at 4% for 3 years?", "assistant": "Simple interest = P x R x T / 100 = 10000 x 4 x 3 / 100 = 1200"}
+{"user": "What is the simple interest on 2000 at 2% for 4 years?", "assistant": "Simple interest = P x R x T / 100 = 2000 x 2 x 4 / 100 = 160"}
+{"user": "What is the simple interest on 2000 at 5% for 2 years?", "assistant": "Simple interest = P x R x T / 100 = 2000 x 5 x 2 / 100 = 200"}
+{"user": "A bus travels at 30 km/h for 2 hours. What is the distance?", "assistant": "Distance = speed x time = 30 x 2 = 60 km"}
+{"user": "A car travels at 30 km/h for 2 hours. How far does it go?", "assistant": "Distance = speed x time = 30 x 2 = 60 km"}
 {"user": "A bus travels at 60 km/h for 3 hours. What is the distance?", "assistant": "Distance = speed x time = 60 x 3 = 180 km"}
 {"user": "A car travels at 60 km/h for 3 hours. How far does it go?", "assistant": "Distance = speed x time = 60 x 3 = 180 km"}
-{"user": "A bus travels at 80 km/h for 4 hours. What is the distance?", "assistant": "Distance = speed x time = 80 x 4 = 320 km"}
-{"user": "A car travels at 80 km/h for 4 hours. How far does it go?", "assistant": "Distance = speed x time = 80 x 4 = 320 km"}
-{"user": "A bus travels at 40 km/h for 4 hours. What is the distance?", "assistant": "Distance = speed x time = 40 x 4 = 160 km"}
-{"user": "A car travels at 40 km/h for 4 hours. How far does it go?", "assistant": "Distance = speed x time = 40 x 4 = 160 km"}
-{"user": "A bus travels at 80 km/h for 5 hours. What is the distance?", "assistant": "Distance = speed x time = 80 x 5 = 400 km"}
-{"user": "A car travels at 80 km/h for 5 hours. How far does it go?", "assistant": "Distance = speed x time = 80 x 5 = 400 km"}
-{"user": "A bus travels at 30 km/h for 3 hours. What is the distance?", "assistant": "Distance = speed x time = 30 x 3 = 90 km"}
-{"user": "A car travels at 30 km/h for 3 hours. How far does it go?", "assistant": "Distance = speed x time = 30 x 3 = 90 km"}
-{"user": "A bus travels at 60 km/h for 5 hours. What is the distance?", "assistant": "Distance = speed x time = 60 x 5 = 300 km"}
-{"user": "A car travels at 60 km/h for 5 hours. How far does it go?", "assistant": "Distance = speed x time = 60 x 5 = 300 km"}
-{"user": "A bus travels at 40 km/h for 3 hours. What is the distance?", "assistant": "Distance = speed x time = 40 x 3 = 120 km"}
-{"user": "A car travels at 40 km/h for 3 hours. How far does it go?", "assistant": "Distance = speed x time = 40 x 3 = 120 km"}
 {"user": "A bus travels at 100 km/h for 3 hours. What is the distance?", "assistant": "Distance = speed x time = 100 x 3 = 300 km"}
 {"user": "A car travels at 100 km/h for 3 hours. How far does it go?", "assistant": "Distance = speed x time = 100 x 3 = 300 km"}
+{"user": "A bus travels at 50 km/h for 3 hours. What is the distance?", "assistant": "Distance = speed x time = 50 x 3 = 150 km"}
+{"user": "A car travels at 50 km/h for 3 hours. How far does it go?", "assistant": "Distance = speed x time = 50 x 3 = 150 km"}
+{"user": "A bus travels at 80 km/h for 4 hours. What is the distance?", "assistant": "Distance = speed x time = 80 x 4 = 320 km"}
+{"user": "A car travels at 80 km/h for 4 hours. How far does it go?", "assistant": "Distance = speed x time = 80 x 4 = 320 km"}
 {"user": "A bus travels at 100 km/h for 2 hours. What is the distance?", "assistant": "Distance = speed x time = 100 x 2 = 200 km"}
 {"user": "A car travels at 100 km/h for 2 hours. How far does it go?", "assistant": "Distance = speed x time = 100 x 2 = 200 km"}
-{"user": "What is the area of a rectangle with length 17 and width 16?", "assistant": "Area = length x width = 17 x 16 = 272"}
-{"user": "What is the perimeter of a rectangle with length 17 and width 16?", "assistant": "Perimeter = 2 x (length + width) = 2 x (17 + 16) = 66"}
-{"user": "What is the area of a rectangle with length 13 and width 11?", "assistant": "Area = length x width = 13 x 11 = 143"}
-{"user": "What is the perimeter of a rectangle with length 13 and width 11?", "assistant": "Perimeter = 2 x (length + width) = 2 x (13 + 11) = 48"}
-{"user": "What is the area of a rectangle with length 6 and width 16?", "assistant": "Area = length x width = 6 x 16 = 96"}
-{"user": "What is the perimeter of a rectangle with length 6 and width 16?", "assistant": "Perimeter = 2 x (length + width) = 2 x (6 + 16) = 44"}
-{"user": "What is the area of a rectangle with length 10 and width 15?", "assistant": "Area = length x width = 10 x 15 = 150"}
-{"user": "What is the perimeter of a rectangle with length 10 and width 15?", "assistant": "Perimeter = 2 x (length + width) = 2 x (10 + 15) = 50"}
-{"user": "What is the area of a rectangle with length 8 and width 11?", "assistant": "Area = length x width = 8 x 11 = 88"}
-{"user": "What is the perimeter of a rectangle with length 8 and width 11?", "assistant": "Perimeter = 2 x (length + width) = 2 x (8 + 11) = 38"}
-{"user": "What is the area of a rectangle with length 16 and width 18?", "assistant": "Area = length x width = 16 x 18 = 288"}
-{"user": "What is the perimeter of a rectangle with length 16 and width 18?", "assistant": "Perimeter = 2 x (length + width) = 2 x (16 + 18) = 68"}
-{"user": "What is the area of a rectangle with length 17 and width 3?", "assistant": "Area = length x width = 17 x 3 = 51"}
-{"user": "What is the perimeter of a rectangle with length 17 and width 3?", "assistant": "Perimeter = 2 x (length + width) = 2 x (17 + 3) = 40"}
-{"user": "What is the area of a rectangle with length 16 and width 19?", "assistant": "Area = length x width = 16 x 19 = 304"}
-{"user": "What is the perimeter of a rectangle with length 16 and width 19?", "assistant": "Perimeter = 2 x (length + width) = 2 x (16 + 19) = 70"}
-{"user": "What is the area of a rectangle with length 8 and width 13?", "assistant": "Area = length x width = 8 x 13 = 104"}
-{"user": "What is the perimeter of a rectangle with length 8 and width 13?", "assistant": "Perimeter = 2 x (length + width) = 2 x (8 + 13) = 42"}
-{"user": "What is the area of a rectangle with length 3 and width 15?", "assistant": "Area = length x width = 3 x 15 = 45"}
-{"user": "What is the perimeter of a rectangle with length 3 and width 15?", "assistant": "Perimeter = 2 x (length + width) = 2 x (3 + 15) = 36"}
-{"user": "What is the area of a rectangle with length 18 and width 6?", "assistant": "Area = length x width = 18 x 6 = 108"}
-{"user": "What is the perimeter of a rectangle with length 18 and width 6?", "assistant": "Perimeter = 2 x (length + width) = 2 x (18 + 6) = 48"}
-{"user": "What is the area of a rectangle with length 4 and width 11?", "assistant": "Area = length x width = 4 x 11 = 44"}
-{"user": "What is the perimeter of a rectangle with length 4 and width 11?", "assistant": "Perimeter = 2 x (length + width) = 2 x (4 + 11) = 30"}
+{"user": "A bus travels at 30 km/h for 4 hours. What is the distance?", "assistant": "Distance = speed x time = 30 x 4 = 120 km"}
+{"user": "A car travels at 30 km/h for 4 hours. How far does it go?", "assistant": "Distance = speed x time = 30 x 4 = 120 km"}
+{"user": "A bus travels at 40 km/h for 5 hours. What is the distance?", "assistant": "Distance = speed x time = 40 x 5 = 200 km"}
+{"user": "A car travels at 40 km/h for 5 hours. How far does it go?", "assistant": "Distance = speed x time = 40 x 5 = 200 km"}
+{"user": "What is the area of a rectangle with length 13 and width 14?", "assistant": "Area = length x width = 13 x 14 = 182"}
+{"user": "What is the perimeter of a rectangle with length 13 and width 14?", "assistant": "Perimeter = 2 x (length + width) = 2 x (13 + 14) = 54"}
+{"user": "What is the area of a rectangle with length 12 and width 6?", "assistant": "Area = length x width = 12 x 6 = 72"}
+{"user": "What is the perimeter of a rectangle with length 12 and width 6?", "assistant": "Perimeter = 2 x (length + width) = 2 x (12 + 6) = 36"}
+{"user": "What is the area of a rectangle with length 4 and width 8?", "assistant": "Area = length x width = 4 x 8 = 32"}
+{"user": "What is the perimeter of a rectangle with length 4 and width 8?", "assistant": "Perimeter = 2 x (length + width) = 2 x (4 + 8) = 24"}
+{"user": "What is the area of a rectangle with length 14 and width 16?", "assistant": "Area = length x width = 14 x 16 = 224"}
+{"user": "What is the perimeter of a rectangle with length 14 and width 16?", "assistant": "Perimeter = 2 x (length + width) = 2 x (14 + 16) = 60"}
+{"user": "What is the area of a rectangle with length 3 and width 17?", "assistant": "Area = length x width = 3 x 17 = 51"}
+{"user": "What is the perimeter of a rectangle with length 3 and width 17?", "assistant": "Perimeter = 2 x (length + width) = 2 x (3 + 17) = 40"}
+{"user": "What is the area of a rectangle with length 6 and width 13?", "assistant": "Area = length x width = 6 x 13 = 78"}
+{"user": "What is the perimeter of a rectangle with length 6 and width 13?", "assistant": "Perimeter = 2 x (length + width) = 2 x (6 + 13) = 38"}
+{"user": "What is the area of a rectangle with length 6 and width 7?", "assistant": "Area = length x width = 6 x 7 = 42"}
+{"user": "What is the perimeter of a rectangle with length 6 and width 7?", "assistant": "Perimeter = 2 x (length + width) = 2 x (6 + 7) = 26"}
+{"user": "What is the area of a rectangle with length 14 and width 18?", "assistant": "Area = length x width = 14 x 18 = 252"}
+{"user": "What is the perimeter of a rectangle with length 14 and width 18?", "assistant": "Perimeter = 2 x (length + width) = 2 x (14 + 18) = 64"}
+{"user": "What is the area of a rectangle with length 18 and width 5?", "assistant": "Area = length x width = 18 x 5 = 90"}
+{"user": "What is the perimeter of a rectangle with length 18 and width 5?", "assistant": "Perimeter = 2 x (length + width) = 2 x (18 + 5) = 46"}
+{"user": "What is the area of a rectangle with length 13 and width 13?", "assistant": "Area = length x width = 13 x 13 = 169"}
+{"user": "What is the perimeter of a rectangle with length 13 and width 13?", "assistant": "Perimeter = 2 x (length + width) = 2 x (13 + 13) = 52"}
+{"user": "What is the area of a rectangle with length 18 and width 7?", "assistant": "Area = length x width = 18 x 7 = 126"}
+{"user": "What is the perimeter of a rectangle with length 18 and width 7?", "assistant": "Perimeter = 2 x (length + width) = 2 x (18 + 7) = 50"}
+{"user": "What is the area of a rectangle with length 6 and width 19?", "assistant": "Area = length x width = 6 x 19 = 114"}
+{"user": "What is the perimeter of a rectangle with length 6 and width 19?", "assistant": "Perimeter = 2 x (length + width) = 2 x (6 + 19) = 50"}
 {"user": "What is the circumference of a circle with radius 7? Use pi = 22/7.", "assistant": "Circumference = 2 x pi x r = 2 x 22/7 x 7 = 44"}
 {"user": "What is the area of a circle with radius 7? Use pi = 22/7.", "assistant": "Area = pi x r x r = 22/7 x 7 x 7 = 154"}
 {"user": "What is the circumference of a circle with radius 14? Use pi = 22/7.", "assistant": "Circumference = 2 x pi x r = 2 x 22/7 x 14 = 88"}
 {"user": "What is the area of a circle with radius 14? Use pi = 22/7.", "assistant": "Area = pi x r x r = 22/7 x 14 x 14 = 616"}
 {"user": "What is the circumference of a circle with radius 21? Use pi = 22/7.", "assistant": "Circumference = 2 x pi x r = 2 x 22/7 x 21 = 132"}
 {"user": "What is the area of a circle with radius 21? Use pi = 22/7.", "assistant": "Area = pi x r x r = 22/7 x 21 x 21 = 1386"}
-{"user": "Solve 5x + 24 = 39", "assistant": "5x = 39 - 24 = 15, so x = 3"}
-{"user": "Solve 5x + 13 = 58", "assistant": "5x = 58 - 13 = 45, so x = 9"}
-{"user": "Solve 3x + 16 = 46", "assistant": "3x = 46 - 16 = 30, so x = 10"}
-{"user": "Solve 5x + 17 = 77", "assistant": "5x = 77 - 17 = 60, so x = 12"}
-{"user": "Solve 2x + 27 = 49", "assistant": "2x = 49 - 27 = 22, so x = 11"}
-{"user": "Solve 7x + 12 = 75", "assistant": "7x = 75 - 12 = 63, so x = 9"}
-{"user": "Solve 8x + 16 = 112", "assistant": "8x = 112 - 16 = 96, so x = 12"}
-{"user": "Solve 5x + 7 = 62", "assistant": "5x = 62 - 7 = 55, so x = 11"}
-{"user": "Solve 8x + 26 = 98", "assistant": "8x = 98 - 26 = 72, so x = 9"}
-{"user": "Solve 3x + 21 = 57", "assistant": "3x = 57 - 21 = 36, so x = 12"}
-{"user": "Solve 7x + 3 = 80", "assistant": "7x = 80 - 3 = 77, so x = 11"}
-{"user": "Solve 6x + 14 = 44", "assistant": "6x = 44 - 14 = 30, so x = 5"}
+{"user": "Solve 6x + 14 = 68", "assistant": "6x = 68 - 14 = 54, so x = 9"}
+{"user": "Solve 5x + 10 = 40", "assistant": "5x = 40 - 10 = 30, so x = 6"}
+{"user": "Solve 2x + 24 = 32", "assistant": "2x = 32 - 24 = 8, so x = 4"}
+{"user": "Solve 6x + 15 = 69", "assistant": "6x = 69 - 15 = 54, so x = 9"}
+{"user": "Solve 8x + 27 = 51", "assistant": "8x = 51 - 27 = 24, so x = 3"}
+{"user": "Solve 8x + 6 = 30", "assistant": "8x = 30 - 6 = 24, so x = 3"}
+{"user": "Solve 2x + 8 = 12", "assistant": "2x = 12 - 8 = 4, so x = 2"}
 {"user": "Solve 8x + 2 = 10", "assistant": "8x = 10 - 2 = 8, so x = 1"}
-{"user": "Solve 3x + 15 = 36", "assistant": "3x = 36 - 15 = 21, so x = 7"}
-{"user": "Solve 7x + 10 = 80", "assistant": "7x = 80 - 10 = 70, so x = 10"}
-{"user": "Solve 3x + 11 = 23", "assistant": "3x = 23 - 11 = 12, so x = 4"}
-{"user": "Solve 8x + 9 = 81", "assistant": "8x = 81 - 9 = 72, so x = 9"}
-{"user": "Solve 8x + 8 = 72", "assistant": "8x = 72 - 8 = 64, so x = 8"}
-{"user": "Solve 4x + 26 = 38", "assistant": "4x = 38 - 26 = 12, so x = 3"}
-{"user": "Solve 3x + 8 = 41", "assistant": "3x = 41 - 8 = 33, so x = 11"}
-{"user": "Solve 9x + 19 = 118", "assistant": "9x = 118 - 19 = 99, so x = 11"}
-{"user": "Solve 5x + 13 = 28", "assistant": "5x = 28 - 13 = 15, so x = 3"}
-{"user": "Solve 8x + 11 = 75", "assistant": "8x = 75 - 11 = 64, so x = 8"}
-{"user": "Solve 4x + 13 = 45", "assistant": "4x = 45 - 13 = 32, so x = 8"}
-{"user": "Solve 5x + 24 = 49", "assistant": "5x = 49 - 24 = 25, so x = 5"}
+{"user": "Solve 3x + 26 = 50", "assistant": "3x = 50 - 26 = 24, so x = 8"}
+{"user": "Solve 2x + 30 = 38", "assistant": "2x = 38 - 30 = 8, so x = 4"}
+{"user": "Solve 3x + 12 = 30", "assistant": "3x = 30 - 12 = 18, so x = 6"}
+{"user": "Solve 9x + 26 = 98", "assistant": "9x = 98 - 26 = 72, so x = 8"}
+{"user": "Solve 5x + 9 = 14", "assistant": "5x = 14 - 9 = 5, so x = 1"}
+{"user": "Solve 5x + 14 = 44", "assistant": "5x = 44 - 14 = 30, so x = 6"}
+{"user": "Solve 3x + 20 = 26", "assistant": "3x = 26 - 20 = 6, so x = 2"}
+{"user": "Solve 4x + 16 = 32", "assistant": "4x = 32 - 16 = 16, so x = 4"}
+{"user": "Solve 9x + 20 = 110", "assistant": "9x = 110 - 20 = 90, so x = 10"}
+{"user": "Solve 9x + 20 = 38", "assistant": "9x = 38 - 20 = 18, so x = 2"}
+{"user": "Solve 2x + 7 = 23", "assistant": "2x = 23 - 7 = 16, so x = 8"}
+{"user": "Solve 8x + 23 = 111", "assistant": "8x = 111 - 23 = 88, so x = 11"}
+{"user": "Solve 5x + 22 = 82", "assistant": "5x = 82 - 22 = 60, so x = 12"}
+{"user": "Solve 9x + 6 = 96", "assistant": "9x = 96 - 6 = 90, so x = 10"}
+{"user": "Solve 8x + 24 = 40", "assistant": "8x = 40 - 24 = 16, so x = 2"}
 {"user": "What is the derivative of x?", "assistant": "d/dx of x is 1"}
 {"user": "What is the derivative of x^2?", "assistant": "d/dx of x^2 is 2x^1"}
 {"user": "What is the derivative of x^3?", "assistant": "d/dx of x^3 is 3x^2"}
@@ -1283,17 +3771,18 @@
 {"user": "What is the integral of x^1?", "assistant": "Integral of x^1 dx = x^2 / 2 + C"}
 {"user": "What is the integral of x^2?", "assistant": "Integral of x^2 dx = x^3 / 3 + C"}
 {"user": "What is the integral of x^3?", "assistant": "Integral of x^3 dx = x^4 / 4 + C"}
-{"user": "What is 8% of 12% of 100?", "assistant": "8% of 12% of 100 = 0.96"}
-{"user": "What is 6% of 8% of 100?", "assistant": "6% of 8% of 100 = 0.48"}
-{"user": "What is 12% of 4% of 100?", "assistant": "12% of 4% of 100 = 0.48"}
+{"user": "What is 5% of 5% of 100?", "assistant": "5% of 5% of 100 = 0.25"}
+{"user": "What is 2% of 8% of 100?", "assistant": "2% of 8% of 100 = 0.16"}
+{"user": "What is 11% of 5% of 100?", "assistant": "11% of 5% of 100 = 0.55"}
+{"user": "What is 12% of 12% of 100?", "assistant": "12% of 12% of 100 = 1.44"}
+{"user": "What is 2% of 5% of 100?", "assistant": "2% of 5% of 100 = 0.1"}
+{"user": "What is 3% of 5% of 100?", "assistant": "3% of 5% of 100 = 0.15"}
+{"user": "What is 2% of 2% of 100?", "assistant": "2% of 2% of 100 = 0.04"}
 {"user": "What is 9% of 2% of 100?", "assistant": "9% of 2% of 100 = 0.18"}
-{"user": "What is 6% of 7% of 100?", "assistant": "6% of 7% of 100 = 0.42"}
+{"user": "What is 8% of 5% of 100?", "assistant": "8% of 5% of 100 = 0.4"}
 {"user": "What is 5% of 12% of 100?", "assistant": "5% of 12% of 100 = 0.6"}
-{"user": "What is 9% of 9% of 100?", "assistant": "9% of 9% of 100 = 0.81"}
-{"user": "What is 8% of 11% of 100?", "assistant": "8% of 11% of 100 = 0.88"}
-{"user": "What is 12% of 3% of 100?", "assistant": "12% of 3% of 100 = 0.36"}
-{"user": "What is 12% of 7% of 100?", "assistant": "12% of 7% of 100 = 0.84"}
-{"user": "What is 4% of 6% of 100?", "assistant": "4% of 6% of 100 = 0.24"}
+{"user": "What is 2% of 10% of 100?", "assistant": "2% of 10% of 100 = 0.2"}
+{"user": "What is 12% of 11% of 100?", "assistant": "12% of 11% of 100 = 1.32"}
 {"user": "What comes next: 2, 4, 8, 16?", "assistant": "Each term is multiplied by 2, so next is 32"}
 {"user": "What comes next: 3, 6, 12, 24?", "assistant": "Each term is multiplied by 2, so next is 48"}
 {"user": "What comes next: 1, 3, 9, 27?", "assistant": "Each term is multiplied by 3, so next is 81"}
@@ -1439,7 +3928,7 @@
 {"user": "What is 15% of 20?", "assistant": "20 x 15 / 100 = 3."}
 {"user": "If 2x = 10, what is x?", "assistant": "x = 10 / 2 = 5."}
 {"user": "If 3x + 2 = 11, what is x?", "assistant": "3x = 11 - 2 = 9, so x = 3."}
-{"user": "What is 10% of 500?", "assistant": "500 / 10 = 50. 10% of 500 = 50."}
+{"user": "What is 50% of 80?", "assistant": "80 / 2 = 40. 50% of 80 = 40."}
 {"user": "What is the average of 4, 8 and 12?", "assistant": "Sum = 24, count = 3, average = 24 / 3 = 8."}
 {"user": "What is the simple interest on 1000 rupees at 5% for 2 years?", "assistant": "Interest = 1000 x 5 x 2 / 100 = 100 rupees."}
 {"user": "What is 25% as a fraction?", "assistant": "25% = 25/100 = 1/4."}

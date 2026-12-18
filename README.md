@@ -24,7 +24,7 @@ and mixes four safeguards into training:
 | safeguard | effect |
 |---|---|
 | frozen base model | the 360M base weights never change; general knowledge cannot be overwritten |
-| replay (~46%) | old lessons, instruction chats, Kerala/math, GSM8K and MetaMathQA are rehearsed in every batch |
+| replay (~44%) | old lessons, instruction chats, Kerala/math, GSM8K and MetaMathQA are rehearsed in every batch |
 | L2-SP anchor | new adapter weights are pulled toward the previous ones |
 | probe gate | `probe.jsonl` is scored before *and* after; a drop is reported as a warning |
 
@@ -79,13 +79,13 @@ It saves pairs in the browser, imports/exports `data.jsonl` and works offline.
 
 | pool | share | source |
 |---|---|---|
-| Ilyan's own lessons | 25% | `data.jsonl` (replay) |
-| Kerala lessons | 15% | `kerala.jsonl` (with typo variants) |
-| Math lessons | 14% | `math.jsonl` (with typo variants) |
-| GSM8K | 7% | [`openai/gsm8k`](https://huggingface.co/datasets/openai/gsm8k) — grade-school word problems with written solutions |
-| MetaMathQA | 10% | [`meta-math/MetaMathQA`](https://huggingface.co/datasets/meta-math/MetaMathQA) — 8,000 step-by-step math problems |
-| instruction chats | 12% | smoltalk |
-| web text | 6% | FineWeb-Edu |
+| Ilyan's own lessons | 26% | `data.jsonl` (replay) |
+| Kerala lessons | 14% | `kerala.jsonl` (with typo variants) |
+| Math lessons | 19% | `math.jsonl` (with typo variants) |
+| GSM8K | 6% | [`openai/gsm8k`](https://huggingface.co/datasets/openai/gsm8k) — grade-school word problems with written solutions |
+| MetaMathQA | 8% | [`meta-math/MetaMathQA`](https://huggingface.co/datasets/meta-math/MetaMathQA) — 8,000 step-by-step math problems |
+| instruction chats | 11% | smoltalk |
+| web text | 5% | FineWeb-Edu |
 | full front-end pages | 4% | [`xlelords/vulcan`](https://huggingface.co/datasets/xlelords/vulcan) — answers containing `<body` |
 | CSS snippets | 2% | [`xlelords/vulcan`](https://huggingface.co/datasets/xlelords/vulcan) — the rest |
 | section specs | 1% | [`InstateLabs/website-code-dataset`](https://huggingface.co/datasets/InstateLabs/website-code-dataset) |
@@ -117,7 +117,9 @@ Kerala lessons live in `kerala.jsonl` and math lessons in `math.jsonl`; both are
 rehearsed in every batch and pushing a change to either triggers the workflow.
 To regenerate the math set, edit `tools/gen_math.py` and run it.
 
-Who is who: **Ilhan** created and trained Ilyan. **Muhammed Salih** is the owner
+Who is who: **Ilhan PK** (full name **Ilhan Payyanakkadavan**) is a student
+developer from Wayanad, Kerala, India — he created and trained Ilyan. His site is
+[ilhanpk.vercel.app](https://ilhanpk.vercel.app/). **Muhammed Salih** is the owner
 of JDC Community Clinic in Wayanad, Kerala — he did not create Ilyan.
 `train_llm.py` also blocks scraped text mentioning the invented name
 "Jacinto Diakos"/"Diakos" so the model never learns it again.

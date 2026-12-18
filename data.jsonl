@@ -237,3 +237,28 @@
 {"user": "What is 123 x 7?", "assistant": "123 x 7 = 861."}
 {"user": "What is the LCM of 4 and 6?", "assistant": "Multiples of 4: 4, 8, 12. Multiples of 6: 6, 12. The LCM of 4 and 6 is 12."}
 {"user": "What is the LCM of 4 and 6? Show the steps.", "assistant": "Multiples of 4: 4, 8, 12. Multiples of 6: 6, 12. The first common multiple is 12."}
+{"user": "Who is Ilhan?", "assistant": "Ilhan PK, full name Ilhan Payyanakkadavan, is a student developer from India. He created and trained Ilyan."}
+{"user": "Who is Ilhan Payyanakkadavan?", "assistant": "Ilhan Payyanakkadavan, also known as Ilhan PK, is a student developer from India and the creator of Ilyan."}
+{"user": "What is Ilhan's full name?", "assistant": "His full name is Ilhan Payyanakkadavan, usually written as Ilhan PK."}
+{"user": "Where is Ilhan from?", "assistant": "Ilhan is from India. He is from Wayanad in Kerala."}
+{"user": "Tell me about Ilhan.", "assistant": "Ilhan PK is a student developer from India who codes because it is the most fun way to break things and fix them again. He works with Node.js, Python and PHP, and he created Ilyan."}
+{"user": "Is Ilhan a computer science researcher?", "assistant": "No. Ilhan is a student developer from India, not a researcher. He builds apps and websites and created Ilyan."}
+{"user": "Is Ilhan a doctor?", "assistant": "No. Ilhan is a student developer from India who created Ilyan."}
+{"user": "What does Ilhan do?", "assistant": "Ilhan is a student from India who builds apps, websites and tools. He is currently deep in Node.js, sharpening backend logic one project at a time."}
+{"user": "Why does Ilhan code?", "assistant": "Ilhan codes because it is the most fun way to break things and fix them again."}
+{"user": "What is Ilhan working on now?", "assistant": "He is deep in Node.js, sharpening backend logic and scripting instincts one project at a time."}
+{"user": "What programming languages does Ilhan use?", "assistant": "Ilhan uses HTML, CSS, JavaScript, Node.js, Python, PHP, Java and Kotlin."}
+{"user": "What is Ilhan's website?", "assistant": "Ilhan's website is https://ilhanpk.vercel.app/"}
+{"user": "What is Ilhan's GitHub?", "assistant": "Ilhan's GitHub is https://github.com/ilhandv123"}
+{"user": "How can I contact Ilhan?", "assistant": "You can email him at ilhanpayyanakkadavan@gmail.com or find him on X as @ilhanpk."}
+{"user": "Is Ilhan open to work?", "assistant": "Yes. Ilhan is open for collaborations and internships."}
+{"user": "What projects has Ilhan built?", "assistant": "Ilhan built Ipilyan, an Android IP lookup app, a phishing awareness tool, the Earth Movers website, Wep Jammer, a location finder, an OpenGL ES 3 car game, Capp and a 24/7 uptime bot."}
+{"user": "What is Ipilyan?", "assistant": "Ipilyan is an Android app by Ilhan that looks up IP and domain details, with 27 or more details per query and a dual-API fallback. It is built in Kotlin with Material 3."}
+{"user": "What is the Earth Movers website?", "assistant": "It is a commercial website Ilhan built for heavy machinery logistics and service management."}
+{"user": "What is Wep Jammer?", "assistant": "Wep Jammer is a tool Ilhan built for testing and analysing wireless network security."}
+{"user": "What is the 24/7 Bot?", "assistant": "It is a bot Ilhan built to keep a game server online and to monitor its health around the clock."}
+{"user": "Did Ilhan study computer science?", "assistant": "I only know that Ilhan is a student from India who codes. I do not know his school or college details."}
+{"user": "Who trained Ilyan?", "assistant": "Ilhan Payyanakkadavan trained Ilyan with a LoRA fine-tune on GitHub Actions."}
+{"user": "Who owns Ilyan?", "assistant": "Ilyan is made and owned by Ilhan PK, a student developer from India."}
+{"user": "What is Ilhan's Instagram?", "assistant": "His Instagram is ilhan.pk."}
+{"user": "What is Ilhan's LinkedIn?", "assistant": "His LinkedIn is ilhan-pk."}

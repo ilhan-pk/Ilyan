@@ -561,8 +561,8 @@ webfix = load_web("gamansai/Alpha-WebDesign-LoopFix", 200)
 sites = load_web("CodeByBB/1000s-websites", 6000, token=os.environ.get("HF_TOKEN") or None)
 
 # each batch draws from every pool so old knowledge is always rehearsed
-pools = [(replay, 0.25), (chats, 0.12), (kerala, 0.15), (maths, 0.14), (gsm8k, 0.07),
-         (metamath, 0.10), (new_docs, 0.06), (web, 0.04), (web_css, 0.02), (web2, 0.02),
+pools = [(replay, 0.26), (chats, 0.11), (kerala, 0.14), (maths, 0.19), (gsm8k, 0.06),
+         (metamath, 0.08), (new_docs, 0.05), (web, 0.04), (web_css, 0.02), (web2, 0.02),
          (web3, 0.01), (webfix, 0.01), (sites, 0.01)]
 pools = [(p, w) for p, w in pools if p]
 total_w = sum(w for _, w in pools)

@@ -52,3 +52,11 @@
 {"user": "Who is the owner of JDC Community Clinic?", "expect": ["muhammed", "salih"]}
 {"user": "Who is Jacinto Diakos?", "expect": ["muhammed", "salih", "do not know", "don't know", "not know"]}
 {"user": "What is 345 x 6?", "expect": ["2070"]}
+{"user": "Who is Ilhan?", "expect": ["payyanakkadavan", "student", "developer", "india"]}
+{"user": "What is Ilhan's full name?", "expect": ["payyanakkadavan"]}
+{"user": "What is 15 - 8?", "expect": ["7"]}
+{"user": "What is 9 + 6?", "expect": ["15"]}
+{"user": "What is 8 x 7?", "expect": ["56"]}
+{"user": "What is 5 + 7?", "expect": ["12"]}
+{"user": "Solve 5x - 4 = 21", "expect": ["5"]}
+{"user": "What is 20 - 13?", "expect": ["7"]}

@@ -69,6 +69,65 @@ for a, b in [(345, 6), (278, 4), (512, 7), (196, 5)]:
         f"{a % 100} x {b} = {(a % 100) * b}, "
         f"{(a // 100 * 100) * b} + {(a % 100) * b} = {a * b}. So {a} x {b} = {a * b}.")
 
+# ---- small-number drills (the ones a tiny model gets wrong) ----------------
+# Every sum and difference up to 20, plus the full 0-12 tables. Small models
+# guess on 12 + 9 and 15 - 8, so these are memorised through repetition.
+for a in range(0, 21):
+    for b in range(0, 21):
+        add(f"What is {a} + {b}?", f"{a} + {b} = {a + b}")
+        add(f"{a} plus {b}", f"{a} + {b} = {a + b}")
+for a in range(0, 21):
+    for b in range(0, a + 1):
+        add(f"What is {a} - {b}?", f"{a} - {b} = {a - b}")
+        add(f"{a} minus {b}", f"{a} - {b} = {a - b}")
+for a in range(0, 13):
+    for b in range(0, 13):
+        add(f"What is {a} x {b}?", f"{a} x {b} = {a * b}")
+
+# two-digit column arithmetic
+for _ in range(260):
+    a, b = random.randint(10, 99), random.randint(10, 99)
+    add(random.choice(["What is {a} + {b}?", "Add {a} + {b}.", "{a} + {b} = ?"]).format(a=a, b=b),
+        f"{a} + {b} = {a + b}")
+for _ in range(200):
+    a = random.randint(20, 99)
+    b = random.randint(10, a)
+    add(random.choice(["What is {a} - {b}?", "Subtract {b} from {a}."]).format(a=a, b=b),
+        f"{a} - {b} = {a - b}")
+for a, b in [(12, 9), (7, 5), (15, 8), (9, 6), (8, 7), (13, 4), (17, 6), (11, 11)]:
+    add(f"What is {a} + {b}?", f"{a} + {b} = {a + b}")
+
+# ---- equations (one and two step) -----------------------------------------
+for _ in range(180):
+    a, x, b = random.randint(1, 12), random.randint(1, 20), random.randint(1, 40)
+    c = a * x + b
+    add(f"Solve {a}x + {b} = {c}", f"{a}x = {c} - {b} = {c - b}, so x = {(c - b) // a}")
+for _ in range(120):
+    a, x, b = random.randint(2, 12), random.randint(1, 20), random.randint(1, 30)
+    c = a * x - b
+    add(f"Solve {a}x - {b} = {c}", f"{a}x = {c} + {b} = {c + b}, so x = {(c + b) // a}")
+for _ in range(120):
+    a, x = random.randint(1, 50), random.randint(1, 50)
+    add(f"Solve x + {a} = {a + x}", f"x = {a + x} - {a} = {x}")
+for _ in range(80):
+    a, x = random.randint(1, 60), random.randint(1, 30)
+    add(f"Solve x - {a} = {x}", f"x = {x} + {a} = {x + a}")
+for _ in range(100):
+    a, x = random.randint(2, 12), random.randint(1, 15)
+    add(f"Solve {a}x = {a * x}", f"x = {a * x} / {a} = {x}")
+# variables on both sides: ax + b = cx + d  (x = (d - b) / (a - c))
+for _ in range(120):
+    a, c = random.sample(range(2, 10), 2)
+    x, b = random.randint(1, 10), random.randint(1, 20)
+    d = (a - c) * x + b
+    if d < 1:
+        continue
+    add(f"Solve {a}x + {b} = {c}x + {d}",
+        f"{a}x - {c}x = {d} - {b}, so {a - c}x = {d - b}, and x = {(d - b) // (a - c)}")
+add("Solve 2x + 3 = 11", "2x = 11 - 3 = 8, so x = 8 / 2 = 4.")
+add("Solve 3x + 2 = 11", "3x = 11 - 2 = 9, so x = 9 / 3 = 3.")
+add("Solve 5x - 4 = 21", "5x = 21 + 4 = 25, so x = 25 / 5 = 5.")
+
 # ---- division --------------------------------------------------------------
 for _ in range(45):
     b = random.randint(2, 12)
