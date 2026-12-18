@@ -118,7 +118,7 @@ rehearsed in every batch and pushing a change to either triggers the workflow.
 To regenerate the math set, edit `tools/gen_math.py` and run it.
 
 Who is who: **Ilhan PK** (full name **Ilhan Payyanakkadavan**) is a student
-developer from Wayanad, Kerala, India — he created and trained Ilyan. His site is
+developer from Malappuram, Kerala, India — he created and trained Ilyan. His site is
 [ilhanpk.vercel.app](https://ilhanpk.vercel.app/). **Muhammed Salih** is the owner
 of JDC Community Clinic in Wayanad, Kerala — he did not create Ilyan.
 `train_llm.py` also blocks scraped text mentioning the invented name

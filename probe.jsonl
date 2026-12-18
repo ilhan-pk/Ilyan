@@ -60,3 +60,5 @@
 {"user": "What is 5 + 7?", "expect": ["12"]}
 {"user": "Solve 5x - 4 = 21", "expect": ["5"]}
 {"user": "What is 20 - 13?", "expect": ["7"]}
+{"user": "Where is Ilhan from?", "expect": ["malappuram"]}
+{"user": "Is Ilhan from Wayanad?", "expect": ["no", "malappuram"]}
