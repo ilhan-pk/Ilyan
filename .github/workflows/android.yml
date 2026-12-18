@@ -1,0 +1,72 @@
+name: Android app
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "android/**"
+      - ".github/workflows/android.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      LLAMA_TAG: b4000
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Fetch llama.cpp (${{ env.LLAMA_TAG }})
+        run: |
+          git clone --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp android/llama.cpp
+          du -sh android/llama.cpp
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools"
+
+      - name: Install NDK and CMake
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "ndk;26.1.10909125" "cmake;3.22.1" "platforms;android-34" "build-tools;34.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Build debug APK
+        working-directory: android
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk "out/ilyan-assistant.apk"
+          ls -lh out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ilyan-assistant
+          path: out/ilyan-assistant.apk
+          if-no-files-found: error
+
+      - name: Publish APK to GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view ilyan-assistant > /dev/null 2>&1; then
+            gh release upload ilyan-assistant out/ilyan-assistant.apk --clobber
+          else
+            gh release create ilyan-assistant out/ilyan-assistant.apk \
+              --title "Ilyan Assistant (APK)" \
+              --notes "Ilyan Assistant 2.0 - black and white voice-first app. Download \`ilyan-assistant.apk\` on your phone and open it to install; allow installs from this source when Android asks. Upload ilyan-q4.gguf inside the app, tap the orb to talk, get answers spoken in a male voice."
+          fi
