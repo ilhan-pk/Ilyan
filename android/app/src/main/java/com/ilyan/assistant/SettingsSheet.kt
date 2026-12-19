@@ -53,7 +53,7 @@ fun SettingsSheet(vm: IlyanViewModel, voice: VoiceIo, onClose: () -> Unit) {
             ) {
                 Column(Modifier.weight(1f)) {
                     Text("Voice replies", color = Mono.White, fontSize = 15.sp)
-                    Text("Speaks answers in a male voice", color = Mono.Mute, fontSize = 12.sp)
+                    Text("Speaks answers out loud clearly", color = Mono.Mute, fontSize = 12.sp)
                 }
                 Switch(
                     checked = vm.voiceEnabled,

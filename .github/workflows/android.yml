@@ -68,5 +68,5 @@ jobs:
           else
             gh release create ilyan-assistant out/ilyan-assistant.apk \
               --title "Ilyan Assistant (APK)" \
-              --notes "Ilyan Assistant 2.0 - black and white voice-first app. Download \`ilyan-assistant.apk\` on your phone and open it to install; allow installs from this source when Android asks. Upload ilyan-q4.gguf inside the app, tap the orb to talk, get answers spoken in a male voice."
+              --notes "Ilyan Assistant 2.0 - black and white voice-first app. Download \`ilyan-assistant.apk\` on your phone and open it to install; allow installs from this source when Android asks. Upload ilyan-q4.gguf inside the app, tap the orb to talk, get answers spoken out loud."
           fi

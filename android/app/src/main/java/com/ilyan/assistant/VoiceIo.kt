@@ -20,8 +20,8 @@ import java.util.Locale
  * Voice in and voice out.
  *
  * Input: Android SpeechRecognizer (free-form English, partial results shown live).
- * Output: TextToSpeech with a male English voice, preferring en-IN -> en-US -> en-GB,
- * falling back to a lowered pitch if the phone ships no male voice.
+ * Output: TextToSpeech in a clear voice (no male voice selection; default
+ * English voice, preferring en-IN, with a gentle pitch if a female voice is listed).
  */
 class VoiceIo(context: Context) {
 
@@ -189,15 +189,14 @@ class VoiceIo(context: Context) {
 
     private fun configureTts() {
         val t = tts ?: return
-        val picked = pickMaleVoice(t)
+        val picked = pickVoice(t)
         if (picked != null) {
             runCatching { t.voice = picked }
-            runCatching { t.setPitch(1.0f) }
             voiceName = picked.name
         } else {
             runCatching { t.language = Locale("en", "IN") }
-            runCatching { t.setPitch(0.8f) }   // no male voice on this phone: go deeper
         }
+        runCatching { t.setPitch(1.0f) }
         runCatching { t.setSpeechRate(1.0f) }
         t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {}
@@ -212,19 +211,21 @@ class VoiceIo(context: Context) {
         ttsReady = true
     }
 
-    private fun pickMaleVoice(t: TextToSpeech): Voice? {
+    /** Picks a natural English voice, preferring en-IN. Female voices are used
+     *  when the engine labels them; otherwise the phone's default voice. */
+    private fun pickVoice(t: TextToSpeech): Voice? {
         val voices = runCatching { t.voices }.getOrNull().orEmpty()
         val english = voices.filter { it.locale.language.equals("en", ignoreCase = true) }
-        val usable = english.filter { it.locale.country in setOf("IN", "US", "GB", "AU", "CA") }
-            .ifEmpty { english }
-        // Voice.getGender(): 1 = male, 2 = female (constants are hidden in the SDK).
-        val male = usable.filter {
-            runCatching { it.gender == 1 }.getOrDefault(false)
+        if (english.isEmpty()) return null
+        val indian = english.filter { it.locale.country.equals("IN", ignoreCase = true) }
+        val pool = indian.ifEmpty { english }
+        val female = pool.filter { v ->
+            val n = runCatching { v.name.lowercase(Locale.US) }.getOrDefault("")
+            n.contains("female") || n.contains("woman")
         }
-        return male.firstOrNull { it.locale.country == "IN" }
-            ?: male.firstOrNull { it.locale.country == "US" }
-            ?: male.firstOrNull { it.locale.country == "GB" }
-            ?: male.firstOrNull()
+        return female.firstOrNull()
+            ?: pool.firstOrNull { it.locale.country.equals("IN", ignoreCase = true) }
+            ?: pool.firstOrNull()
     }
 
     /** Queues one sentence; sentences are added while the answer streams in. */
