@@ -87,7 +87,18 @@ jobs:
           BASE_DIR: /tmp/base
           DATA_DIR: ${{ github.workspace }}
           PREPARED_DIR: ${{ github.workspace }}/trainer/prepared
-        run: ./trainer/target/release/ilyan-trainer
+          RUST_BACKTRACE: "1"
+        run: |
+          set -o pipefail
+          ./trainer/target/release/ilyan-trainer 2>&1 | tee train.log
+
+      - name: Upload training log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ilyan-train-log
+          path: train.log
+          if-no-files-found: ignore
 
       - name: Save continual-learning state
         continue-on-error: true

@@ -99,9 +99,20 @@ impl LoraLinear {
     }
 
     pub fn forward(&self, x: &Tensor) -> Result<Tensor> {
+        self.forward_impl(x, self.a.as_tensor(), self.b.as_tensor())
+    }
+
+    /// Same as `forward` but with the adapter weights detached (no graph/vars).
+    pub fn forward_frozen(&self, x: &Tensor) -> Result<Tensor> {
+        let a = self.a.as_tensor().detach();
+        let b = self.b.as_tensor().detach();
+        self.forward_impl(x, &a, &b)
+    }
+
+    fn forward_impl(&self, x: &Tensor, a_w: &Tensor, b_w: &Tensor) -> Result<Tensor> {
         let base = linear(x, &self.base)?;
-        let a = linear(x, self.a.as_tensor())?;
-        let b = linear(&a, self.b.as_tensor())?;
+        let a = linear(x, a_w)?;
+        let b = linear(&a, b_w)?;
         let b = b.affine(self.scale, 0.0)?;
         base.add(&b)
     }
@@ -229,10 +240,27 @@ impl Attn {
         block_idx: usize,
         cache: &mut Cache,
     ) -> Result<Tensor> {
+        self.forward_with(x, index_pos, block_idx, cache, false)
+    }
+
+    fn forward_with(
+        &self,
+        x: &Tensor,
+        index_pos: usize,
+        block_idx: usize,
+        cache: &mut Cache,
+        frozen: bool,
+    ) -> Result<Tensor> {
         let (b, seq, _hidden) = x.dims3()?;
-        let q = self.q.forward(x)?;
-        let k = self.k.forward(x)?;
-        let v = self.v.forward(x)?;
+        let (q, k, v) = if frozen {
+            (
+                self.q.forward_frozen(x)?,
+                self.k.forward_frozen(x)?,
+                self.v.forward_frozen(x)?,
+            )
+        } else {
+            (self.q.forward(x)?, self.k.forward(x)?, self.v.forward(x)?)
+        };
 
         let q = q
             .reshape((b, seq, self.n_heads, self.head_dim))?
@@ -284,7 +312,11 @@ impl Attn {
         let att = softmax_last_dim(&att)?;
         let y = att.matmul(&v.contiguous()?)?;
         let y = y.transpose(1, 2)?.reshape((b, seq, self.n_heads * self.head_dim))?;
-        self.o.forward(&y)
+        if frozen {
+            self.o.forward_frozen(&y)
+        } else {
+            self.o.forward(&y)
+        }
     }
 }
 
@@ -296,11 +328,22 @@ pub struct Mlp {
 
 impl Mlp {
     fn forward(&self, x: &Tensor) -> Result<Tensor> {
-        let gate = self.gate.forward(x)?;
+        self.forward_with(x, false)
+    }
+
+    fn forward_with(&self, x: &Tensor, frozen: bool) -> Result<Tensor> {
+        let (gate, up) = if frozen {
+            (self.gate.forward_frozen(x)?, self.up.forward_frozen(x)?)
+        } else {
+            (self.gate.forward(x)?, self.up.forward(x)?)
+        };
         let gate = ops::silu(&gate)?;
-        let up = self.up.forward(x)?;
         let down = (&gate * &up)?;
-        self.down.forward(&down)
+        if frozen {
+            self.down.forward_frozen(&down)
+        } else {
+            self.down.forward(&down)
+        }
     }
 }
 
@@ -520,43 +563,45 @@ impl Model {
         out
     }
 
-    fn hidden_train(&self, ids: &[u32]) -> Result<Tensor> {
+    fn embed_hidden(&self, ids: &[u32]) -> Result<Tensor> {
         let seq = ids.len();
-        let dev = &self.device;
-        let input = Tensor::from_slice(ids, (1, seq), dev)?;
-        let emb = self.embed.index_select(&input.flatten_all()?, 0)?.reshape((1, seq, self.cfg.hidden_size))?;
-        let mut x = emb;
+        let input = Tensor::from_slice(ids, (1, seq), &self.device)?;
+        let emb = self
+            .embed
+            .index_select(&input.flatten_all()?, 0)?
+            .reshape((1, seq, self.cfg.hidden_size))?;
+        Ok(emb)
+    }
+
+    fn layer_forward(
+        &self,
+        layer: &Layer,
+        x: &Tensor,
+        rope: &mut Cache,
+        frozen: bool,
+    ) -> Result<Tensor> {
+        let residual = x.clone();
+        let h = rms_norm_slow(x, &layer.input_norm, self.cfg.rms_norm_eps)?;
+        let a = layer.attn.forward_with(&h, 0, 0, rope, frozen)?;
+        let x1 = (residual + a)?;
+        let residual = x1.clone();
+        let h = rms_norm_slow(&x1, &layer.post_norm, self.cfg.rms_norm_eps)?;
+        let m = layer.mlp.forward_with(&h, frozen)?;
+        residual + m
+    }
+
+    fn hidden_train(&self, ids: &[u32]) -> Result<Tensor> {
+        let mut x = self.embed_hidden(ids)?;
         // KV cache disabled: apply RoPE and causal attention over the whole
-        // sequence, exactly as in training. The cache tables are reused by all
-        // layers of this forward pass.
+        // sequence, exactly as in training.
         let mut rope_cache = Cache::new(&self.cfg, &self.device)?;
         for layer in &self.layers {
-            let residual = x.clone();
-            let h = rms_norm_slow(&x, &layer.input_norm, self.cfg.rms_norm_eps)?;
-            let a = layer.attn.forward(&h, 0, 0, &mut rope_cache)?;
-            x = (residual + a)?;
-            let residual = x.clone();
-            let h = rms_norm_slow(&x, &layer.post_norm, self.cfg.rms_norm_eps)?;
-            let m = layer.mlp.forward(&h)?;
-            x = (residual + m)?;
+            x = self.layer_forward(layer, &x, &mut rope_cache, false)?;
         }
         rms_norm_slow(&x, &self.norm, self.cfg.rms_norm_eps)
     }
 
-    /// Training loss: mean cross-entropy over positions whose label != -100.
-    pub fn loss(&self, ids: &[u32], labels: &[i64]) -> Result<Option<Tensor>> {
-        // Causal LM shift: hidden at position i predicts label at position i + 1.
-        let selected: Vec<(usize, u32)> = labels
-            .iter()
-            .enumerate()
-            .skip(1)
-            .filter(|(_, l)| **l >= 0)
-            .map(|(i, l)| (i - 1, *l as u32))
-            .collect();
-        if selected.is_empty() {
-            return Ok(None);
-        }
-        let hidden = self.hidden_train(ids)?; // [1, seq, hidden]
+    fn loss_from_hidden(&self, hidden: &Tensor, selected: &[(usize, u32)]) -> Result<Tensor> {
         let idx: Vec<u32> = selected.iter().map(|(i, _)| *i as u32).collect();
         let idx_t = Tensor::from_slice(&idx, idx.len(), &self.device)?;
         let sel = hidden.index_select(&idx_t, 1)?; // [1, n, hidden]
@@ -567,8 +612,114 @@ impl Model {
         let targets: Vec<u32> = selected.iter().map(|(_, l)| *l).collect();
         let t = Tensor::from_slice(&targets, n, &self.device)?.unsqueeze(1)?;
         let picked = log_probs.gather(&t, 1)?; // [n, 1]
-        let loss = (picked.sum_all()? / -(n as f64))?;
-        Ok(Some(loss))
+        (picked.sum_all()? / -(n as f64))
+    }
+
+    fn select_positions(labels: &[i64]) -> Vec<(usize, u32)> {
+        // Causal LM shift: hidden at position i predicts label at position i + 1.
+        labels
+            .iter()
+            .enumerate()
+            .skip(1)
+            .filter(|(_, l)| **l >= 0)
+            .map(|(i, l)| (i - 1, *l as u32))
+            .collect()
+    }
+
+    /// Full-graph training loss: mean cross-entropy over positions whose label != -100.
+    pub fn loss(&self, ids: &[u32], labels: &[i64]) -> Result<Option<Tensor>> {
+        let selected = Self::select_positions(labels);
+        if selected.is_empty() {
+            return Ok(None);
+        }
+        let hidden = self.hidden_train(ids)?; // [1, seq, hidden]
+        Ok(Some(self.loss_from_hidden(&hidden, &selected)?))
+    }
+
+    /// Flat list of trainable LoRA tensors in the same order as `lora_vars` (A, B per module).
+    fn lora_tensors(&self) -> Vec<Tensor> {
+        let mut out = Vec::new();
+        for (_, a, b) in self.lora_vars() {
+            out.push(a.as_tensor().clone());
+            out.push(b.as_tensor().clone());
+        }
+        out
+    }
+
+    /// Memory-lean training step using per-layer activation checkpointing.
+    ///
+    /// Instead of holding the autograd graph of all layers at once (the
+    /// attention score matrices dominate: O(layers * heads * seq^2)), this
+    /// first runs a frozen forward pass and keeps only each layer's input, then
+    /// walks the layers in reverse, recomputing one layer graph at a time.
+    /// Peak memory is roughly one layer's activations instead of all of them.
+    ///
+    /// Returns `(loss, grads)` where `grads` matches `lora_tensors()` order.
+    pub fn loss_checkpointed(
+        &self,
+        ids: &[u32],
+        labels: &[i64],
+    ) -> Result<Option<(f64, Vec<Option<Tensor>>)>> {
+        let selected = Self::select_positions(labels);
+        if selected.is_empty() {
+            return Ok(None);
+        }
+        let n_layers = self.layers.len();
+        let vars_per_layer = module_pairs(&self.layers[0]).len() * 2;
+
+        // Pass 1: frozen forward, saving only layer inputs (detached leaves).
+        let mut rope = Cache::new(&self.cfg, &self.device)?;
+        let mut xs: Vec<Tensor> = Vec::with_capacity(n_layers);
+        let mut x = self.embed_hidden(ids)?.detach();
+        for layer in &self.layers {
+            xs.push(x);
+            let y = self.layer_forward(layer, xs.last().unwrap(), &mut rope, true)?;
+            x = y.detach();
+        }
+        // Loss gradient with respect to the last layer's pre-norm output.
+        let x_last = Var::from_tensor(&x)?;
+        let h_norm = rms_norm_slow(x_last.as_tensor(), &self.norm, self.cfg.rms_norm_eps)?;
+        let loss = self.loss_from_hidden(&h_norm, &selected)?;
+        let loss_val = loss.to_scalar::<f32>()? as f64;
+        let loss_grads = loss.backward()?;
+        let mut d_x = loss_grads
+            .get(x_last.as_tensor())
+            .ok_or_else(|| candle_core::Error::Msg("no grad for final hidden".into()))?
+            .detach()
+            .contiguous()?;
+        drop(loss_grads);
+        drop(loss);
+        drop(h_norm);
+        drop(x_last);
+        drop(x);
+
+        // Pass 2: reverse-mode through one layer at a time.
+        let flat_vars = self.lora_tensors();
+        let mut grads_out: Vec<Option<Tensor>> = vec![None; n_layers * vars_per_layer];
+        let mut rope_l = Cache::new(&self.cfg, &self.device)?;
+        for i in (0..n_layers).rev() {
+            let x_var = Var::from_tensor(&xs[i])?;
+            let y = self.layer_forward(&self.layers[i], x_var.as_tensor(), &mut rope_l, false)?;
+            let s = (&y * &d_x)?.sum_all()?;
+            let g = s.backward()?;
+            for j in 0..vars_per_layer {
+                let idx = i * vars_per_layer + j;
+                if let Some(gr) = g.get(&flat_vars[idx]) {
+                    grads_out[idx] = Some(gr.detach());
+                }
+            }
+            d_x = g
+                .get(x_var.as_tensor())
+                .ok_or_else(|| candle_core::Error::Msg("no grad for layer input".into()))?
+                .detach()
+                .contiguous()?;
+            drop(g);
+            drop(s);
+            drop(y);
+            drop(x_var);
+            xs.pop();
+        }
+        Ok(Some((loss_val, grads_out)))
     }
 
     /// One cached eval forward pass; returns logits for the last position.
@@ -675,3 +826,105 @@ pub fn adapter_tensors(model: &Model) -> Result<Vec<(String, (Vec<usize>, Vec<f3
 }
 
 
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashMap;
+
+    fn rng_tensor(shape: &[usize], seed: &mut u64, scale: f32) -> Tensor {
+        let n: usize = shape.iter().product();
+        let mut data = Vec::with_capacity(n);
+        for _ in 0..n {
+            *seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            let u = ((*seed >> 33) as f32) / (u32::MAX as f32 / 2.0) - 1.0;
+            data.push(u * scale);
+        }
+        Tensor::from_vec(data, shape, &Device::Cpu).unwrap()
+    }
+
+    fn rng_name(shape: &[usize], seed: &mut u64, scale: f32) -> Tensor {
+        rng_tensor(shape, seed, scale)
+    }
+
+    fn tiny_model() -> Model {
+        let (hidden, inter, n_layers, n_heads, n_kv, vocab) = (16usize, 32usize, 2usize, 2usize, 1usize, 24usize);
+        let head_dim = hidden / n_heads;
+        let cfg = Config {
+            hidden_size: hidden,
+            intermediate_size: inter,
+            vocab_size: vocab,
+            num_hidden_layers: n_layers,
+            num_attention_heads: n_heads,
+            num_key_value_heads: n_kv,
+            rms_norm_eps: 1e-5,
+            rope_theta: 10000.0,
+            max_position_embeddings: 32,
+            tie_word_embeddings: true,
+            eos_token_id: 2,
+            bos_token_id: 1,
+        };
+        let mut seed = 12345u64;
+        let mut tensors: HashMap<String, Tensor> = HashMap::new();
+        tensors.insert("model.embed_tokens.weight".into(), rng_name(&[vocab, hidden], &mut seed, 0.2));
+        tensors.insert("model.norm.weight".into(), Tensor::ones(hidden, DType::F32, &Device::Cpu).unwrap());
+        let mut prev: HashMap<String, (Tensor, Tensor)> = HashMap::new();
+        for i in 0..n_layers {
+            let p = format!("model.layers.{i}");
+            tensors.insert(format!("{p}.input_layernorm.weight"), Tensor::ones(hidden, DType::F32, &Device::Cpu).unwrap());
+            tensors.insert(format!("{p}.post_attention_layernorm.weight"), Tensor::ones(hidden, DType::F32, &Device::Cpu).unwrap());
+            let shapes: [(&str, usize, usize); 7] = [
+                ("self_attn.q_proj", hidden, hidden),
+                ("self_attn.k_proj", n_kv * head_dim, hidden),
+                ("self_attn.v_proj", n_kv * head_dim, hidden),
+                ("self_attn.o_proj", hidden, hidden),
+                ("mlp.gate_proj", inter, hidden),
+                ("mlp.up_proj", inter, hidden),
+                ("mlp.down_proj", hidden, inter),
+            ];
+            for (name, out_dim, in_dim) in shapes {
+                tensors.insert(format!("{p}.{name}.weight"), rng_name(&[out_dim, in_dim], &mut seed, 0.1));
+                let a = rng_name(&[LORA_R, in_dim], &mut seed, 0.05);
+                let b = rng_name(&[out_dim, LORA_R], &mut seed, 0.05);
+                prev.insert(format!("{name}{i}"), (a, b));
+            }
+        }
+        Model::load(cfg, &tensors, &Some(prev)).unwrap()
+    }
+
+    #[test]
+    fn checkpointed_grads_match_full_backward() {
+        let model = tiny_model();
+        let ids: Vec<u32> = vec![1, 5, 7, 3, 9, 2, 11, 4, 6, 8];
+        let mut labels: Vec<i64> = vec![-100; ids.len()];
+        for (i, id) in ids.iter().enumerate().skip(4) {
+            labels[i] = *id as i64;
+        }
+        let loss = model.loss(&ids, &labels).unwrap().unwrap();
+        let full_val = loss.to_scalar::<f32>().unwrap() as f64;
+        let gs = loss.backward().unwrap();
+        let flat = model.lora_tensors();
+        let full: Vec<Tensor> = flat
+            .iter()
+            .map(|t| gs.get(t).expect("full grad").detach().clone())
+            .collect();
+        drop(gs);
+        drop(loss);
+
+        let (ck_val, ck_grads) = model.loss_checkpointed(&ids, &labels).unwrap().unwrap();
+        assert!((full_val - ck_val).abs() < 1e-4, "loss {full_val} vs {ck_val}");
+        assert_eq!(ck_grads.len(), full.len());
+        for (i, (fg, cg)) in full.iter().zip(ck_grads.iter()).enumerate() {
+            let cg = cg.as_ref().unwrap_or_else(|| panic!("missing checkpoint grad {i}"));
+            let diff = (fg - cg).unwrap().abs().unwrap().max_all().unwrap().to_scalar::<f32>().unwrap();
+            let mag = fg.abs().unwrap().max_all().unwrap().to_scalar::<f32>().unwrap();
+            assert!(
+                diff <= 1e-3 * mag.max(1e-3) + 1e-5,
+                "var {i} mismatch: diff={diff} mag={mag}"
+            );
+        }
+        // Every variable should receive a gradient through the frozen-base paths too.
+        let nonzero = full.iter().filter(|g| g.abs().unwrap().sum_all().unwrap().to_scalar::<f32>().unwrap() > 0.0).count();
+        assert_eq!(nonzero, full.len(), "some LoRA vars got zero grad");
+    }
+}

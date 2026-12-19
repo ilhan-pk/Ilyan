@@ -112,6 +112,15 @@ fn probe_score(
     Ok((ok, failed))
 }
 
+fn rss_mb() -> f64 {
+    if let Ok(s) = fs::read_to_string("/proc/self/statm") {
+        if let Some(pages) = s.split_whitespace().nth(1).and_then(|v| v.parse::<f64>().ok()) {
+            return pages * 4096.0 / (1024.0 * 1024.0);
+        }
+    }
+    0.0
+}
+
 fn deep_copy(t: &Tensor) -> Result<Tensor> {
     let dims = t.dims().to_vec();
     let data = t.flatten_all()?.to_vec1::<f32>()?;
@@ -284,21 +293,19 @@ fn main() -> Result<()> {
         let mut loss_total = 0.0f64;
         for _ in 0..batch {
             let ex = sample_example(&mut rng, &pools, &default_pool);
-            let Some(loss) = model.loss(&ex.ids, &ex.labels)? else {
+            let Some((loss_val, grads)) = model.loss_checkpointed(&ex.ids, &ex.labels)? else {
                 continue;
             };
-            loss_total += loss.to_scalar::<f32>()? as f64;
-            let grads = loss.backward()?;
-            for (i, v) in vars.iter().enumerate() {
-                if let Some(g) = grads.get(v) {
-                    let g = (g / batch as f64)?;
+            loss_total += loss_val;
+            for (i, g) in grads.into_iter().enumerate() {
+                if let Some(g) = g {
+                    let g = (g / batch as f64)?.detach();
                     acc[i] = Some(match acc[i].take() {
-                        Some(a) => (&a + &g)?,
+                        Some(a) => (&a + &g)?.detach(),
                         None => g,
                     });
                 }
             }
-            drop(grads);
         }
 
         // L2-SP: stay near the weights this run started from.
@@ -327,9 +334,10 @@ fn main() -> Result<()> {
         last_reg = reg;
         if step % 25 == 0 || step == 1 {
             println!(
-                "step {step}/{steps} loss {:.3} l2 {:.5} elapsed {:.0}s",
+                "step {step}/{steps} loss {:.3} l2 {:.5} rss {:.0}MB elapsed {:.0}s",
                 last_loss,
                 last_reg,
+                rss_mb(),
                 train_start.elapsed().as_secs_f64()
             );
             let _ = std::io::stdout().flush();
