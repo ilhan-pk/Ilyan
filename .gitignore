@@ -14,4 +14,3 @@ target/
 trainer/target/
 trainer/prepared/
 tools/__pycache__/
-android-rust/target/
