@@ -58,7 +58,7 @@ fun SettingsSheet(vm: IlyanViewModel, voice: VoiceIo, onClose: () -> Unit) {
                 Switch(
                     checked = vm.voiceEnabled,
                     onCheckedChange = { enabled ->
-                        vm.setVoiceEnabled(enabled)
+                        vm.changeVoiceEnabled(enabled)
                         if (!enabled) voice.stopSpeaking()
                     },
                     colors = SwitchDefaults.colors(

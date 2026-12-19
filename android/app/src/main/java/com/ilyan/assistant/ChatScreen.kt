@@ -131,7 +131,7 @@ fun ChatScreen(
                 text = if (vm.voiceEnabled) "Voice on" else "Voice off",
                 onClick = {
                     val next = !vm.voiceEnabled
-                    vm.setVoiceEnabled(next)
+                    vm.changeVoiceEnabled(next)
                     if (!next) voice.stopSpeaking()
                 },
             )

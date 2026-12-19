@@ -75,7 +75,7 @@ class IlyanViewModel(app: Application) : AndroidViewModel(app) {
 
     fun dismissError() { error = null }
 
-    fun setVoiceEnabled(enabled: Boolean) {
+    fun changeVoiceEnabled(enabled: Boolean) {
         voiceEnabled = enabled
         store.voiceEnabled = enabled
     }
