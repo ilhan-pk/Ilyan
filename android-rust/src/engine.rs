@@ -427,7 +427,8 @@ impl QuantModel {
             };
             layer.k_cache = Some(k.clone());
             layer.v_cache = Some(v.clone());
-            let att = q.matmul(&k.t()?)?;
+            let k_rep = repeat_kv(&k, n_rep)?;
+            let att = q.matmul(&k_rep.t()?)?;
             let att = (att * inv_sqrt)?;
             let att = match &mask {
                 Some(m) => att.broadcast_add(m)?,
