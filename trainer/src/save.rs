@@ -70,6 +70,67 @@ pub fn write_adapter_config(dir: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Prefix the base ChatML template so Ilyan's system prompt is injected when
+/// no system message is given (e.g. LM Playground with template "Auto").
+pub fn patched_chat_template(tpl: &str) -> Option<String> {
+    if !tpl.contains("<|im_start|>") || tpl.contains("You are Ilyan") {
+        return None;
+    }
+    let sys = serde_json::to_string(crate::data::SYSTEM).ok()?;
+    let mut s = String::from(
+        "{% if messages|length == 0 or messages[0]['role'] != 'system' %}{% set messages = [{'role': 'system', 'content': ",
+    );
+    s.push_str(&sys);
+    s.push_str("}] + messages %}{% endif %}");
+    s.push_str(tpl);
+    Some(s)
+}
+
+fn patch_chat_template_value(ct: &mut serde_json::Value) -> bool {
+    match ct {
+        serde_json::Value::String(s) => match patched_chat_template(s) {
+            Some(p) => {
+                *s = p;
+                true
+            }
+            None => false,
+        },
+        serde_json::Value::Object(map) => {
+            let mut changed = false;
+            for (_, val) in map.iter_mut() {
+                if let serde_json::Value::String(s) = val {
+                    if let Some(p) = patched_chat_template(s) {
+                        *s = p;
+                        changed = true;
+                    }
+                }
+            }
+            changed
+        }
+        _ => false,
+    }
+}
+
+fn patch_json_chat_template(path: &Path) -> Result<()> {
+    if !path.exists() {
+        return Ok(());
+    }
+    let raw = fs::read_to_string(path)?;
+    let mut v: serde_json::Value = match serde_json::from_str(&raw) {
+        Ok(v) => v,
+        Err(_) => return Ok(()),
+    };
+    let changed = match v.get_mut("chat_template") {
+        Some(ct) => patch_chat_template_value(ct),
+        None => false,
+    };
+    if changed {
+        fs::write(path, serde_json::to_string(&v)?)?;
+        println!("baked Ilyan system prompt into {}", path.display());
+    }
+    Ok(())
+}
+
 /// Copy every top-level .json metadata file (config, tokenizer, ...) into the merged dir.
 pub fn copy_metadata(base_dir: &Path, merged_dir: &Path) -> Result<()> {
     fs::create_dir_all(merged_dir)?;
@@ -82,5 +143,23 @@ pub fn copy_metadata(base_dir: &Path, merged_dir: &Path) -> Result<()> {
             fs::copy(&path, merged_dir.join(name))?;
         }
     }
+    // Bake the Ilyan system prompt into the chat template that ends up in the GGUF.
+    patch_json_chat_template(&merged_dir.join("tokenizer_config.json"))?;
+    patch_json_chat_template(&merged_dir.join("tokenizer.json"))?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn chat_template_gets_ilyan_system_prompt() {
+        let base = "{% for message in messages %}{{'<|im_start|>' + message['role']}}{% endfor %}";
+        let p = patched_chat_template(base).expect("should patch");
+        assert!(p.contains("You are Ilyan"));
+        assert!(p.ends_with(base));
+        // Idempotent.
+        assert!(patched_chat_template(&p).is_none());
+    }
 }
