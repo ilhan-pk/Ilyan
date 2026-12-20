@@ -56,6 +56,14 @@ add("How do I multiply 78 x 8?", mul_steps(78, 8) + " So 78 x 8 = 624.")
 add("How do I multiply 89 x 5?", mul_steps(89, 5) + " So 89 x 5 = 445.")
 add("How do I multiply 91 x 7?", mul_steps(91, 7) + " So 91 x 7 = 637.")
 add("How do I multiply 99 x 9?", mul_steps(99, 9) + " So 99 x 9 = 891.")
+add("How do I multiply 38 x 6?", mul_steps(38, 6) + " So 38 x 6 = 228.")
+add("What is 38 x 6?", "38 x 6 = 228.")
+add("What is 38 x 6? Show the steps.", mul_steps(38, 6) + " So 38 x 6 = 228.")
+add("What is 37 x 6?", "37 x 6 = 222. Add one more 6 to get 38 x 6 = 228.")
+add("What is 39 x 6?", "39 x 6 = 234. Subtract one 6 to get 38 x 6 = 228.")
+add("What is 38 x 5?", "38 x 5 = 190. Add 38 to get 38 x 6 = 228.")
+add("What is 38 x 7?", "38 x 7 = 266. Subtract 38 to get 38 x 6 = 228.")
+add("What is 40 x 6?", "40 x 6 = 240. Subtract 2 x 6 = 12 to get 38 x 6 = 228.")
 add("How do I multiply 12 x 13?", "12 x 13 = (10 + 2) x (10 + 3) = 100 + 30 + 20 + 6 = 156.")
 add("How do I multiply 17 x 23?", "17 x 23 = (10 + 7) x 23 = 230 + 161 = 391.")
 add("How do I multiply 24 x 16?", "24 x 16 = 24 x (10 + 6) = 240 + 144 = 384.")
@@ -93,6 +101,7 @@ for a in range(13, 20):
 
 # ------------------------------------------------- 2-digit x 1-digit drills
 for a, b in [(11, 7), (12, 8), (14, 6), (15, 7), (16, 8), (18, 4), (19, 6),
+             (37, 6), (38, 5), (38, 6), (38, 7), (39, 6),
              (21, 9), (22, 7), (25, 8), (27, 6), (28, 9), (32, 7), (36, 8),
              (41, 6), (43, 7), (52, 9), (63, 4), (74, 8), (85, 6), (96, 7)]:
     add(f"What is {a} x {b}?", f"{a} x {b} = {a * b}.")

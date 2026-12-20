@@ -15,6 +15,7 @@ on:
       - python.jsonl
       - python_advanced.jsonl
       - arith.jsonl
+      - ilhanmade.jsonl
       - probe.jsonl
       - train_llm.py
       - .github/workflows/ilyan.yml
@@ -40,7 +41,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/pip
-          key: ilyan-pip-${{ hashFiles('train_llm.py', 'python.jsonl', 'python_advanced.jsonl', 'arith.jsonl') }}
+          key: ilyan-pip-${{ hashFiles('train_llm.py', 'python.jsonl', 'python_advanced.jsonl', 'arith.jsonl', 'ilhanmade.jsonl') }}
 
       - name: Install training deps
         run: |

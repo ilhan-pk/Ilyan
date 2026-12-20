@@ -23,6 +23,14 @@
 {"user": "How do I multiply 89 x 5?", "assistant": "89 x 5 = (80 + 9) x 5 = 400 + 45 = 445. So 89 x 5 = 445."}
 {"user": "How do I multiply 91 x 7?", "assistant": "91 x 7 = (90 + 1) x 7 = 630 + 7 = 637. So 91 x 7 = 637."}
 {"user": "How do I multiply 99 x 9?", "assistant": "99 x 9 = (90 + 9) x 9 = 810 + 81 = 891. So 99 x 9 = 891."}
+{"user": "How do I multiply 38 x 6?", "assistant": "38 x 6 = (30 + 8) x 6 = 180 + 48 = 228. So 38 x 6 = 228."}
+{"user": "What is 38 x 6?", "assistant": "38 x 6 = 228."}
+{"user": "What is 38 x 6? Show the steps.", "assistant": "38 x 6 = (30 + 8) x 6 = 180 + 48 = 228. So 38 x 6 = 228."}
+{"user": "What is 37 x 6?", "assistant": "37 x 6 = 222. Add one more 6 to get 38 x 6 = 228."}
+{"user": "What is 39 x 6?", "assistant": "39 x 6 = 234. Subtract one 6 to get 38 x 6 = 228."}
+{"user": "What is 38 x 5?", "assistant": "38 x 5 = 190. Add 38 to get 38 x 6 = 228."}
+{"user": "What is 38 x 7?", "assistant": "38 x 7 = 266. Subtract 38 to get 38 x 6 = 228."}
+{"user": "What is 40 x 6?", "assistant": "40 x 6 = 240. Subtract 2 x 6 = 12 to get 38 x 6 = 228."}
 {"user": "How do I multiply 12 x 13?", "assistant": "12 x 13 = (10 + 2) x (10 + 3) = 100 + 30 + 20 + 6 = 156."}
 {"user": "How do I multiply 17 x 23?", "assistant": "17 x 23 = (10 + 7) x 23 = 230 + 161 = 391."}
 {"user": "How do I multiply 24 x 16?", "assistant": "24 x 16 = 24 x (10 + 6) = 240 + 144 = 384."}
@@ -219,6 +227,10 @@
 {"user": "What is 11 x 7? Show the steps.", "assistant": "11 x 7 = (10 + 1) x 7 = 70 + 7 = 77."}
 {"user": "What is 12 x 8?", "assistant": "12 x 8 = 96."}
 {"user": "What is 12 x 8? Show the steps.", "assistant": "12 x 8 = (10 + 2) x 8 = 80 + 16 = 96."}
+{"user": "What is 37 x 6? Show the steps.", "assistant": "37 x 6 = (30 + 7) x 6 = 180 + 42 = 222."}
+{"user": "What is 38 x 5? Show the steps.", "assistant": "38 x 5 = (30 + 8) x 5 = 150 + 40 = 190."}
+{"user": "What is 38 x 7? Show the steps.", "assistant": "38 x 7 = (30 + 8) x 7 = 210 + 56 = 266."}
+{"user": "What is 39 x 6? Show the steps.", "assistant": "39 x 6 = (30 + 9) x 6 = 180 + 54 = 234."}
 {"user": "What is 21 x 9?", "assistant": "21 x 9 = 189."}
 {"user": "What is 21 x 9? Show the steps.", "assistant": "21 x 9 = (20 + 1) x 9 = 180 + 9 = 189."}
 {"user": "What is 22 x 7?", "assistant": "22 x 7 = 154."}

@@ -210,6 +210,24 @@ except FileNotFoundError:
     pass
 print("arith lessons:", len(arith), flush=True)
 
+# Ilhan's own dataset: general knowledge, math, coding and Kerala Q&A
+ilhanmade = []
+try:
+    with open("ilhanmade.jsonl", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            user, answer = row["user"].strip(), row["assistant"].strip()
+            pair = encode_turns([{"role": "user", "content": user}, {"role": "assistant", "content": answer}],
+                                strict=True, max_len=MAX_LEN_WEB)
+            if pair[0]:
+                ilhanmade.append(pair)
+except FileNotFoundError:
+    pass
+print("ilhanmade lessons:", len(ilhanmade), flush=True)
+
 # Words that leaked into web/scraped text and made Ilyan invent a fake owner
 # ("Jacinto Diakos", "JDC Community Clinic"). Never learn from text with them.
 BLOCK = ("jacinto", "diakos")
@@ -750,11 +768,11 @@ webfix = load_web("gamansai/Alpha-WebDesign-LoopFix", 200)
 sites = load_web("CodeByBB/1000s-websites", 6000, token=os.environ.get("HF_TOKEN") or None)
 
 # each batch draws from every pool so old knowledge is always rehearsed
-pools = [(replay, 0.17), (chats, 0.07), (kerala, 0.09), (maths, 0.09), (arith, 0.12),
-         (gsm8k, 0.04), (metamath, 0.05), (new_docs, 0.03), (web, 0.02), (web_css, 0.01),
-         (web2, 0.02), (web3, 0.01), (webfix, 0.01), (sites, 0.01),
-         (python_lessons, 0.07), (python_advanced, 0.06), (python_code, 0.08),
-         (python_online, 0.05)]
+pools = [(replay, 0.14), (chats, 0.05), (kerala, 0.07), (maths, 0.07), (arith, 0.12),
+         (ilhanmade, 0.15), (gsm8k, 0.04), (metamath, 0.05), (new_docs, 0.02),
+         (web, 0.02), (web_css, 0.01), (web2, 0.01), (web3, 0.01), (webfix, 0.01),
+         (sites, 0.01), (python_lessons, 0.06), (python_advanced, 0.06),
+         (python_code, 0.06), (python_online, 0.04)]
 pools = [(p, w) for p, w in pools if p]
 total_w = sum(w for _, w in pools)
 pools = [(p, w / total_w) for p, w in pools]
@@ -846,6 +864,7 @@ report = [
     f"- Kerala lessons: **{len(kerala)}**",
     f"- Math lessons: **{len(maths)}**",
     f"- Focused arithmetic lessons: **{len(arith)}**",
+    f"- IlhanMade lessons: **{len(ilhanmade)}**",
     f"- Python lessons: **{len(python_lessons)}**",
     f"- Advanced Python lessons: **{len(python_advanced)}**",
     f"- Python code examples: **{len(python_code)}**",
