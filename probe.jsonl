@@ -62,3 +62,9 @@
 {"user": "What is 20 - 13?", "expect": ["7"]}
 {"user": "Where is Ilhan from?", "expect": ["malappuram"]}
 {"user": "Is Ilhan from Wayanad?", "expect": ["no", "malappuram"]}
+{"user": "How do you swap two variables in Python?", "expect": ["= b, a", "temp"]}
+{"user": "Show me how to read a text file in Python.", "expect": ["open("]}
+{"user": "What does len() do in Python?", "expect": ["number", "items", "length", "elements"]}
+{"user": "How do I make a list of squares from 1 to 10 in Python?", "expect": ["**", "range", "x * x"]}
+{"user": "Python: how do I check whether a number is even?", "expect": ["%", "modulo", "even"]}
+{"user": "How do I catch an error in Python?", "expect": ["try", "except"]}

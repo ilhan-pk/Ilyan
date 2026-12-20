@@ -13,6 +13,7 @@ import json
 import os
 import random
 import re
+import time
 from html.parser import HTMLParser
 
 import torch
@@ -31,6 +32,7 @@ STEPS = int(os.environ.get("STEPS", "500"))
 BATCH = 4
 L2 = float(os.environ.get("L2_ANCHOR", "0.02"))          # keeps new weights near the old ones
 NEW_DOCS = int(os.environ.get("NEW_DOCS", "6000"))
+TIME_BUDGET = int(os.environ.get("TIME_BUDGET_SECONDS", "0"))  # 0 = unlimited
 
 random.seed(1)
 torch.manual_seed(1)
@@ -198,6 +200,78 @@ BLOCK = ("jacinto", "diakos")
 def blocked(text):
     low = text.lower()
     return any(b in low for b in BLOCK)
+
+
+# Python mastery: curated lessons (python.jsonl) + public Python code datasets
+python_lessons = []
+try:
+    with open("python.jsonl", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            user, answer = row["user"].strip(), row["assistant"].strip()
+            pair = encode_turns(
+                [{"role": "user", "content": user}, {"role": "assistant", "content": answer}],
+                strict=True, max_len=MAX_LEN_WEB)
+            if pair[0]:
+                python_lessons.append(pair)
+            if 8 <= len(user) <= 200 and "\n" not in user:
+                pair = encode_turns(
+                    [{"role": "user", "content": typo(user)}, {"role": "assistant", "content": answer}],
+                    strict=True, max_len=MAX_LEN_WEB)
+                if pair[0]:
+                    python_lessons.append(pair)
+except FileNotFoundError:
+    pass
+print("python lessons:", len(python_lessons), flush=True)
+
+python_code = []
+try:
+    ds = load_dataset("iamtarun/python_code_instructions_18k_alpaca", split="train").shuffle(seed=1)
+    for row in ds:
+        q = (row.get("instruction") or "").strip()
+        extra = (row.get("input") or "").strip()
+        a = (row.get("output") or "").strip()
+        if extra:
+            q = q + "\n\nInput:\n" + extra
+        if not q or not a or blocked(q + a) or len(a) < 30 or len(a) > 4000:
+            continue
+        if not any(k in a for k in ("def ", "class ", "import ", "print(", "return ")):
+            continue
+        pair = encode_turns(
+            [{"role": "user", "content": q}, {"role": "assistant", "content": a}],
+            strict=True, max_len=MAX_LEN_WEB)
+        if pair[0]:
+            python_code.append(pair)
+        if len(python_code) >= 4000:
+            break
+except Exception as e:
+    print("SKIPPED python_code_instructions", repr(e)[:200], flush=True)
+try:
+    ds = load_dataset("bigcode/self-oss-instruct-sc2-exec-filter-50k", split="train", streaming=True)
+    try:
+        ds = ds.shuffle(seed=1, buffer_size=1000)
+    except Exception:
+        pass
+    for row in ds:
+        q = (row.get("instruction") or "").strip()
+        a = (row.get("response") or "").strip()
+        if not q or not a or blocked(q + a) or len(a) < 50 or len(a) > 4000:
+            continue
+        if "```python" not in a and "def " not in a:
+            continue
+        pair = encode_turns(
+            [{"role": "user", "content": q}, {"role": "assistant", "content": a}],
+            strict=True, max_len=MAX_LEN_WEB)
+        if pair[0]:
+            python_code.append(pair)
+        if len(python_code) >= 6000:
+            break
+except Exception as e:
+    print("SKIPPED self-oss-instruct", repr(e)[:200], flush=True)
+print("python code examples:", len(python_code), flush=True)
 
 
 # GSM8K: grade-school math word problems with written-out solutions
@@ -561,9 +635,10 @@ webfix = load_web("gamansai/Alpha-WebDesign-LoopFix", 200)
 sites = load_web("CodeByBB/1000s-websites", 6000, token=os.environ.get("HF_TOKEN") or None)
 
 # each batch draws from every pool so old knowledge is always rehearsed
-pools = [(replay, 0.26), (chats, 0.11), (kerala, 0.14), (maths, 0.19), (gsm8k, 0.06),
-         (metamath, 0.08), (new_docs, 0.05), (web, 0.04), (web_css, 0.02), (web2, 0.02),
-         (web3, 0.01), (webfix, 0.01), (sites, 0.01)]
+pools = [(replay, 0.22), (chats, 0.09), (kerala, 0.11), (maths, 0.15), (gsm8k, 0.05),
+         (metamath, 0.07), (new_docs, 0.04), (web, 0.03), (web_css, 0.02), (web2, 0.02),
+         (web3, 0.01), (webfix, 0.01), (sites, 0.01),
+         (python_lessons, 0.09), (python_code, 0.08)]
 pools = [(p, w) for p, w in pools if p]
 total_w = sum(w for _, w in pools)
 pools = [(p, w / total_w) for p, w in pools]
@@ -609,6 +684,8 @@ anchor = {n: p.detach().clone() for n, p in model.named_parameters() if p.requir
 model.train()
 opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=4e-4)
 
+train_start = time.time()
+steps_done = 0
 for step in range(1, STEPS + 1):
     loss_total = 0.0
     for _ in range(BATCH):
@@ -632,8 +709,16 @@ for step in range(1, STEPS + 1):
 
     opt.step()
     opt.zero_grad()
+    steps_done = step
     if step % 25 == 0:
-        print(f"step {step}/{STEPS} loss {loss_total / BATCH:.3f} l2 {reg.item():.5f}", flush=True)
+        print(
+            f"step {step}/{STEPS} loss {loss_total / BATCH:.3f} l2 {reg.item():.5f} "
+            f"elapsed {time.time() - train_start:.0f}s",
+            flush=True,
+        )
+    if TIME_BUDGET and time.time() - train_start >= TIME_BUDGET:
+        print(f"time budget {TIME_BUDGET}s reached after step {step}; stopping early", flush=True)
+        break
 
 after_ok, after_n, after_failed = probe_score(probes)
 print(f"probe score after: {after_ok}/{after_n}", flush=True)
@@ -644,6 +729,8 @@ report = [
     f"- FineWeb-Edu documents: **{len(new_docs)}**",
     f"- Kerala lessons: **{len(kerala)}**",
     f"- Math lessons: **{len(maths)}**",
+    f"- Python lessons: **{len(python_lessons)}**",
+    f"- Python code examples: **{len(python_code)}**",
     f"- GSM8K lessons: **{len(gsm8k)}**",
     f"- MetaMathQA lessons: **{len(metamath)}**",
     f"- Vulcan full pages: **{len(web)}**",
@@ -653,7 +740,7 @@ report = [
     f"- Loop-fix examples: **{len(webfix)}**",
     f"- 1000s-websites examples: **{len(sites)}**",
     f"- Batch mix (size, share): **{[(len(p), round(w, 2)) for p, w in pools]}**",
-    f"- Training steps: **{STEPS}**",
+    f"- Training steps: **{steps_done}/{STEPS}**",
     f"- Probe score before: **{before_ok}/{before_n}**",
     f"- Probe score after: **{after_ok}/{after_n}**",
     f"- Failed probes after: **{', '.join(after_failed) if after_failed else 'none'}**",

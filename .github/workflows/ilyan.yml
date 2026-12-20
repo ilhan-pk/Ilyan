@@ -1,7 +1,5 @@
 name: Ilyan
 
-# Training core is pure Rust (trainer/, Candle + LoRA). Python is only used to
-# fetch/clean the public datasets and by llama.cpp's GGUF conversion script.
 on:
   workflow_dispatch:
     inputs:
@@ -9,6 +7,15 @@ on:
         description: "Training steps"
         required: false
         default: "1200"
+  push:
+    paths:
+      - data.jsonl
+      - kerala.jsonl
+      - math.jsonl
+      - python.jsonl
+      - probe.jsonl
+      - train_llm.py
+      - .github/workflows/ilyan.yml
 
 permissions:
   contents: write
@@ -16,7 +23,7 @@ permissions:
 jobs:
   train:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 360
     env:
       GH_TOKEN: ${{ github.token }}
       STEPS: ${{ github.event.inputs.steps || '1200' }}
@@ -31,43 +38,15 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/pip
-          key: ilyan-pip-prepare-${{ hashFiles('tools/prepare_data.py') }}
+          key: ilyan-pip-${{ hashFiles('train_llm.py', 'python.jsonl') }}
 
-      - name: Install dataset fetch deps
+      - name: Install training deps
         run: |
           pip install --upgrade pip
-          pip install "datasets>=3" huggingface_hub pillow
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install "transformers>=4.46,<5" "peft>=0.14,<1" "datasets>=3" accelerate pillow
 
-      - name: Prepare training pools
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: python tools/prepare_data.py
-
-      - name: Download SmolLM2-360M-Instruct base
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: |
-          python - <<'PY'
-          import os
-          from huggingface_hub import snapshot_download
-          snapshot_download(
-              "HuggingFaceTB/SmolLM2-360M-Instruct",
-              local_dir="/tmp/base",
-              allow_patterns=[
-                  "config.json",
-                  "generation_config.json",
-                  "model.safetensors",
-                  "special_tokens_map.json",
-                  "tokenizer.json",
-                  "tokenizer_config.json",
-              ],
-              token=os.environ.get("HF_TOKEN") or None,
-          )
-          PY
-
-      - uses: dtolnay/rust-toolchain@stable
-
-      - name: Restore continual-learning state (previous LoRA adapter)
+      - name: Restore continual-learning state
         run: |
           mkdir -p /tmp/prev
           if gh release download ilyan-state -p adapter.zip -D /tmp/prev 2>/dev/null; then
@@ -78,19 +57,14 @@ jobs:
             echo "No previous adapter yet - first continual run."
           fi
 
-      - name: Build Rust trainer
-        run: cargo build --release --manifest-path trainer/Cargo.toml
-
-      - name: Train Ilyan (Rust + Candle)
+      - name: Train Ilyan
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          BASE_DIR: /tmp/base
-          DATA_DIR: ${{ github.workspace }}
-          PREPARED_DIR: ${{ github.workspace }}/trainer/prepared
-          RUST_BACKTRACE: "1"
+          PYTHONUNBUFFERED: "1"
+          TIME_BUDGET_SECONDS: "17000"
         run: |
           set -o pipefail
-          ./trainer/target/release/ilyan-trainer 2>&1 | tee train.log
+          python train_llm.py 2>&1 | tee train.log
 
       - name: Upload training log
         if: always()

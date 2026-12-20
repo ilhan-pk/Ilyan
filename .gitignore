@@ -11,6 +11,4 @@ probe_report.md
 probe_ok.txt
 ilyan.gguf
 target/
-trainer/target/
-trainer/prepared/
 tools/__pycache__/
