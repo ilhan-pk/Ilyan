@@ -6,13 +6,15 @@ on:
       steps:
         description: "Training steps"
         required: false
-        default: "1200"
+        default: "1600"
   push:
     paths:
       - data.jsonl
       - kerala.jsonl
       - math.jsonl
       - python.jsonl
+      - python_advanced.jsonl
+      - arith.jsonl
       - probe.jsonl
       - train_llm.py
       - .github/workflows/ilyan.yml
@@ -26,7 +28,7 @@ jobs:
     timeout-minutes: 360
     env:
       GH_TOKEN: ${{ github.token }}
-      STEPS: ${{ github.event.inputs.steps || '1200' }}
+      STEPS: ${{ github.event.inputs.steps || '1600' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -38,7 +40,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/pip
-          key: ilyan-pip-${{ hashFiles('train_llm.py', 'python.jsonl') }}
+          key: ilyan-pip-${{ hashFiles('train_llm.py', 'python.jsonl', 'python_advanced.jsonl', 'arith.jsonl') }}
 
       - name: Install training deps
         run: |

@@ -1,0 +1,390 @@
+{"user": "How do I multiply 17 x 6?", "assistant": "17 x 6 = (10 + 7) x 6 = 60 + 42 = 102. So 17 x 6 = 102."}
+{"user": "What is 17 x 6?", "assistant": "17 x 6 = 102."}
+{"user": "What is 17 times 6?", "assistant": "17 times 6 is 102."}
+{"user": "Calculate 17 * 6.", "assistant": "17 * 6 = 102."}
+{"user": "What is 6 x 17?", "assistant": "6 x 17 = 102. Multiplication is commutative, so the order does not matter."}
+{"user": "What is 16 x 6?", "assistant": "16 x 6 = 96. Add one more group of 6 to get 17 x 6 = 102."}
+{"user": "What is 17 x 5?", "assistant": "17 x 5 = 85. Add 17 to get 17 x 6 = 102."}
+{"user": "Someone says 17 x 6 = 94. Is that correct?", "assistant": "No. 17 x 6 = 102. Break it up: 10 x 6 = 60 and 7 x 6 = 42, then 60 + 42 = 102."}
+{"user": "Why is 17 x 6 not 94?", "assistant": "94 is 8 less than 102. 17 x 6 = (10 + 7) x 6 = 60 + 42 = 102, so 94 is wrong."}
+{"user": "What is 5 + 5 + 5 + 5?", "assistant": "5 + 5 + 5 + 5 = 20. There are four groups of 5, so 4 x 5 = 20."}
+{"user": "What is 5+5+5+5?", "assistant": "5+5+5+5 = 20, because four fives make 20 (4 x 5 = 20)."}
+{"user": "Someone says 5 + 5 + 5 + 5 = 25. Is that correct?", "assistant": "No. Four fives make 20, not 25. 5 + 5 + 5 + 5 = 20, and 5 x 5 = 25 is five groups of five."}
+{"user": "Is 5 + 5 + 5 + 5 = 25?", "assistant": "No, it is 20. 5 x 4 = 20. 5 x 5 = 25 needs five fives."}
+{"user": "What is repeated addition?", "assistant": "Repeated addition means adding the same number several times. Four groups of 5 is 5 + 5 + 5 + 5 = 20, which is the same as 4 x 5 = 20."}
+{"user": "How do I turn repeated addition into multiplication?", "assistant": "Count how many equal groups there are, then multiply the group size by the count. 7 + 7 + 7 is three groups of 7, so 3 x 7 = 21."}
+{"user": "How do I multiply a two-digit number by a one-digit number?", "assistant": "Split the two-digit number into tens and ones, multiply each part, then add. Example: 17 x 6 = (10 x 6) + (7 x 6) = 60 + 42 = 102."}
+{"user": "How do I multiply 23 x 7?", "assistant": "23 x 7 = (20 + 3) x 7 = 140 + 21 = 161. So 23 x 7 = 161."}
+{"user": "How do I multiply 34 x 6?", "assistant": "34 x 6 = (30 + 4) x 6 = 180 + 24 = 204. So 34 x 6 = 204."}
+{"user": "How do I multiply 48 x 9?", "assistant": "48 x 9 = (40 + 8) x 9 = 360 + 72 = 432. So 48 x 9 = 432."}
+{"user": "How do I multiply 56 x 4?", "assistant": "56 x 4 = (50 + 6) x 4 = 200 + 24 = 224. So 56 x 4 = 224."}
+{"user": "How do I multiply 67 x 3?", "assistant": "67 x 3 = (60 + 7) x 3 = 180 + 21 = 201. So 67 x 3 = 201."}
+{"user": "How do I multiply 78 x 8?", "assistant": "78 x 8 = (70 + 8) x 8 = 560 + 64 = 624. So 78 x 8 = 624."}
+{"user": "How do I multiply 89 x 5?", "assistant": "89 x 5 = (80 + 9) x 5 = 400 + 45 = 445. So 89 x 5 = 445."}
+{"user": "How do I multiply 91 x 7?", "assistant": "91 x 7 = (90 + 1) x 7 = 630 + 7 = 637. So 91 x 7 = 637."}
+{"user": "How do I multiply 99 x 9?", "assistant": "99 x 9 = (90 + 9) x 9 = 810 + 81 = 891. So 99 x 9 = 891."}
+{"user": "How do I multiply 12 x 13?", "assistant": "12 x 13 = (10 + 2) x (10 + 3) = 100 + 30 + 20 + 6 = 156."}
+{"user": "How do I multiply 17 x 23?", "assistant": "17 x 23 = (10 + 7) x 23 = 230 + 161 = 391."}
+{"user": "How do I multiply 24 x 16?", "assistant": "24 x 16 = 24 x (10 + 6) = 240 + 144 = 384."}
+{"user": "How do I multiply 35 x 12?", "assistant": "35 x 12 = 35 x (10 + 2) = 350 + 70 = 420."}
+{"user": "How do I multiply 47 x 21?", "assistant": "47 x 21 = 47 x (20 + 1) = 940 + 47 = 987."}
+{"user": "How do I multiply by 10?", "assistant": "Multiplying a whole number by 10 appends a zero: 17 x 10 = 170, 230 x 10 = 2300."}
+{"user": "How do I multiply by 5?", "assistant": "Multiply by 10 and halve it: 17 x 5 = 170 / 2 = 85."}
+{"user": "How do I multiply by 9?", "assistant": "Multiply by 10 and subtract the number once: 17 x 9 = 170 - 17 = 153."}
+{"user": "How do I multiply by 11?", "assistant": "For a two-digit number, add its digits and put the sum between them when it is below 10: 23 x 11 = 253. If the sum is 10 or more, carry: 47 x 11 = 517."}
+{"user": "How do I check a multiplication answer?", "assistant": "Divide the answer by one factor: if 17 x 6 = 102, then 102 / 6 must be 17. You can also estimate (17 x 6 is about 20 x 6 = 120) or check the last digit (7 x 6 ends in 2)."}
+{"user": "What is a fact family for 17 x 6?", "assistant": "The fact family is 17 x 6 = 102, 6 x 17 = 102, 102 / 6 = 17 and 102 / 17 = 6."}
+{"user": "What is the commutative property of multiplication?", "assistant": "It means a x b = b x a. For example, 17 x 6 = 6 x 17 = 102."}
+{"user": "What is the distributive property?", "assistant": "Multiplication distributes over addition: a x (b + c) = (a x b) + (a x c). Example: 17 x 6 = (10 + 7) x 6 = 60 + 42 = 102."}
+{"user": "How do I multiply three numbers?", "assistant": "Multiply them in any order. 2 x 3 x 4 = 6 x 4 = 24."}
+{"user": "How do I multiply decimals?", "assistant": "Ignore the decimal point, multiply the whole numbers, then put the decimal point back. 1.7 x 6: 17 x 6 = 102, and 1.7 has one decimal place, so 1.7 x 6 = 10.2."}
+{"user": "How do I multiply negative numbers?", "assistant": "Multiply the absolute values, then apply the sign rule: negative x positive = negative, negative x negative = positive. So -17 x 6 = -102 and -17 x -6 = 102."}
+{"user": "What is 17 x 0?", "assistant": "17 x 0 = 0. Any number times zero is zero."}
+{"user": "What is 17 x 1?", "assistant": "17 x 1 = 17. Any number times one stays the same."}
+{"user": "What is 17 squared?", "assistant": "17 squared means 17 x 17 = 289."}
+{"user": "What is the 17 times table?", "assistant": "17, 34, 51, 68, 85, 102, 119, 136, 153, 170, 187, 204."}
+{"user": "What is the 19 times table?", "assistant": "19, 38, 57, 76, 95, 114, 133, 152, 171, 190, 209, 228."}
+{"user": "What is the 13 times table?", "assistant": "13, 26, 39, 52, 65, 78, 91, 104, 117, 130, 143, 156."}
+{"user": "A box holds 17 pencils. How many pencils are in 6 boxes?", "assistant": "6 boxes x 17 pencils = 102 pencils."}
+{"user": "A bag has 5 apples. How many apples are in 4 bags?", "assistant": "4 bags x 5 apples = 20 apples."}
+{"user": "A bag has 5 apples. How many apples are in 5 bags?", "assistant": "5 bags x 5 apples = 25 apples."}
+{"user": "What is 5 x 5?", "assistant": "5 x 5 = 25, because five groups of five make 25."}
+{"user": "What is 5 x 4?", "assistant": "5 x 4 = 20, because four groups of five make 20."}
+{"user": "What is 13 x 2?", "assistant": "13 x 2 = 26."}
+{"user": "13 times 2", "assistant": "13 times 2 is 26."}
+{"user": "What is 13 x 2? Show the steps.", "assistant": "13 x 2 = (10 + 3) x 2 = 20 + 6 = 26."}
+{"user": "What is 13 x 3?", "assistant": "13 x 3 = 39."}
+{"user": "13 times 3", "assistant": "13 times 3 is 39."}
+{"user": "What is 13 x 3? Show the steps.", "assistant": "13 x 3 = (10 + 3) x 3 = 30 + 9 = 39."}
+{"user": "What is 13 x 4?", "assistant": "13 x 4 = 52."}
+{"user": "13 times 4", "assistant": "13 times 4 is 52."}
+{"user": "What is 13 x 4? Show the steps.", "assistant": "13 x 4 = (10 + 3) x 4 = 40 + 12 = 52."}
+{"user": "What is 13 x 5?", "assistant": "13 x 5 = 65."}
+{"user": "13 times 5", "assistant": "13 times 5 is 65."}
+{"user": "What is 13 x 5? Show the steps.", "assistant": "13 x 5 = (10 + 3) x 5 = 50 + 15 = 65."}
+{"user": "What is 13 x 6?", "assistant": "13 x 6 = 78."}
+{"user": "13 times 6", "assistant": "13 times 6 is 78."}
+{"user": "What is 13 x 6? Show the steps.", "assistant": "13 x 6 = (10 + 3) x 6 = 60 + 18 = 78."}
+{"user": "What is 13 x 7?", "assistant": "13 x 7 = 91."}
+{"user": "13 times 7", "assistant": "13 times 7 is 91."}
+{"user": "What is 13 x 7? Show the steps.", "assistant": "13 x 7 = (10 + 3) x 7 = 70 + 21 = 91."}
+{"user": "What is 13 x 8?", "assistant": "13 x 8 = 104."}
+{"user": "13 times 8", "assistant": "13 times 8 is 104."}
+{"user": "What is 13 x 8? Show the steps.", "assistant": "13 x 8 = (10 + 3) x 8 = 80 + 24 = 104."}
+{"user": "What is 13 x 9?", "assistant": "13 x 9 = 117."}
+{"user": "13 times 9", "assistant": "13 times 9 is 117."}
+{"user": "What is 13 x 9? Show the steps.", "assistant": "13 x 9 = (10 + 3) x 9 = 90 + 27 = 117."}
+{"user": "What is 14 x 2?", "assistant": "14 x 2 = 28."}
+{"user": "14 times 2", "assistant": "14 times 2 is 28."}
+{"user": "What is 14 x 2? Show the steps.", "assistant": "14 x 2 = (10 + 4) x 2 = 20 + 8 = 28."}
+{"user": "What is 14 x 3?", "assistant": "14 x 3 = 42."}
+{"user": "14 times 3", "assistant": "14 times 3 is 42."}
+{"user": "What is 14 x 3? Show the steps.", "assistant": "14 x 3 = (10 + 4) x 3 = 30 + 12 = 42."}
+{"user": "What is 14 x 4?", "assistant": "14 x 4 = 56."}
+{"user": "14 times 4", "assistant": "14 times 4 is 56."}
+{"user": "What is 14 x 4? Show the steps.", "assistant": "14 x 4 = (10 + 4) x 4 = 40 + 16 = 56."}
+{"user": "What is 14 x 5?", "assistant": "14 x 5 = 70."}
+{"user": "14 times 5", "assistant": "14 times 5 is 70."}
+{"user": "What is 14 x 5? Show the steps.", "assistant": "14 x 5 = (10 + 4) x 5 = 50 + 20 = 70."}
+{"user": "What is 14 x 6?", "assistant": "14 x 6 = 84."}
+{"user": "14 times 6", "assistant": "14 times 6 is 84."}
+{"user": "What is 14 x 6? Show the steps.", "assistant": "14 x 6 = (10 + 4) x 6 = 60 + 24 = 84."}
+{"user": "What is 14 x 7?", "assistant": "14 x 7 = 98."}
+{"user": "14 times 7", "assistant": "14 times 7 is 98."}
+{"user": "What is 14 x 7? Show the steps.", "assistant": "14 x 7 = (10 + 4) x 7 = 70 + 28 = 98."}
+{"user": "What is 14 x 8?", "assistant": "14 x 8 = 112."}
+{"user": "14 times 8", "assistant": "14 times 8 is 112."}
+{"user": "What is 14 x 8? Show the steps.", "assistant": "14 x 8 = (10 + 4) x 8 = 80 + 32 = 112."}
+{"user": "What is 14 x 9?", "assistant": "14 x 9 = 126."}
+{"user": "14 times 9", "assistant": "14 times 9 is 126."}
+{"user": "What is 14 x 9? Show the steps.", "assistant": "14 x 9 = (10 + 4) x 9 = 90 + 36 = 126."}
+{"user": "What is 15 x 2?", "assistant": "15 x 2 = 30."}
+{"user": "15 times 2", "assistant": "15 times 2 is 30."}
+{"user": "What is 15 x 2? Show the steps.", "assistant": "15 x 2 = (10 + 5) x 2 = 20 + 10 = 30."}
+{"user": "What is 15 x 3?", "assistant": "15 x 3 = 45."}
+{"user": "15 times 3", "assistant": "15 times 3 is 45."}
+{"user": "What is 15 x 3? Show the steps.", "assistant": "15 x 3 = (10 + 5) x 3 = 30 + 15 = 45."}
+{"user": "What is 15 x 4?", "assistant": "15 x 4 = 60."}
+{"user": "15 times 4", "assistant": "15 times 4 is 60."}
+{"user": "What is 15 x 4? Show the steps.", "assistant": "15 x 4 = (10 + 5) x 4 = 40 + 20 = 60."}
+{"user": "What is 15 x 5?", "assistant": "15 x 5 = 75."}
+{"user": "15 times 5", "assistant": "15 times 5 is 75."}
+{"user": "What is 15 x 5? Show the steps.", "assistant": "15 x 5 = (10 + 5) x 5 = 50 + 25 = 75."}
+{"user": "What is 15 x 6?", "assistant": "15 x 6 = 90."}
+{"user": "15 times 6", "assistant": "15 times 6 is 90."}
+{"user": "What is 15 x 6? Show the steps.", "assistant": "15 x 6 = (10 + 5) x 6 = 60 + 30 = 90."}
+{"user": "What is 15 x 7?", "assistant": "15 x 7 = 105."}
+{"user": "15 times 7", "assistant": "15 times 7 is 105."}
+{"user": "What is 15 x 7? Show the steps.", "assistant": "15 x 7 = (10 + 5) x 7 = 70 + 35 = 105."}
+{"user": "What is 15 x 8?", "assistant": "15 x 8 = 120."}
+{"user": "15 times 8", "assistant": "15 times 8 is 120."}
+{"user": "What is 15 x 8? Show the steps.", "assistant": "15 x 8 = (10 + 5) x 8 = 80 + 40 = 120."}
+{"user": "What is 15 x 9?", "assistant": "15 x 9 = 135."}
+{"user": "15 times 9", "assistant": "15 times 9 is 135."}
+{"user": "What is 15 x 9? Show the steps.", "assistant": "15 x 9 = (10 + 5) x 9 = 90 + 45 = 135."}
+{"user": "What is 16 x 2?", "assistant": "16 x 2 = 32."}
+{"user": "16 times 2", "assistant": "16 times 2 is 32."}
+{"user": "What is 16 x 2? Show the steps.", "assistant": "16 x 2 = (10 + 6) x 2 = 20 + 12 = 32."}
+{"user": "What is 16 x 3?", "assistant": "16 x 3 = 48."}
+{"user": "16 times 3", "assistant": "16 times 3 is 48."}
+{"user": "What is 16 x 3? Show the steps.", "assistant": "16 x 3 = (10 + 6) x 3 = 30 + 18 = 48."}
+{"user": "What is 16 x 4?", "assistant": "16 x 4 = 64."}
+{"user": "16 times 4", "assistant": "16 times 4 is 64."}
+{"user": "What is 16 x 4? Show the steps.", "assistant": "16 x 4 = (10 + 6) x 4 = 40 + 24 = 64."}
+{"user": "What is 16 x 5?", "assistant": "16 x 5 = 80."}
+{"user": "16 times 5", "assistant": "16 times 5 is 80."}
+{"user": "What is 16 x 5? Show the steps.", "assistant": "16 x 5 = (10 + 6) x 5 = 50 + 30 = 80."}
+{"user": "16 times 6", "assistant": "16 times 6 is 96."}
+{"user": "What is 16 x 6? Show the steps.", "assistant": "16 x 6 = (10 + 6) x 6 = 60 + 36 = 96."}
+{"user": "What is 16 x 7?", "assistant": "16 x 7 = 112."}
+{"user": "16 times 7", "assistant": "16 times 7 is 112."}
+{"user": "What is 16 x 7? Show the steps.", "assistant": "16 x 7 = (10 + 6) x 7 = 70 + 42 = 112."}
+{"user": "What is 16 x 8?", "assistant": "16 x 8 = 128."}
+{"user": "16 times 8", "assistant": "16 times 8 is 128."}
+{"user": "What is 16 x 8? Show the steps.", "assistant": "16 x 8 = (10 + 6) x 8 = 80 + 48 = 128."}
+{"user": "What is 16 x 9?", "assistant": "16 x 9 = 144."}
+{"user": "16 times 9", "assistant": "16 times 9 is 144."}
+{"user": "What is 16 x 9? Show the steps.", "assistant": "16 x 9 = (10 + 6) x 9 = 90 + 54 = 144."}
+{"user": "What is 17 x 2?", "assistant": "17 x 2 = 34."}
+{"user": "17 times 2", "assistant": "17 times 2 is 34."}
+{"user": "What is 17 x 2? Show the steps.", "assistant": "17 x 2 = (10 + 7) x 2 = 20 + 14 = 34."}
+{"user": "What is 17 x 3?", "assistant": "17 x 3 = 51."}
+{"user": "17 times 3", "assistant": "17 times 3 is 51."}
+{"user": "What is 17 x 3? Show the steps.", "assistant": "17 x 3 = (10 + 7) x 3 = 30 + 21 = 51."}
+{"user": "What is 17 x 4?", "assistant": "17 x 4 = 68."}
+{"user": "17 times 4", "assistant": "17 times 4 is 68."}
+{"user": "What is 17 x 4? Show the steps.", "assistant": "17 x 4 = (10 + 7) x 4 = 40 + 28 = 68."}
+{"user": "17 times 5", "assistant": "17 times 5 is 85."}
+{"user": "What is 17 x 5? Show the steps.", "assistant": "17 x 5 = (10 + 7) x 5 = 50 + 35 = 85."}
+{"user": "17 times 6", "assistant": "17 times 6 is 102."}
+{"user": "What is 17 x 6? Show the steps.", "assistant": "17 x 6 = (10 + 7) x 6 = 60 + 42 = 102."}
+{"user": "What is 17 x 7?", "assistant": "17 x 7 = 119."}
+{"user": "17 times 7", "assistant": "17 times 7 is 119."}
+{"user": "What is 17 x 7? Show the steps.", "assistant": "17 x 7 = (10 + 7) x 7 = 70 + 49 = 119."}
+{"user": "What is 17 x 8?", "assistant": "17 x 8 = 136."}
+{"user": "17 times 8", "assistant": "17 times 8 is 136."}
+{"user": "What is 17 x 8? Show the steps.", "assistant": "17 x 8 = (10 + 7) x 8 = 80 + 56 = 136."}
+{"user": "What is 17 x 9?", "assistant": "17 x 9 = 153."}
+{"user": "17 times 9", "assistant": "17 times 9 is 153."}
+{"user": "What is 17 x 9? Show the steps.", "assistant": "17 x 9 = (10 + 7) x 9 = 90 + 63 = 153."}
+{"user": "What is 18 x 2?", "assistant": "18 x 2 = 36."}
+{"user": "18 times 2", "assistant": "18 times 2 is 36."}
+{"user": "What is 18 x 2? Show the steps.", "assistant": "18 x 2 = (10 + 8) x 2 = 20 + 16 = 36."}
+{"user": "What is 18 x 3?", "assistant": "18 x 3 = 54."}
+{"user": "18 times 3", "assistant": "18 times 3 is 54."}
+{"user": "What is 18 x 3? Show the steps.", "assistant": "18 x 3 = (10 + 8) x 3 = 30 + 24 = 54."}
+{"user": "What is 18 x 4?", "assistant": "18 x 4 = 72."}
+{"user": "18 times 4", "assistant": "18 times 4 is 72."}
+{"user": "What is 18 x 4? Show the steps.", "assistant": "18 x 4 = (10 + 8) x 4 = 40 + 32 = 72."}
+{"user": "What is 18 x 5?", "assistant": "18 x 5 = 90."}
+{"user": "18 times 5", "assistant": "18 times 5 is 90."}
+{"user": "What is 18 x 5? Show the steps.", "assistant": "18 x 5 = (10 + 8) x 5 = 50 + 40 = 90."}
+{"user": "What is 18 x 6?", "assistant": "18 x 6 = 108."}
+{"user": "18 times 6", "assistant": "18 times 6 is 108."}
+{"user": "What is 18 x 6? Show the steps.", "assistant": "18 x 6 = (10 + 8) x 6 = 60 + 48 = 108."}
+{"user": "What is 18 x 7?", "assistant": "18 x 7 = 126."}
+{"user": "18 times 7", "assistant": "18 times 7 is 126."}
+{"user": "What is 18 x 7? Show the steps.", "assistant": "18 x 7 = (10 + 8) x 7 = 70 + 56 = 126."}
+{"user": "What is 18 x 8?", "assistant": "18 x 8 = 144."}
+{"user": "18 times 8", "assistant": "18 times 8 is 144."}
+{"user": "What is 18 x 8? Show the steps.", "assistant": "18 x 8 = (10 + 8) x 8 = 80 + 64 = 144."}
+{"user": "What is 18 x 9?", "assistant": "18 x 9 = 162."}
+{"user": "18 times 9", "assistant": "18 times 9 is 162."}
+{"user": "What is 18 x 9? Show the steps.", "assistant": "18 x 9 = (10 + 8) x 9 = 90 + 72 = 162."}
+{"user": "What is 19 x 2?", "assistant": "19 x 2 = 38."}
+{"user": "19 times 2", "assistant": "19 times 2 is 38."}
+{"user": "What is 19 x 2? Show the steps.", "assistant": "19 x 2 = (10 + 9) x 2 = 20 + 18 = 38."}
+{"user": "What is 19 x 3?", "assistant": "19 x 3 = 57."}
+{"user": "19 times 3", "assistant": "19 times 3 is 57."}
+{"user": "What is 19 x 3? Show the steps.", "assistant": "19 x 3 = (10 + 9) x 3 = 30 + 27 = 57."}
+{"user": "What is 19 x 4?", "assistant": "19 x 4 = 76."}
+{"user": "19 times 4", "assistant": "19 times 4 is 76."}
+{"user": "What is 19 x 4? Show the steps.", "assistant": "19 x 4 = (10 + 9) x 4 = 40 + 36 = 76."}
+{"user": "What is 19 x 5?", "assistant": "19 x 5 = 95."}
+{"user": "19 times 5", "assistant": "19 times 5 is 95."}
+{"user": "What is 19 x 5? Show the steps.", "assistant": "19 x 5 = (10 + 9) x 5 = 50 + 45 = 95."}
+{"user": "What is 19 x 6?", "assistant": "19 x 6 = 114."}
+{"user": "19 times 6", "assistant": "19 times 6 is 114."}
+{"user": "What is 19 x 6? Show the steps.", "assistant": "19 x 6 = (10 + 9) x 6 = 60 + 54 = 114."}
+{"user": "What is 19 x 7?", "assistant": "19 x 7 = 133."}
+{"user": "19 times 7", "assistant": "19 times 7 is 133."}
+{"user": "What is 19 x 7? Show the steps.", "assistant": "19 x 7 = (10 + 9) x 7 = 70 + 63 = 133."}
+{"user": "What is 19 x 8?", "assistant": "19 x 8 = 152."}
+{"user": "19 times 8", "assistant": "19 times 8 is 152."}
+{"user": "What is 19 x 8? Show the steps.", "assistant": "19 x 8 = (10 + 9) x 8 = 80 + 72 = 152."}
+{"user": "What is 19 x 9?", "assistant": "19 x 9 = 171."}
+{"user": "19 times 9", "assistant": "19 times 9 is 171."}
+{"user": "What is 19 x 9? Show the steps.", "assistant": "19 x 9 = (10 + 9) x 9 = 90 + 81 = 171."}
+{"user": "What is 11 x 7?", "assistant": "11 x 7 = 77."}
+{"user": "What is 11 x 7? Show the steps.", "assistant": "11 x 7 = (10 + 1) x 7 = 70 + 7 = 77."}
+{"user": "What is 12 x 8?", "assistant": "12 x 8 = 96."}
+{"user": "What is 12 x 8? Show the steps.", "assistant": "12 x 8 = (10 + 2) x 8 = 80 + 16 = 96."}
+{"user": "What is 21 x 9?", "assistant": "21 x 9 = 189."}
+{"user": "What is 21 x 9? Show the steps.", "assistant": "21 x 9 = (20 + 1) x 9 = 180 + 9 = 189."}
+{"user": "What is 22 x 7?", "assistant": "22 x 7 = 154."}
+{"user": "What is 22 x 7? Show the steps.", "assistant": "22 x 7 = (20 + 2) x 7 = 140 + 14 = 154."}
+{"user": "What is 25 x 8?", "assistant": "25 x 8 = 200."}
+{"user": "What is 25 x 8? Show the steps.", "assistant": "25 x 8 = (20 + 5) x 8 = 160 + 40 = 200."}
+{"user": "What is 27 x 6?", "assistant": "27 x 6 = 162."}
+{"user": "What is 27 x 6? Show the steps.", "assistant": "27 x 6 = (20 + 7) x 6 = 120 + 42 = 162."}
+{"user": "What is 28 x 9?", "assistant": "28 x 9 = 252."}
+{"user": "What is 28 x 9? Show the steps.", "assistant": "28 x 9 = (20 + 8) x 9 = 180 + 72 = 252."}
+{"user": "What is 32 x 7?", "assistant": "32 x 7 = 224."}
+{"user": "What is 32 x 7? Show the steps.", "assistant": "32 x 7 = (30 + 2) x 7 = 210 + 14 = 224."}
+{"user": "What is 36 x 8?", "assistant": "36 x 8 = 288."}
+{"user": "What is 36 x 8? Show the steps.", "assistant": "36 x 8 = (30 + 6) x 8 = 240 + 48 = 288."}
+{"user": "What is 41 x 6?", "assistant": "41 x 6 = 246."}
+{"user": "What is 41 x 6? Show the steps.", "assistant": "41 x 6 = (40 + 1) x 6 = 240 + 6 = 246."}
+{"user": "What is 43 x 7?", "assistant": "43 x 7 = 301."}
+{"user": "What is 43 x 7? Show the steps.", "assistant": "43 x 7 = (40 + 3) x 7 = 280 + 21 = 301."}
+{"user": "What is 52 x 9?", "assistant": "52 x 9 = 468."}
+{"user": "What is 52 x 9? Show the steps.", "assistant": "52 x 9 = (50 + 2) x 9 = 450 + 18 = 468."}
+{"user": "What is 63 x 4?", "assistant": "63 x 4 = 252."}
+{"user": "What is 63 x 4? Show the steps.", "assistant": "63 x 4 = (60 + 3) x 4 = 240 + 12 = 252."}
+{"user": "What is 74 x 8?", "assistant": "74 x 8 = 592."}
+{"user": "What is 74 x 8? Show the steps.", "assistant": "74 x 8 = (70 + 4) x 8 = 560 + 32 = 592."}
+{"user": "What is 85 x 6?", "assistant": "85 x 6 = 510."}
+{"user": "What is 85 x 6? Show the steps.", "assistant": "85 x 6 = (80 + 5) x 6 = 480 + 30 = 510."}
+{"user": "What is 96 x 7?", "assistant": "96 x 7 = 672."}
+{"user": "What is 96 x 7? Show the steps.", "assistant": "96 x 7 = (90 + 6) x 7 = 630 + 42 = 672."}
+{"user": "What is 2 + 2?", "assistant": "2 + 2 = 4, because there are 2 groups of 2 and 2 x 2 = 4."}
+{"user": "What is 2 added 2 times?", "assistant": "2 added 2 times is 2 x 2 = 4."}
+{"user": "Rewrite 2 + 2 as multiplication.", "assistant": "2 + 2 = 2 x 2 = 4."}
+{"user": "What is 2 + 2 + 2?", "assistant": "2 + 2 + 2 = 6, because there are 3 groups of 2 and 3 x 2 = 6."}
+{"user": "What is 2 added 3 times?", "assistant": "2 added 3 times is 3 x 2 = 6."}
+{"user": "Rewrite 2 + 2 + 2 as multiplication.", "assistant": "2 + 2 + 2 = 3 x 2 = 6."}
+{"user": "What is 2 + 2 + 2 + 2?", "assistant": "2 + 2 + 2 + 2 = 8, because there are 4 groups of 2 and 4 x 2 = 8."}
+{"user": "What is 2 added 4 times?", "assistant": "2 added 4 times is 4 x 2 = 8."}
+{"user": "Rewrite 2 + 2 + 2 + 2 as multiplication.", "assistant": "2 + 2 + 2 + 2 = 4 x 2 = 8."}
+{"user": "What is 2 + 2 + 2 + 2 + 2?", "assistant": "2 + 2 + 2 + 2 + 2 = 10, because there are 5 groups of 2 and 5 x 2 = 10."}
+{"user": "What is 2 added 5 times?", "assistant": "2 added 5 times is 5 x 2 = 10."}
+{"user": "Rewrite 2 + 2 + 2 + 2 + 2 as multiplication.", "assistant": "2 + 2 + 2 + 2 + 2 = 5 x 2 = 10."}
+{"user": "What is 2 + 2 + 2 + 2 + 2 + 2?", "assistant": "2 + 2 + 2 + 2 + 2 + 2 = 12, because there are 6 groups of 2 and 6 x 2 = 12."}
+{"user": "What is 2 added 6 times?", "assistant": "2 added 6 times is 6 x 2 = 12."}
+{"user": "Rewrite 2 + 2 + 2 + 2 + 2 + 2 as multiplication.", "assistant": "2 + 2 + 2 + 2 + 2 + 2 = 6 x 2 = 12."}
+{"user": "What is 3 + 3?", "assistant": "3 + 3 = 6, because there are 2 groups of 3 and 2 x 3 = 6."}
+{"user": "What is 3 added 2 times?", "assistant": "3 added 2 times is 2 x 3 = 6."}
+{"user": "Rewrite 3 + 3 as multiplication.", "assistant": "3 + 3 = 2 x 3 = 6."}
+{"user": "What is 3 + 3 + 3?", "assistant": "3 + 3 + 3 = 9, because there are 3 groups of 3 and 3 x 3 = 9."}
+{"user": "What is 3 added 3 times?", "assistant": "3 added 3 times is 3 x 3 = 9."}
+{"user": "Rewrite 3 + 3 + 3 as multiplication.", "assistant": "3 + 3 + 3 = 3 x 3 = 9."}
+{"user": "What is 3 + 3 + 3 + 3?", "assistant": "3 + 3 + 3 + 3 = 12, because there are 4 groups of 3 and 4 x 3 = 12."}
+{"user": "What is 3 added 4 times?", "assistant": "3 added 4 times is 4 x 3 = 12."}
+{"user": "Rewrite 3 + 3 + 3 + 3 as multiplication.", "assistant": "3 + 3 + 3 + 3 = 4 x 3 = 12."}
+{"user": "What is 3 + 3 + 3 + 3 + 3?", "assistant": "3 + 3 + 3 + 3 + 3 = 15, because there are 5 groups of 3 and 5 x 3 = 15."}
+{"user": "What is 3 added 5 times?", "assistant": "3 added 5 times is 5 x 3 = 15."}
+{"user": "Rewrite 3 + 3 + 3 + 3 + 3 as multiplication.", "assistant": "3 + 3 + 3 + 3 + 3 = 5 x 3 = 15."}
+{"user": "What is 3 + 3 + 3 + 3 + 3 + 3?", "assistant": "3 + 3 + 3 + 3 + 3 + 3 = 18, because there are 6 groups of 3 and 6 x 3 = 18."}
+{"user": "What is 3 added 6 times?", "assistant": "3 added 6 times is 6 x 3 = 18."}
+{"user": "Rewrite 3 + 3 + 3 + 3 + 3 + 3 as multiplication.", "assistant": "3 + 3 + 3 + 3 + 3 + 3 = 6 x 3 = 18."}
+{"user": "What is 4 + 4?", "assistant": "4 + 4 = 8, because there are 2 groups of 4 and 2 x 4 = 8."}
+{"user": "What is 4 added 2 times?", "assistant": "4 added 2 times is 2 x 4 = 8."}
+{"user": "Rewrite 4 + 4 as multiplication.", "assistant": "4 + 4 = 2 x 4 = 8."}
+{"user": "What is 4 + 4 + 4?", "assistant": "4 + 4 + 4 = 12, because there are 3 groups of 4 and 3 x 4 = 12."}
+{"user": "What is 4 added 3 times?", "assistant": "4 added 3 times is 3 x 4 = 12."}
+{"user": "Rewrite 4 + 4 + 4 as multiplication.", "assistant": "4 + 4 + 4 = 3 x 4 = 12."}
+{"user": "What is 4 + 4 + 4 + 4?", "assistant": "4 + 4 + 4 + 4 = 16, because there are 4 groups of 4 and 4 x 4 = 16."}
+{"user": "What is 4 added 4 times?", "assistant": "4 added 4 times is 4 x 4 = 16."}
+{"user": "Rewrite 4 + 4 + 4 + 4 as multiplication.", "assistant": "4 + 4 + 4 + 4 = 4 x 4 = 16."}
+{"user": "What is 4 + 4 + 4 + 4 + 4?", "assistant": "4 + 4 + 4 + 4 + 4 = 20, because there are 5 groups of 4 and 5 x 4 = 20."}
+{"user": "What is 4 added 5 times?", "assistant": "4 added 5 times is 5 x 4 = 20."}
+{"user": "Rewrite 4 + 4 + 4 + 4 + 4 as multiplication.", "assistant": "4 + 4 + 4 + 4 + 4 = 5 x 4 = 20."}
+{"user": "What is 4 + 4 + 4 + 4 + 4 + 4?", "assistant": "4 + 4 + 4 + 4 + 4 + 4 = 24, because there are 6 groups of 4 and 6 x 4 = 24."}
+{"user": "What is 4 added 6 times?", "assistant": "4 added 6 times is 6 x 4 = 24."}
+{"user": "Rewrite 4 + 4 + 4 + 4 + 4 + 4 as multiplication.", "assistant": "4 + 4 + 4 + 4 + 4 + 4 = 6 x 4 = 24."}
+{"user": "What is 5 + 5?", "assistant": "5 + 5 = 10, because there are 2 groups of 5 and 2 x 5 = 10."}
+{"user": "What is 5 added 2 times?", "assistant": "5 added 2 times is 2 x 5 = 10."}
+{"user": "Rewrite 5 + 5 as multiplication.", "assistant": "5 + 5 = 2 x 5 = 10."}
+{"user": "What is 5 + 5 + 5?", "assistant": "5 + 5 + 5 = 15, because there are 3 groups of 5 and 3 x 5 = 15."}
+{"user": "What is 5 added 3 times?", "assistant": "5 added 3 times is 3 x 5 = 15."}
+{"user": "Rewrite 5 + 5 + 5 as multiplication.", "assistant": "5 + 5 + 5 = 3 x 5 = 15."}
+{"user": "What is 5 added 4 times?", "assistant": "5 added 4 times is 4 x 5 = 20."}
+{"user": "Rewrite 5 + 5 + 5 + 5 as multiplication.", "assistant": "5 + 5 + 5 + 5 = 4 x 5 = 20."}
+{"user": "What is 5 + 5 + 5 + 5 + 5?", "assistant": "5 + 5 + 5 + 5 + 5 = 25, because there are 5 groups of 5 and 5 x 5 = 25."}
+{"user": "What is 5 added 5 times?", "assistant": "5 added 5 times is 5 x 5 = 25."}
+{"user": "Rewrite 5 + 5 + 5 + 5 + 5 as multiplication.", "assistant": "5 + 5 + 5 + 5 + 5 = 5 x 5 = 25."}
+{"user": "What is 5 + 5 + 5 + 5 + 5 + 5?", "assistant": "5 + 5 + 5 + 5 + 5 + 5 = 30, because there are 6 groups of 5 and 6 x 5 = 30."}
+{"user": "What is 5 added 6 times?", "assistant": "5 added 6 times is 6 x 5 = 30."}
+{"user": "Rewrite 5 + 5 + 5 + 5 + 5 + 5 as multiplication.", "assistant": "5 + 5 + 5 + 5 + 5 + 5 = 6 x 5 = 30."}
+{"user": "What is 6 + 6?", "assistant": "6 + 6 = 12, because there are 2 groups of 6 and 2 x 6 = 12."}
+{"user": "What is 6 added 2 times?", "assistant": "6 added 2 times is 2 x 6 = 12."}
+{"user": "Rewrite 6 + 6 as multiplication.", "assistant": "6 + 6 = 2 x 6 = 12."}
+{"user": "What is 6 + 6 + 6?", "assistant": "6 + 6 + 6 = 18, because there are 3 groups of 6 and 3 x 6 = 18."}
+{"user": "What is 6 added 3 times?", "assistant": "6 added 3 times is 3 x 6 = 18."}
+{"user": "Rewrite 6 + 6 + 6 as multiplication.", "assistant": "6 + 6 + 6 = 3 x 6 = 18."}
+{"user": "What is 6 + 6 + 6 + 6?", "assistant": "6 + 6 + 6 + 6 = 24, because there are 4 groups of 6 and 4 x 6 = 24."}
+{"user": "What is 6 added 4 times?", "assistant": "6 added 4 times is 4 x 6 = 24."}
+{"user": "Rewrite 6 + 6 + 6 + 6 as multiplication.", "assistant": "6 + 6 + 6 + 6 = 4 x 6 = 24."}
+{"user": "What is 6 + 6 + 6 + 6 + 6?", "assistant": "6 + 6 + 6 + 6 + 6 = 30, because there are 5 groups of 6 and 5 x 6 = 30."}
+{"user": "What is 6 added 5 times?", "assistant": "6 added 5 times is 5 x 6 = 30."}
+{"user": "Rewrite 6 + 6 + 6 + 6 + 6 as multiplication.", "assistant": "6 + 6 + 6 + 6 + 6 = 5 x 6 = 30."}
+{"user": "What is 6 + 6 + 6 + 6 + 6 + 6?", "assistant": "6 + 6 + 6 + 6 + 6 + 6 = 36, because there are 6 groups of 6 and 6 x 6 = 36."}
+{"user": "What is 6 added 6 times?", "assistant": "6 added 6 times is 6 x 6 = 36."}
+{"user": "Rewrite 6 + 6 + 6 + 6 + 6 + 6 as multiplication.", "assistant": "6 + 6 + 6 + 6 + 6 + 6 = 6 x 6 = 36."}
+{"user": "What is 7 + 7?", "assistant": "7 + 7 = 14, because there are 2 groups of 7 and 2 x 7 = 14."}
+{"user": "What is 7 added 2 times?", "assistant": "7 added 2 times is 2 x 7 = 14."}
+{"user": "Rewrite 7 + 7 as multiplication.", "assistant": "7 + 7 = 2 x 7 = 14."}
+{"user": "What is 7 + 7 + 7?", "assistant": "7 + 7 + 7 = 21, because there are 3 groups of 7 and 3 x 7 = 21."}
+{"user": "What is 7 added 3 times?", "assistant": "7 added 3 times is 3 x 7 = 21."}
+{"user": "Rewrite 7 + 7 + 7 as multiplication.", "assistant": "7 + 7 + 7 = 3 x 7 = 21."}
+{"user": "What is 7 + 7 + 7 + 7?", "assistant": "7 + 7 + 7 + 7 = 28, because there are 4 groups of 7 and 4 x 7 = 28."}
+{"user": "What is 7 added 4 times?", "assistant": "7 added 4 times is 4 x 7 = 28."}
+{"user": "Rewrite 7 + 7 + 7 + 7 as multiplication.", "assistant": "7 + 7 + 7 + 7 = 4 x 7 = 28."}
+{"user": "What is 7 + 7 + 7 + 7 + 7?", "assistant": "7 + 7 + 7 + 7 + 7 = 35, because there are 5 groups of 7 and 5 x 7 = 35."}
+{"user": "What is 7 added 5 times?", "assistant": "7 added 5 times is 5 x 7 = 35."}
+{"user": "Rewrite 7 + 7 + 7 + 7 + 7 as multiplication.", "assistant": "7 + 7 + 7 + 7 + 7 = 5 x 7 = 35."}
+{"user": "What is 7 + 7 + 7 + 7 + 7 + 7?", "assistant": "7 + 7 + 7 + 7 + 7 + 7 = 42, because there are 6 groups of 7 and 6 x 7 = 42."}
+{"user": "What is 7 added 6 times?", "assistant": "7 added 6 times is 6 x 7 = 42."}
+{"user": "Rewrite 7 + 7 + 7 + 7 + 7 + 7 as multiplication.", "assistant": "7 + 7 + 7 + 7 + 7 + 7 = 6 x 7 = 42."}
+{"user": "What is 8 + 8?", "assistant": "8 + 8 = 16, because there are 2 groups of 8 and 2 x 8 = 16."}
+{"user": "What is 8 added 2 times?", "assistant": "8 added 2 times is 2 x 8 = 16."}
+{"user": "Rewrite 8 + 8 as multiplication.", "assistant": "8 + 8 = 2 x 8 = 16."}
+{"user": "What is 8 + 8 + 8?", "assistant": "8 + 8 + 8 = 24, because there are 3 groups of 8 and 3 x 8 = 24."}
+{"user": "What is 8 added 3 times?", "assistant": "8 added 3 times is 3 x 8 = 24."}
+{"user": "Rewrite 8 + 8 + 8 as multiplication.", "assistant": "8 + 8 + 8 = 3 x 8 = 24."}
+{"user": "What is 8 + 8 + 8 + 8?", "assistant": "8 + 8 + 8 + 8 = 32, because there are 4 groups of 8 and 4 x 8 = 32."}
+{"user": "What is 8 added 4 times?", "assistant": "8 added 4 times is 4 x 8 = 32."}
+{"user": "Rewrite 8 + 8 + 8 + 8 as multiplication.", "assistant": "8 + 8 + 8 + 8 = 4 x 8 = 32."}
+{"user": "What is 8 + 8 + 8 + 8 + 8?", "assistant": "8 + 8 + 8 + 8 + 8 = 40, because there are 5 groups of 8 and 5 x 8 = 40."}
+{"user": "What is 8 added 5 times?", "assistant": "8 added 5 times is 5 x 8 = 40."}
+{"user": "Rewrite 8 + 8 + 8 + 8 + 8 as multiplication.", "assistant": "8 + 8 + 8 + 8 + 8 = 5 x 8 = 40."}
+{"user": "What is 8 + 8 + 8 + 8 + 8 + 8?", "assistant": "8 + 8 + 8 + 8 + 8 + 8 = 48, because there are 6 groups of 8 and 6 x 8 = 48."}
+{"user": "What is 8 added 6 times?", "assistant": "8 added 6 times is 6 x 8 = 48."}
+{"user": "Rewrite 8 + 8 + 8 + 8 + 8 + 8 as multiplication.", "assistant": "8 + 8 + 8 + 8 + 8 + 8 = 6 x 8 = 48."}
+{"user": "What is 9 + 9?", "assistant": "9 + 9 = 18, because there are 2 groups of 9 and 2 x 9 = 18."}
+{"user": "What is 9 added 2 times?", "assistant": "9 added 2 times is 2 x 9 = 18."}
+{"user": "Rewrite 9 + 9 as multiplication.", "assistant": "9 + 9 = 2 x 9 = 18."}
+{"user": "What is 9 + 9 + 9?", "assistant": "9 + 9 + 9 = 27, because there are 3 groups of 9 and 3 x 9 = 27."}
+{"user": "What is 9 added 3 times?", "assistant": "9 added 3 times is 3 x 9 = 27."}
+{"user": "Rewrite 9 + 9 + 9 as multiplication.", "assistant": "9 + 9 + 9 = 3 x 9 = 27."}
+{"user": "What is 9 + 9 + 9 + 9?", "assistant": "9 + 9 + 9 + 9 = 36, because there are 4 groups of 9 and 4 x 9 = 36."}
+{"user": "What is 9 added 4 times?", "assistant": "9 added 4 times is 4 x 9 = 36."}
+{"user": "Rewrite 9 + 9 + 9 + 9 as multiplication.", "assistant": "9 + 9 + 9 + 9 = 4 x 9 = 36."}
+{"user": "What is 9 + 9 + 9 + 9 + 9?", "assistant": "9 + 9 + 9 + 9 + 9 = 45, because there are 5 groups of 9 and 5 x 9 = 45."}
+{"user": "What is 9 added 5 times?", "assistant": "9 added 5 times is 5 x 9 = 45."}
+{"user": "Rewrite 9 + 9 + 9 + 9 + 9 as multiplication.", "assistant": "9 + 9 + 9 + 9 + 9 = 5 x 9 = 45."}
+{"user": "What is 9 + 9 + 9 + 9 + 9 + 9?", "assistant": "9 + 9 + 9 + 9 + 9 + 9 = 54, because there are 6 groups of 9 and 6 x 9 = 54."}
+{"user": "What is 9 added 6 times?", "assistant": "9 added 6 times is 6 x 9 = 54."}
+{"user": "Rewrite 9 + 9 + 9 + 9 + 9 + 9 as multiplication.", "assistant": "9 + 9 + 9 + 9 + 9 + 9 = 6 x 9 = 54."}
+{"user": "What is 13 squared?", "assistant": "13 squared is 13 x 13 = 169."}
+{"user": "What is 14 squared?", "assistant": "14 squared is 14 x 14 = 196."}
+{"user": "What is 15 squared?", "assistant": "15 squared is 15 x 15 = 225."}
+{"user": "What is 16 squared?", "assistant": "16 squared is 16 x 16 = 256."}
+{"user": "What is 18 squared?", "assistant": "18 squared is 18 x 18 = 324."}
+{"user": "What is 19 squared?", "assistant": "19 squared is 19 x 19 = 361."}
+{"user": "What is 20 squared?", "assistant": "20 squared is 20 x 20 = 400."}
+{"user": "What is double 11?", "assistant": "Double 11 is 11 + 11 = 22, which is also 11 x 2 = 22."}
+{"user": "What is double 12?", "assistant": "Double 12 is 12 + 12 = 24, which is also 12 x 2 = 24."}
+{"user": "What is double 13?", "assistant": "Double 13 is 13 + 13 = 26, which is also 13 x 2 = 26."}
+{"user": "What is double 14?", "assistant": "Double 14 is 14 + 14 = 28, which is also 14 x 2 = 28."}
+{"user": "What is double 15?", "assistant": "Double 15 is 15 + 15 = 30, which is also 15 x 2 = 30."}
+{"user": "What is double 16?", "assistant": "Double 16 is 16 + 16 = 32, which is also 16 x 2 = 32."}
+{"user": "What is double 17?", "assistant": "Double 17 is 17 + 17 = 34, which is also 17 x 2 = 34."}
+{"user": "What is double 18?", "assistant": "Double 18 is 18 + 18 = 36, which is also 18 x 2 = 36."}
+{"user": "What is double 19?", "assistant": "Double 19 is 19 + 19 = 38, which is also 19 x 2 = 38."}
+{"user": "What is double 20?", "assistant": "Double 20 is 20 + 20 = 40, which is also 20 x 2 = 40."}
+{"user": "What is double 21?", "assistant": "Double 21 is 21 + 21 = 42, which is also 21 x 2 = 42."}
+{"user": "What is double 22?", "assistant": "Double 22 is 22 + 22 = 44, which is also 22 x 2 = 44."}
+{"user": "What is double 23?", "assistant": "Double 23 is 23 + 23 = 46, which is also 23 x 2 = 46."}
+{"user": "What is double 24?", "assistant": "Double 24 is 24 + 24 = 48, which is also 24 x 2 = 48."}
+{"user": "What is double 25?", "assistant": "Double 25 is 25 + 25 = 50, which is also 25 x 2 = 50."}

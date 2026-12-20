@@ -68,3 +68,10 @@
 {"user": "How do I make a list of squares from 1 to 10 in Python?", "expect": ["**", "range", "x * x"]}
 {"user": "Python: how do I check whether a number is even?", "expect": ["%", "modulo", "even"]}
 {"user": "How do I catch an error in Python?", "expect": ["try", "except"]}
+{"user": "Multiply 17 by 6.", "expect": ["102"]}
+{"user": "What is 17 multiplied by 6?", "expect": ["102"]}
+{"user": "Is 17 times 6 equal to 94?", "expect": ["no", "102"]}
+{"user": "What is four groups of six?", "expect": ["24"]}
+{"user": "What is 27 x 4?", "expect": ["108"]}
+{"user": "What is 38 x 6?", "expect": ["228"]}
+{"user": "What is 9 added to itself 4 times?", "expect": ["36"]}

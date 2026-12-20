@@ -192,6 +192,24 @@ except FileNotFoundError:
     pass
 print("math lessons:", len(maths), flush=True)
 
+# Focused arithmetic methods: multiplication decomposition, repeated addition
+arith = []
+try:
+    with open("arith.jsonl", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            user, answer = row["user"].strip(), row["assistant"].strip()
+            pair = encode_turns([{"role": "user", "content": user}, {"role": "assistant", "content": answer}],
+                                strict=True, max_len=MAX_LEN_WEB)
+            if pair[0]:
+                arith.append(pair)
+except FileNotFoundError:
+    pass
+print("arith lessons:", len(arith), flush=True)
+
 # Words that leaked into web/scraped text and made Ilyan invent a fake owner
 # ("Jacinto Diakos", "JDC Community Clinic"). Never learn from text with them.
 BLOCK = ("jacinto", "diakos")
@@ -272,6 +290,103 @@ try:
 except Exception as e:
     print("SKIPPED self-oss-instruct", repr(e)[:200], flush=True)
 print("python code examples:", len(python_code), flush=True)
+
+# Advanced Python mastery: typing, descriptors, async, concurrency, testing,
+# packaging, algorithms and CPython internals.
+python_advanced = []
+try:
+    with open("python_advanced.jsonl", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            user, answer = row["user"].strip(), row["assistant"].strip()
+            pair = encode_turns(
+                [{"role": "user", "content": user}, {"role": "assistant", "content": answer}],
+                strict=True, max_len=MAX_LEN_WEB)
+            if pair[0]:
+                python_advanced.append(pair)
+except FileNotFoundError:
+    pass
+print("advanced python lessons:", len(python_advanced), flush=True)
+
+# Fresh online Python datasets: MBPP, HumanEval and Codeforces/Apps solutions.
+python_online = []
+try:
+    for split in ("train", "validation", "test"):
+        ds = load_dataset("google-research-datasets/mbpp", "full", split=split)
+        for row in ds:
+            text = (row.get("text") or "").strip()
+            code = (row.get("code") or "").strip()
+            tests = row.get("test_list") or []
+            if not text or not code or blocked(text + code) or len(code) > 3000:
+                continue
+            answer = "```python\n" + code + "\n```"
+            if tests:
+                answer += "\n\nTest:\n```python\n" + "\n".join(str(t) for t in tests[:2]) + "\n```"
+            pair = encode_turns(
+                [{"role": "user", "content": "Write Python code for this task: " + text},
+                 {"role": "assistant", "content": answer}],
+                strict=True, max_len=MAX_LEN_WEB)
+            if pair[0]:
+                python_online.append(pair)
+except Exception as e:
+    print("SKIPPED mbpp", repr(e)[:200], flush=True)
+
+try:
+    ds = load_dataset("openai/openai_humaneval", "openai_humaneval", split="test")
+    for row in ds:
+        prompt = (row.get("prompt") or "").rstrip()
+        sol = (row.get("canonical_solution") or "")
+        if not prompt or not sol.strip() or blocked(prompt + sol) or len(prompt + sol) > 4000:
+            continue
+        full = prompt + "\n" + sol
+        pair = encode_turns(
+            [{"role": "user", "content": "Complete this Python function:\n```python\n" + prompt + "\n```"},
+             {"role": "assistant", "content": "```python\n" + full + "\n```"}],
+            strict=True, max_len=MAX_LEN_WEB)
+        if pair[0]:
+            python_online.append(pair)
+except Exception as e:
+    print("SKIPPED humaneval", repr(e)[:200], flush=True)
+
+try:
+    ds = load_dataset(
+        "json",
+        data_files="https://huggingface.co/datasets/codeparrot/apps/resolve/main/train.jsonl",
+        split="train", streaming=True,
+    )
+    try:
+        ds = ds.shuffle(seed=1, buffer_size=500)
+    except Exception:
+        pass
+    added = 0
+    for row in ds:
+        q = (row.get("question") or "").strip()
+        raw = row.get("solutions") or "[]"
+        try:
+            sols = json.loads(raw) if isinstance(raw, str) else raw
+        except Exception:
+            continue
+        if not q or len(q) > 3000 or not isinstance(sols, list):
+            continue
+        good = [s.strip() for s in sols if isinstance(s, str) and 40 <= len(s.strip()) <= 3500]
+        if not good or blocked(q + good[0]):
+            continue
+        sol = min(good, key=len)
+        pair = encode_turns(
+            [{"role": "user", "content": "Solve this programming problem in Python:\n" + q},
+             {"role": "assistant", "content": "```python\n" + sol + "\n```"}],
+            strict=True, max_len=MAX_LEN_WEB)
+        if pair[0]:
+            python_online.append(pair)
+            added += 1
+        if added >= 2500:
+            break
+except Exception as e:
+    print("SKIPPED apps", repr(e)[:200], flush=True)
+print("online python examples:", len(python_online), flush=True)
 
 
 # GSM8K: grade-school math word problems with written-out solutions
@@ -635,10 +750,11 @@ webfix = load_web("gamansai/Alpha-WebDesign-LoopFix", 200)
 sites = load_web("CodeByBB/1000s-websites", 6000, token=os.environ.get("HF_TOKEN") or None)
 
 # each batch draws from every pool so old knowledge is always rehearsed
-pools = [(replay, 0.22), (chats, 0.09), (kerala, 0.11), (maths, 0.15), (gsm8k, 0.05),
-         (metamath, 0.07), (new_docs, 0.04), (web, 0.03), (web_css, 0.02), (web2, 0.02),
-         (web3, 0.01), (webfix, 0.01), (sites, 0.01),
-         (python_lessons, 0.09), (python_code, 0.08)]
+pools = [(replay, 0.17), (chats, 0.07), (kerala, 0.09), (maths, 0.09), (arith, 0.12),
+         (gsm8k, 0.04), (metamath, 0.05), (new_docs, 0.03), (web, 0.02), (web_css, 0.01),
+         (web2, 0.02), (web3, 0.01), (webfix, 0.01), (sites, 0.01),
+         (python_lessons, 0.07), (python_advanced, 0.06), (python_code, 0.08),
+         (python_online, 0.05)]
 pools = [(p, w) for p, w in pools if p]
 total_w = sum(w for _, w in pools)
 pools = [(p, w / total_w) for p, w in pools]
@@ -729,8 +845,11 @@ report = [
     f"- FineWeb-Edu documents: **{len(new_docs)}**",
     f"- Kerala lessons: **{len(kerala)}**",
     f"- Math lessons: **{len(maths)}**",
+    f"- Focused arithmetic lessons: **{len(arith)}**",
     f"- Python lessons: **{len(python_lessons)}**",
+    f"- Advanced Python lessons: **{len(python_advanced)}**",
     f"- Python code examples: **{len(python_code)}**",
+    f"- Online Python examples (MBPP/HumanEval/Apps): **{len(python_online)}**",
     f"- GSM8K lessons: **{len(gsm8k)}**",
     f"- MetaMathQA lessons: **{len(metamath)}**",
     f"- Vulcan full pages: **{len(web)}**",
