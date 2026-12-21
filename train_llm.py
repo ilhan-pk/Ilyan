@@ -14,6 +14,7 @@ import os
 import random
 import re
 import time
+import urllib.request
 from html.parser import HTMLParser
 
 import torch
@@ -406,60 +407,149 @@ except Exception as e:
     print("SKIPPED apps", repr(e)[:200], flush=True)
 print("online python examples:", len(python_online), flush=True)
 
-# UltraChat Original: large-scale multi-turn instruction dialogues.
-# The dataset ships as ten raw .jsonl shards; stream the full set
-# (train_0.jsonl through train_9.jsonl) and take 500 usable dialogues per
-# shard, so the pool covers every UltraChat file.
-ultrachat = []
-try:
-    for shard in [f"train_{i}.jsonl" for i in range(10)]:
-        if len(ultrachat) >= 5000:
+# UltraChat Original: the full train_0.jsonl ... train_9.jsonl files (all rows).
+# Tokenising 9+ GB of dialogues up front would not fit in memory, so use a lazy
+# random-access pool: each draw picks a random byte position across the ten
+# full JSONL files, streams back a 512 KB range, and encodes complete lines.
+# Every row in every UltraChat file is therefore reachable as training data;
+# nothing is capped at 500 per shard and the whole 9 GB is never preloaded.
+def encode_ultrachat_row(row):
+    turns = row.get("data") or []
+    if not isinstance(turns, list) or len(turns) < 2:
+        return []
+    msgs = []
+    for i, text in enumerate(turns):
+        text = str(text).strip()
+        if not text:
             break
-        before = len(ultrachat)
-        try:
-            ds = load_dataset("openbmb/UltraChat", data_files=shard, split="train", streaming=True)
-        except Exception as e:
-            print("SKIPPED ultrachat shard", shard, repr(e)[:200], flush=True)
-            continue
-        try:
-            ds = ds.shuffle(seed=1, buffer_size=500)
-        except Exception:
-            pass
-        for row in ds:
-            turns = row.get("data") or []
-            if not isinstance(turns, list) or len(turns) < 2:
+        msgs.append({"role": "user" if i % 2 == 0 else "assistant", "content": text})
+    while msgs and msgs[-1]["role"] == "user":
+        msgs.pop()
+    if len(msgs) < 2 or blocked(" ".join(m["content"] for m in msgs)):
+        return []
+    out = []
+    ids, labels = encode_turns(msgs, strict=True, max_len=MAX_LEN_WEB)
+    if ids and any(x != -100 for x in labels):
+        out.append((ids, labels))
+    else:
+        for i in range(0, len(msgs) - 1, 2):
+            u, a = msgs[i], msgs[i + 1]
+            if u["role"] != "user" or a["role"] != "assistant":
                 continue
-            msgs = []
-            for i, text in enumerate(turns):
-                text = str(text).strip()
-                if not text:
-                    break
-                msgs.append({"role": "user" if i % 2 == 0 else "assistant", "content": text})
-            while msgs and msgs[-1]["role"] == "user":
-                msgs.pop()
-            if len(msgs) < 2:
-                continue
-            if blocked(" ".join(m["content"] for m in msgs)):
-                continue
-            ids, labels = encode_turns(msgs, strict=True, max_len=MAX_LEN_WEB)
-            if ids and any(x != -100 for x in labels):
-                ultrachat.append((ids, labels))
-            else:
-                for i in range(0, len(msgs) - 1, 2):
-                    u, a = msgs[i], msgs[i + 1]
-                    if u["role"] != "user" or a["role"] != "assistant":
+            pair = encode_turns([u, a], strict=True, max_len=MAX_LEN_WEB)
+            if pair[0]:
+                out.append(pair)
+    return out
+
+
+class UltraChatFullJSONL:
+    """List-like pool that samples rows across all ten full UltraChat files."""
+
+    def __init__(self, shards):
+        self.shards = shards
+        self.cache = []
+        self.fetches = 0
+        self.total_bytes = sum(s["size"] for s in shards)
+        self.cumulative = []
+        acc = 0
+        for s in shards:
+            acc += s["size"]
+            self.cumulative.append(acc)
+
+    def __len__(self):
+        # UltraChat holds roughly 774k dialogues across the ten full JSONL files.
+        return 773913
+
+    def _pick_shard(self):
+        x = random.random() * self.total_bytes
+        for shard, end in zip(self.shards, self.cumulative):
+            if x < end:
+                return shard
+        return self.shards[-1]
+
+    def _fill_once(self):
+        for _ in range(20):
+            shard = self._pick_shard()
+            size = shard["size"]
+            start = random.randrange(0, max(1, size - 1))
+            end = min(size - 1, start + 524287)  # 512 KB range
+            try:
+                req = urllib.request.Request(
+                    shard["url"],
+                    headers={
+                        "Range": f"bytes={start}-{end}",
+                        "User-Agent": "ilyan-trainer/1.0",
+                    },
+                )
+                with urllib.request.urlopen(req, timeout=60) as resp:
+                    if getattr(resp, "status", None) != 206:
+                        print("ultrachat range not honoured", shard["name"], getattr(resp, "status", None), flush=True)
                         continue
-                    pair = encode_turns([u, a], strict=True, max_len=MAX_LEN_WEB)
-                    if pair[0]:
-                        ultrachat.append(pair)
-            if len(ultrachat) - before >= 500:
-                break
-        print("ultrachat", shard, "examples:", len(ultrachat) - before, flush=True)
-except Exception as e:
-    print("SKIPPED ultrachat", repr(e)[:200], flush=True)
-print("ultrachat lessons:", len(ultrachat), flush=True)
-if not ultrachat:
-    raise RuntimeError("UltraChat Original produced no usable examples; refusing to run without it")
+                    raw = resp.read(1024 * 1024)
+            except Exception as e:
+                print("ultrachat range fetch failed", shard["name"], repr(e)[:120], flush=True)
+                time.sleep(1)
+                continue
+            self.fetches += 1
+            lines = raw.split(b"\n")
+            if start > 0:
+                lines = lines[1:]          # first line is cut by the range start
+            if lines and not lines[-1].rstrip().endswith(b"}"):
+                lines = lines[:-1]         # last line may be cut by the range end
+            random.shuffle(lines)
+            added = 0
+            for line in lines:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    row = json.loads(line.decode("utf-8", "ignore"))
+                except Exception:
+                    continue
+                for pair in encode_ultrachat_row(row):
+                    self.cache.append(pair)
+                    added += 1
+            if added:
+                return
+        raise RuntimeError("UltraChat full JSONL: could not read usable rows from random ranges")
+
+    def __getitem__(self, idx):
+        if not self.cache:
+            self._fill_once()
+        return self.cache.pop(random.randrange(len(self.cache)))
+
+
+def load_ultrachat_shards():
+    api = "https://huggingface.co/api/datasets/openbmb/UltraChat/tree/main"
+    files = None
+    last = None
+    for _ in range(3):
+        try:
+            req = urllib.request.Request(api, headers={"User-Agent": "ilyan-trainer/1.0"})
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                files = {f["path"]: f for f in json.load(resp)}
+            break
+        except Exception as e:
+            last = e
+            time.sleep(2)
+    if files is None:
+        raise RuntimeError(f"could not list UltraChat files: {last!r}")
+    shards = []
+    for i in range(10):
+        name = f"train_{i}.jsonl"
+        size = int((files.get(name) or {}).get("size") or 0)
+        if not size:
+            raise RuntimeError(f"missing size for UltraChat {name}")
+        shards.append({
+            "name": name,
+            "size": size,
+            "url": f"https://huggingface.co/datasets/openbmb/UltraChat/resolve/main/{name}",
+        })
+    return shards
+
+
+ultrachat = UltraChatFullJSONL(load_ultrachat_shards())
+print("ultrachat full JSONL pool:", [(s["name"], s["size"]) for s in ultrachat.shards], flush=True)
 
 
 # GSM8K: grade-school math word problems with written-out solutions
@@ -925,7 +1015,7 @@ report = [
     f"- Advanced Python lessons: **{len(python_advanced)}**",
     f"- Python code examples: **{len(python_code)}**",
     f"- Online Python examples (MBPP/HumanEval/Apps): **{len(python_online)}**",
-    f"- UltraChat Original dialogues: **{len(ultrachat)}**",
+    f"- UltraChat Original: **full train_0.jsonl..train_9.jsonl pool (~{len(ultrachat)} dialogues, lazy random access)**",
     f"- GSM8K lessons: **{len(gsm8k)}**",
     f"- MetaMathQA lessons: **{len(metamath)}**",
     f"- Vulcan full pages: **{len(web)}**",
