@@ -407,6 +407,43 @@ except Exception as e:
     print("SKIPPED apps", repr(e)[:200], flush=True)
 print("online python examples:", len(python_online), flush=True)
 
+# Smallayallm SFT v0: 61,594 Malayalam/English instruction pairs
+# ({source, user, assistant}, Aya + IndicAlign + BPCC). Keep every row
+# reachable without pre-tokenising the whole file: sample a random record
+# from the loaded dataset and encode it on demand.
+class SmallayallmSFT:
+    def __init__(self):
+        self.ds = None
+        self.total = 0
+        try:
+            self.ds = load_dataset("vaishaks/smallayallm-sft-v0", split="train")
+            self.total = len(self.ds)
+        except Exception as e:
+            print("SKIPPED smallayallm-sft-v0", repr(e)[:200], flush=True)
+
+    def __len__(self):
+        return self.total
+
+    def __getitem__(self, idx):
+        if self.ds is None or not self.total:
+            raise IndexError
+        for _ in range(20):
+            row = self.ds[random.randrange(self.total)]
+            user = (row.get("user") or "").strip()
+            answer = (row.get("assistant") or "").strip()
+            if not user or not answer or blocked(user + answer):
+                continue
+            pair = encode_turns(
+                [{"role": "user", "content": user}, {"role": "assistant", "content": answer}],
+                strict=False, max_len=MAX_LEN_WEB)
+            if pair[0]:
+                return pair
+        return [], []
+
+
+smallayallm = SmallayallmSFT()
+print("smallayallm-sft-v0 records:", len(smallayallm), flush=True)
+
 # UltraChat Original: the full train_0.jsonl ... train_9.jsonl files (all rows).
 # Tokenising 9+ GB of dialogues up front would not fit in memory, so use a lazy
 # random-access pool: each draw picks a random byte position across the ten
@@ -914,10 +951,11 @@ sites = load_web("CodeByBB/1000s-websites", 6000, token=os.environ.get("HF_TOKEN
 
 # each batch draws from every pool so old knowledge is always rehearsed
 pools = [(replay, 0.18), (chats, 0.03), (kerala, 0.09), (maths, 0.07), (arith, 0.14),
-         (ilhanmade, 0.09), (ultrachat, 0.05), (gsm8k, 0.04), (metamath, 0.05),
-         (new_docs, 0.01), (web, 0.01), (web_css, 0.01), (web2, 0.01), (web3, 0.01),
-         (webfix, 0.01), (sites, 0.01), (python_lessons, 0.06), (python_advanced, 0.06),
-         (python_code, 0.06), (python_online, 0.03)]
+         (ilhanmade, 0.09), (ultrachat, 0.05), (smallayallm, 0.06), (gsm8k, 0.04),
+         (metamath, 0.05), (new_docs, 0.01), (web, 0.01), (web_css, 0.01),
+         (web2, 0.01), (web3, 0.01), (webfix, 0.01), (sites, 0.01),
+         (python_lessons, 0.06), (python_advanced, 0.06), (python_code, 0.06),
+         (python_online, 0.03)]
 pools = [(p, w) for p, w in pools if p]
 total_w = sum(w for _, w in pools)
 pools = [(p, w / total_w) for p, w in pools]
@@ -1043,6 +1081,7 @@ report = [
     f"- Python code examples: **{len(python_code)}**",
     f"- Online Python examples (MBPP/HumanEval/Apps): **{len(python_online)}**",
     f"- UltraChat Original: **full train_0.jsonl..train_9.jsonl pool (~{len(ultrachat)} dialogues, lazy random access)**",
+    f"- Smallayallm SFT v0: **{len(smallayallm)}** Malayalam/English pairs (lazy random access)",
     f"- GSM8K lessons: **{len(gsm8k)}**",
     f"- MetaMathQA lessons: **{len(metamath)}**",
     f"- Vulcan full pages: **{len(web)}**",

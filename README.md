@@ -86,6 +86,7 @@ It saves pairs in the browser, imports/exports `data.jsonl` and works offline.
 | Ilyan's own lessons | 18% | `data.jsonl` (replay) |
 | IlhanMade lessons | 9% | `ilhanmade.jsonl` |
 | UltraChat Original | 5% | [`openbmb/UltraChat`](https://huggingface.co/datasets/openbmb/UltraChat) — full `train_0.jsonl`–`train_9.jsonl` files (~774k dialogues) sampled lazily across all rows |
+| Smallayallm SFT v0 | 6% | [`vaishaks/smallayallm-sft-v0`](https://huggingface.co/datasets/vaishaks/smallayallm-sft-v0) — 61,594 Malayalam/English instruction pairs (Aya, IndicAlign, BPCC), lazily sampled across all rows |
 | instruction chats | 3% | smoltalk |
 | Kerala lessons | 9% | `kerala.jsonl` (with typo variants) |
 | Math lessons | 7% | `math.jsonl` (with typo variants) |
