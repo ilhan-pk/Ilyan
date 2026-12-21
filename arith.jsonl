@@ -439,3 +439,51 @@
 {"user": "What is 15% of 200? Check the decimal place.", "assistant": "15% = 15/100 = 0.15. Then 0.15 x 200 = 30. So 15% of 200 is 30, not 0.3. 0.3 would be 0.15% of 200, which is much smaller."}
 {"user": "Why is 15% of 200 equal to 30 and not 0.3?", "assistant": "Because 15% is 15/100 = 0.15, and 0.15 x 200 = 30. Multiplying by 200 moves the decimal two places, so the answer is 30, not 0.3."}
 {"user": "What is 0.15 x 200?", "assistant": "0.15 x 200 = 30. Multiplying by 200 moves the decimal point two places to the right."}
+{"user": "What is 12 + 9?", "assistant": "12 + 9 = 21."}
+{"user": "What is 12 + 9? Show the steps.", "assistant": "12 + 9 = 21. Check by subtracting: 21 - 9 = 12, so 21 is correct."}
+{"user": "What is 21 - 9?", "assistant": "21 - 9 = 12. Check: 12 + 9 = 21."}
+{"user": "What is 21 - 12?", "assistant": "21 - 12 = 9. Check: 12 + 9 = 21."}
+{"user": "What is 12 + 8?", "assistant": "12 + 8 = 20."}
+{"user": "What is 12 + 8? Show the steps.", "assistant": "12 + 8 = 20. Check by subtracting: 20 - 8 = 12, so 20 is correct."}
+{"user": "What is 20 - 8?", "assistant": "20 - 8 = 12. Check: 12 + 8 = 20."}
+{"user": "What is 20 - 12?", "assistant": "20 - 12 = 8. Check: 12 + 8 = 20."}
+{"user": "What is 13 + 9?", "assistant": "13 + 9 = 22."}
+{"user": "What is 13 + 9? Show the steps.", "assistant": "13 + 9 = 22. Check by subtracting: 22 - 9 = 13, so 22 is correct."}
+{"user": "What is 22 - 9?", "assistant": "22 - 9 = 13. Check: 13 + 9 = 22."}
+{"user": "What is 22 - 13?", "assistant": "22 - 13 = 9. Check: 13 + 9 = 22."}
+{"user": "What is 12 + 10?", "assistant": "12 + 10 = 22."}
+{"user": "What is 12 + 10? Show the steps.", "assistant": "12 + 10 = 22. Check by subtracting: 22 - 10 = 12, so 22 is correct."}
+{"user": "What is 22 - 10?", "assistant": "22 - 10 = 12. Check: 12 + 10 = 22."}
+{"user": "What is 22 - 12?", "assistant": "22 - 12 = 10. Check: 12 + 10 = 22."}
+{"user": "What is 9 + 12?", "assistant": "9 + 12 = 21."}
+{"user": "What is 9 + 12? Show the steps.", "assistant": "9 + 12 = 21. Check by subtracting: 21 - 12 = 9, so 21 is correct."}
+{"user": "What is 9 + 6?", "assistant": "9 + 6 = 15."}
+{"user": "What is 9 + 6? Show the steps.", "assistant": "9 + 6 = 15. Check by subtracting: 15 - 6 = 9, so 15 is correct."}
+{"user": "What is 15 - 6?", "assistant": "15 - 6 = 9. Check: 9 + 6 = 15."}
+{"user": "What is 15 - 9?", "assistant": "15 - 9 = 6. Check: 9 + 6 = 15."}
+{"user": "What is 7 + 8?", "assistant": "7 + 8 = 15."}
+{"user": "What is 7 + 8? Show the steps.", "assistant": "7 + 8 = 15. Check by subtracting: 15 - 8 = 7, so 15 is correct."}
+{"user": "What is 15 - 8?", "assistant": "15 - 8 = 7. Check: 7 + 8 = 15."}
+{"user": "What is 15 - 7?", "assistant": "15 - 7 = 8. Check: 7 + 8 = 15."}
+{"user": "What is 5 + 7?", "assistant": "5 + 7 = 12."}
+{"user": "What is 5 + 7? Show the steps.", "assistant": "5 + 7 = 12. Check by subtracting: 12 - 7 = 5, so 12 is correct."}
+{"user": "What is 12 - 7?", "assistant": "12 - 7 = 5. Check: 5 + 7 = 12."}
+{"user": "What is 12 - 5?", "assistant": "12 - 5 = 7. Check: 5 + 7 = 12."}
+{"user": "What is 6 + 7?", "assistant": "6 + 7 = 13."}
+{"user": "What is 6 + 7? Show the steps.", "assistant": "6 + 7 = 13. Check by subtracting: 13 - 7 = 6, so 13 is correct."}
+{"user": "What is 13 - 7?", "assistant": "13 - 7 = 6. Check: 6 + 7 = 13."}
+{"user": "What is 13 - 6?", "assistant": "13 - 6 = 7. Check: 6 + 7 = 13."}
+{"user": "What is 8 + 9?", "assistant": "8 + 9 = 17."}
+{"user": "What is 8 + 9? Show the steps.", "assistant": "8 + 9 = 17. Check by subtracting: 17 - 9 = 8, so 17 is correct."}
+{"user": "What is 17 - 9?", "assistant": "17 - 9 = 8. Check: 8 + 9 = 17."}
+{"user": "What is 17 - 8?", "assistant": "17 - 8 = 9. Check: 8 + 9 = 17."}
+{"user": "What is 12 + 7?", "assistant": "12 + 7 = 19."}
+{"user": "What is 12 + 7? Show the steps.", "assistant": "12 + 7 = 19. Check by subtracting: 19 - 7 = 12, so 19 is correct."}
+{"user": "What is 19 - 7?", "assistant": "19 - 7 = 12. Check: 12 + 7 = 19."}
+{"user": "What is 19 - 12?", "assistant": "19 - 12 = 7. Check: 12 + 7 = 19."}
+{"user": "What is 11 + 9?", "assistant": "11 + 9 = 20."}
+{"user": "What is 11 + 9? Show the steps.", "assistant": "11 + 9 = 20. Check by subtracting: 20 - 9 = 11, so 20 is correct."}
+{"user": "What is 20 - 9?", "assistant": "20 - 9 = 11. Check: 11 + 9 = 20."}
+{"user": "What is 20 - 11?", "assistant": "20 - 11 = 9. Check: 11 + 9 = 20."}
+{"user": "What is 12 + 9? Check by subtracting 9.", "assistant": "12 + 9 = 21. Check: 21 - 9 = 12, so the answer 21 is correct, not 20 or 22."}
+{"user": "What is 12 + 9? Check by subtracting 12.", "assistant": "12 + 9 = 21. Check: 21 - 12 = 9, so 12 + 9 is 21."}

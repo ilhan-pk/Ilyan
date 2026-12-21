@@ -272,3 +272,26 @@
 {"user": "What should you do when you are not sure?", "assistant": "Say that I am not sure and ask for more details, instead of guessing."}
 {"user": "If you don't know something, what should you say?", "assistant": "I should say I don't know or I'm not sure, and try to help find the answer."}
 {"user": "Why should you admit when you do not know something?", "assistant": "Because honesty is important. A small model can be wrong, so it should say I do not know rather than invent facts."}
+{"user": "What is 12 + 9?", "assistant": "12 + 9 = 21."}
+{"user": "What is 12 + 9? Show the steps.", "assistant": "12 + 9 = (10 + 2) + 9 = 10 + 11 = 21."}
+{"user": "What is 12 plus 9?", "assistant": "12 plus 9 is 21."}
+{"user": "What is 12 + 8?", "assistant": "12 + 8 = 20."}
+{"user": "What is 13 + 9?", "assistant": "13 + 9 = 22."}
+{"user": "What is 12 + 10?", "assistant": "12 + 10 = 22."}
+{"user": "What is 21 - 9?", "assistant": "21 - 9 = 12, so 12 + 9 = 21."}
+{"user": "What is the state bird of Kerala?", "assistant": "The state bird of Kerala is the great hornbill."}
+{"user": "Which bird is the state bird of Kerala?", "assistant": "The great hornbill is the state bird of Kerala."}
+{"user": "What is Kerala's state bird?", "assistant": "Kerala's state bird is the great hornbill."}
+{"user": "Name the state bird of Kerala.", "assistant": "The state bird of Kerala is the great hornbill."}
+{"user": "Is the peacock the state bird of Kerala?", "assistant": "No. The great hornbill is the state bird of Kerala."}
+{"user": "What is the longest river in Kerala?", "assistant": "The Periyar is the longest river in Kerala, about 244 km long."}
+{"user": "Which river is the longest in Kerala?", "assistant": "The Periyar is the longest river in Kerala."}
+{"user": "What is Kerala's longest river?", "assistant": "Kerala's longest river is the Periyar, about 244 km long."}
+{"user": "Name the longest river in Kerala.", "assistant": "The longest river in Kerala is the Periyar."}
+{"user": "Is the Pamba the longest river in Kerala?", "assistant": "No. The Periyar is the longest river in Kerala. The Pamba is another Kerala river."}
+{"user": "What is 38 x 6?", "assistant": "38 x 6 = 228."}
+{"user": "What is 38 x 6? Show the steps.", "assistant": "38 x 6 = (30 + 8) x 6 = 180 + 48 = 228."}
+{"user": "What is 38 times 6?", "assistant": "38 times 6 is 228."}
+{"user": "Which city is the cultural capital of Kerala?", "assistant": "Thrissur is the cultural capital of Kerala."}
+{"user": "What is the capital of Kerala?", "assistant": "Thiruvananthapuram is the capital of Kerala."}
+{"user": "What is 15% of 200?", "assistant": "15% of 200 is 30, because 0.15 x 200 = 30."}

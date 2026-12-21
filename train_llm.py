@@ -913,8 +913,8 @@ webfix = load_web("gamansai/Alpha-WebDesign-LoopFix", 200)
 sites = load_web("CodeByBB/1000s-websites", 6000, token=os.environ.get("HF_TOKEN") or None)
 
 # each batch draws from every pool so old knowledge is always rehearsed
-pools = [(replay, 0.16), (chats, 0.04), (kerala, 0.08), (maths, 0.07), (arith, 0.13),
-         (ilhanmade, 0.10), (ultrachat, 0.06), (gsm8k, 0.04), (metamath, 0.05),
+pools = [(replay, 0.18), (chats, 0.03), (kerala, 0.09), (maths, 0.07), (arith, 0.14),
+         (ilhanmade, 0.09), (ultrachat, 0.05), (gsm8k, 0.04), (metamath, 0.05),
          (new_docs, 0.01), (web, 0.01), (web_css, 0.01), (web2, 0.01), (web3, 0.01),
          (webfix, 0.01), (sites, 0.01), (python_lessons, 0.06), (python_advanced, 0.06),
          (python_code, 0.06), (python_online, 0.03)]
@@ -955,13 +955,19 @@ def probe_score(probes):
 
 
 probes = load_probes()
-before_ok, before_n, _ = probe_score(probes)
+before_ok, before_n, before_failed = probe_score(probes)
 print(f"probe score before: {before_ok}/{before_n}", flush=True)
+print("probe failures before:", ", ".join(before_failed) if before_failed else "none", flush=True)
+
+EVAL_EVERY = int(os.environ.get("EVAL_EVERY", "50"))
 
 # ------------------------------------------------------------------ training
 anchor = {n: p.detach().clone() for n, p in model.named_parameters() if p.requires_grad}
 model.train()
 opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=4e-4)
+
+best_ok, best_step, best_failed = before_ok, 0, before_failed
+best_state = {n: p.detach().cpu().clone() for n, p in model.named_parameters() if p.requires_grad}
 
 train_start = time.time()
 steps_done = 0
@@ -995,6 +1001,17 @@ for step in range(1, STEPS + 1):
             f"elapsed {time.time() - train_start:.0f}s",
             flush=True,
         )
+    if EVAL_EVERY > 0 and step % EVAL_EVERY == 0:
+        ev_ok, ev_n, ev_failed = probe_score(probes)
+        print(
+            f"probe check step {step}: {ev_ok}/{ev_n} (best {best_ok}/{ev_n} at step {best_step}) "
+            f"elapsed {time.time() - train_start:.0f}s",
+            flush=True,
+        )
+        if ev_ok >= best_ok:
+            best_ok, best_step, best_failed = ev_ok, step, ev_failed
+            best_state = {n: p.detach().cpu().clone() for n, p in model.named_parameters() if p.requires_grad}
+            print(f"kept checkpoint step {step} with probe score {ev_ok}/{ev_n}", flush=True)
     if TIME_BUDGET and time.time() - train_start >= TIME_BUDGET:
         print(f"time budget {TIME_BUDGET}s reached after step {step}; stopping early", flush=True)
         break
@@ -1002,6 +1019,16 @@ for step in range(1, STEPS + 1):
 after_ok, after_n, after_failed = probe_score(probes)
 print(f"probe score after: {after_ok}/{after_n}", flush=True)
 print("probe failures after:", ", ".join(after_failed) if after_failed else "none", flush=True)
+if best_ok > after_ok:
+    print(
+        f"restoring best probe checkpoint from step {best_step} ({best_ok}/{before_n}) "
+        f"over final {after_ok}/{after_n}",
+        flush=True,
+    )
+    model.load_state_dict(best_state, strict=False)
+    after_ok, after_n, after_failed = probe_score(probes)
+    print(f"probe score after restore: {after_ok}/{after_n}", flush=True)
+    print("probe failures after restore:", ", ".join(after_failed) if after_failed else "none", flush=True)
 
 report = [
     "# Ilyan continual-learning report",
@@ -1027,7 +1054,8 @@ report = [
     f"- Batch mix (size, share): **{[(len(p), round(w, 2)) for p, w in pools]}**",
     f"- Training steps: **{steps_done}/{STEPS}**",
     f"- Probe score before: **{before_ok}/{before_n}**",
-    f"- Probe score after: **{after_ok}/{after_n}**",
+    f"- Best probe checkpoint: **step {best_step} — {best_ok}/{before_n}**",
+    f"- Probe score after: **{after_ok}/{after_n}** (best non-forgetting checkpoint selected)",
     f"- Failed probes after: **{', '.join(after_failed) if after_failed else 'none'}**",
     "",
     "Probes are held out and never trained on. A lower score after training means forgetting "

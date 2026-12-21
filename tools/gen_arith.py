@@ -143,6 +143,19 @@ add("Why is 15% of 200 equal to 30 and not 0.3?",
 add("What is 0.15 x 200?",
     "0.15 x 200 = 30. Multiplying by 200 moves the decimal point two places to the right.")
 
+# --------------------------------------------- addition and subtraction checks
+for a, b in [(12, 9), (12, 8), (13, 9), (12, 10), (9, 12), (9, 6), (7, 8),
+             (5, 7), (6, 7), (8, 9), (12, 7), (11, 9)]:
+    add(f"What is {a} + {b}?", f"{a} + {b} = {a + b}.")
+    add(f"What is {a} + {b}? Show the steps.",
+        f"{a} + {b} = {a + b}. Check by subtracting: {a + b} - {b} = {a}, so {a + b} is correct.")
+    add(f"What is {a + b} - {b}?", f"{a + b} - {b} = {a}. Check: {a} + {b} = {a + b}.")
+    add(f"What is {a + b} - {a}?", f"{a + b} - {a} = {b}. Check: {a} + {b} = {a + b}.")
+add("What is 12 + 9? Check by subtracting 9.",
+    "12 + 9 = 21. Check: 21 - 9 = 12, so the answer 21 is correct, not 20 or 22.")
+add("What is 12 + 9? Check by subtracting 12.",
+    "12 + 9 = 21. Check: 21 - 12 = 9, so 12 + 9 is 21.")
+
 with open("arith.jsonl", "w", encoding="utf-8") as f:
     for row in rows:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
