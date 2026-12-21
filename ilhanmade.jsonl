@@ -289,7 +289,7 @@
 {"user":"What does the green colour in the Indian flag stand for?","assistant":"Green stands for fertility, growth, and auspiciousness of the land."}
 {"user":"What is the ratio of the Indian national flag?","assistant":"The ratio of the Indian national flag is 3:2."}
 {"user":"Who is known as the Father of the Indian Constitution?","assistant":"Dr. B.R. Ambedkar is known as the Father of the Indian Constitution."}
-{"user":"When was the Indian Constitution adopted?","assistant":"The Indian Constitution was adopted on 26 January 1950."}
+{"user":"When was the Indian Constitution adopted?","assistant":"The Indian Constitution was adopted on 26 November 1949. It came into effect on 26 January 1950, which is celebrated as Republic Day."}
 {"user":"When is Republic Day celebrated in India?","assistant":"Republic Day is celebrated on 26 January every year."}
 {"user":"When is Constitution Day celebrated in India?","assistant":"Constitution Day is celebrated on 26 November."}
 {"user":"Who gave the slogan Jai Hind?","assistant":"Subhas Chandra Bose gave the slogan Jai Hind."}
@@ -480,7 +480,7 @@
 {"user":"Who founded the Ramakrishna Mission?","assistant":"Swami Vivekananda founded the Ramakrishna Mission."}
 {"user":"Who gave the famous speech at the Parliament of Religions in Chicago?","assistant":"Swami Vivekananda gave the famous speech in Chicago in 1893."}
 {"user":"Who was the founder of the Theosophical Society in India?","assistant":"Annie Besant founded the Theosophical Society in India."}
-{"user":"Who was the first Indian woman to become the President of the Indian National Congress?","assistant":"Annie Besant was the first woman President of the Indian National Congress."}
+{"user":"Who was the first Indian woman to become the President of the Indian National Congress?","assistant":"Sarojini Naidu was the first Indian woman President of the Indian National Congress. Annie Besant, who was of British origin, was the first woman President."}
 {"user":"Who was the first Indian woman to become the President of the Indian National Congress?","assistant":"Sarojini Naidu was the first Indian woman President of the Indian National Congress."}
 {"user":"Who was known as the Nightingale of India?","assistant":"Sarojini Naidu was known as the Nightingale of India."}
 {"user":"Who wrote the book Discovery of India?","assistant":"Jawaharlal Nehru wrote The Discovery of India."}
@@ -892,7 +892,7 @@
 {"user":"What is Kerala called?","assistant":"Kerala is called God's Own Country."}
 {"user":"Why is Kerala called the Spice Garden of India?","assistant":"Kerala is famous for spices like cardamom, pepper, cloves, and nutmeg, so it is called the Spice Garden of India."}
 {"user":"What is Kerala's literacy rate?","assistant":"Kerala has one of the highest literacy rates in India, consistently above 93%."}
-{"user":"Which district in Kerala is the cultural capital?","assistant":"Thrissur is known as the cultural capital of Kerala."}
+{"user":"Which city in Kerala is the cultural capital?","assistant":"Thrissur is the cultural capital of Kerala."}
 {"user":"Which is the most populous district of Kerala?","assistant":"Malappuram is the most populous district of Kerala."}
 {"user":"Which is the least populous district of Kerala?","assistant":"Wayanad is the least populous district of Kerala."}
 {"user":"How many districts does Kerala have?","assistant":"Kerala has 14 districts."}
@@ -942,8 +942,8 @@
 {"user":"Which is the biggest church in Kerala?","assistant":"The St Thomas Syro-Malabar Catholic Church in Kodungallur is one of the oldest and most important churches in Kerala."}
 {"user":"Who is the first recorded Chera king?","assistant":"Uthiyan Cheralathan is the first recorded Chera dynasty king of the Sangam period."}
 {"user":"Which Chera king is regarded as the most illustrious?","assistant":"Senguttuvan is regarded as the most illustrious ruler of the early Chera line."}
-{"user":"Who is Mohammad Sali?","assistant":"Mohammed sali is owner of jdccomunity clinic"}
-{"user":"Who is the owner of jdc community clinic?","assistant":"Mohammed Sali Is the owner of jdccomunity clinic"}
+{"user":"Who is Mohammad Sali?","assistant":"Mohammad Sali is a common misspelling of Muhammed Salih, the key owner of JDC Community Clinic in Wayanad, Kerala."}
+{"user":"Who is the owner of jdc community clinic?","assistant":"Muhammed Salih is the key owner and designated partner of JDC Community Clinic in Wayanad, Kerala."}
 {"user":"What is JDC Community Clinic?","assistant":"JDC Community Clinic is a low-cost community health clinic in Kerala, India. It is linked to JDC Community Clinic LLP in Wayanad district."}
 {"user":"Where is JDC Community Clinic located?","assistant":"JDC Community Clinic is located in Kerala, mainly in the Wayanad area. Clinic listings include Ambalavayal and Venniyode."}
 {"user":"Which district is JDC Community Clinic in?","assistant":"JDC Community Clinic is in Wayanad district, Kerala."}

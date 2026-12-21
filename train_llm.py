@@ -406,6 +406,61 @@ except Exception as e:
     print("SKIPPED apps", repr(e)[:200], flush=True)
 print("online python examples:", len(python_online), flush=True)
 
+# UltraChat Original: large-scale multi-turn instruction dialogues.
+# The dataset ships as ten raw .jsonl shards; stream the full set
+# (train_0.jsonl through train_9.jsonl) and take 500 usable dialogues per
+# shard, so the pool covers every UltraChat file.
+ultrachat = []
+try:
+    for shard in [f"train_{i}.jsonl" for i in range(10)]:
+        if len(ultrachat) >= 5000:
+            break
+        before = len(ultrachat)
+        try:
+            ds = load_dataset("openbmb/UltraChat", data_files=shard, split="train", streaming=True)
+        except Exception as e:
+            print("SKIPPED ultrachat shard", shard, repr(e)[:200], flush=True)
+            continue
+        try:
+            ds = ds.shuffle(seed=1, buffer_size=500)
+        except Exception:
+            pass
+        for row in ds:
+            turns = row.get("data") or []
+            if not isinstance(turns, list) or len(turns) < 2:
+                continue
+            msgs = []
+            for i, text in enumerate(turns):
+                text = str(text).strip()
+                if not text:
+                    break
+                msgs.append({"role": "user" if i % 2 == 0 else "assistant", "content": text})
+            while msgs and msgs[-1]["role"] == "user":
+                msgs.pop()
+            if len(msgs) < 2:
+                continue
+            if blocked(" ".join(m["content"] for m in msgs)):
+                continue
+            ids, labels = encode_turns(msgs, strict=True, max_len=MAX_LEN_WEB)
+            if ids and any(x != -100 for x in labels):
+                ultrachat.append((ids, labels))
+            else:
+                for i in range(0, len(msgs) - 1, 2):
+                    u, a = msgs[i], msgs[i + 1]
+                    if u["role"] != "user" or a["role"] != "assistant":
+                        continue
+                    pair = encode_turns([u, a], strict=True, max_len=MAX_LEN_WEB)
+                    if pair[0]:
+                        ultrachat.append(pair)
+            if len(ultrachat) - before >= 500:
+                break
+        print("ultrachat", shard, "examples:", len(ultrachat) - before, flush=True)
+except Exception as e:
+    print("SKIPPED ultrachat", repr(e)[:200], flush=True)
+print("ultrachat lessons:", len(ultrachat), flush=True)
+if not ultrachat:
+    raise RuntimeError("UltraChat Original produced no usable examples; refusing to run without it")
+
 
 # GSM8K: grade-school math word problems with written-out solutions
 gsm8k = []
@@ -768,11 +823,11 @@ webfix = load_web("gamansai/Alpha-WebDesign-LoopFix", 200)
 sites = load_web("CodeByBB/1000s-websites", 6000, token=os.environ.get("HF_TOKEN") or None)
 
 # each batch draws from every pool so old knowledge is always rehearsed
-pools = [(replay, 0.14), (chats, 0.05), (kerala, 0.07), (maths, 0.07), (arith, 0.12),
-         (ilhanmade, 0.15), (gsm8k, 0.04), (metamath, 0.05), (new_docs, 0.02),
-         (web, 0.02), (web_css, 0.01), (web2, 0.01), (web3, 0.01), (webfix, 0.01),
-         (sites, 0.01), (python_lessons, 0.06), (python_advanced, 0.06),
-         (python_code, 0.06), (python_online, 0.04)]
+pools = [(replay, 0.16), (chats, 0.04), (kerala, 0.08), (maths, 0.07), (arith, 0.13),
+         (ilhanmade, 0.10), (ultrachat, 0.06), (gsm8k, 0.04), (metamath, 0.05),
+         (new_docs, 0.01), (web, 0.01), (web_css, 0.01), (web2, 0.01), (web3, 0.01),
+         (webfix, 0.01), (sites, 0.01), (python_lessons, 0.06), (python_advanced, 0.06),
+         (python_code, 0.06), (python_online, 0.03)]
 pools = [(p, w) for p, w in pools if p]
 total_w = sum(w for _, w in pools)
 pools = [(p, w / total_w) for p, w in pools]
@@ -856,6 +911,7 @@ for step in range(1, STEPS + 1):
 
 after_ok, after_n, after_failed = probe_score(probes)
 print(f"probe score after: {after_ok}/{after_n}", flush=True)
+print("probe failures after:", ", ".join(after_failed) if after_failed else "none", flush=True)
 
 report = [
     "# Ilyan continual-learning report",
@@ -869,6 +925,7 @@ report = [
     f"- Advanced Python lessons: **{len(python_advanced)}**",
     f"- Python code examples: **{len(python_code)}**",
     f"- Online Python examples (MBPP/HumanEval/Apps): **{len(python_online)}**",
+    f"- UltraChat Original dialogues: **{len(ultrachat)}**",
     f"- GSM8K lessons: **{len(gsm8k)}**",
     f"- MetaMathQA lessons: **{len(metamath)}**",
     f"- Vulcan full pages: **{len(web)}**",
@@ -893,8 +950,10 @@ try:
         f.write("\n".join(report) + "\n")
 except (KeyError, OSError):
     pass
-tolerance = max(1, before_n // 20)   # tiny-model probes flip by chance; allow a small margin
-no_forgetting = after_ok >= before_ok - tolerance
+# Only advance the continual-learning state when probes do not regress at all.
+# A tiny margin used to let a 76/77 adapter be replaced by a 74/77 one; now a
+# drop is reported and the workflow keeps the previous adapter.
+no_forgetting = after_ok >= before_ok
 with open("probe_ok.txt", "w", encoding="utf-8") as f:
     f.write("1" if no_forgetting else "0")
 if not no_forgetting:

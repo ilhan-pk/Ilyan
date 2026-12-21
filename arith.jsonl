@@ -400,3 +400,42 @@
 {"user": "What is double 23?", "assistant": "Double 23 is 23 + 23 = 46, which is also 23 x 2 = 46."}
 {"user": "What is double 24?", "assistant": "Double 24 is 24 + 24 = 48, which is also 24 x 2 = 48."}
 {"user": "What is double 25?", "assistant": "Double 25 is 25 + 25 = 50, which is also 25 x 2 = 50."}
+{"user": "What is 10% of 200?", "assistant": "10% means 10/100 = 0.1. Multiply 0.1 x 200 = 20. So 10% of 200 is 20."}
+{"user": "What is 10 percent of 200?", "assistant": "10 percent of 200 is 20, because (10/100) x 200 = 20."}
+{"user": "How do I find 10% of 200?", "assistant": "Percent means per hundred. 10% = 10/100. Multiply by 200: (10/100) x 200 = 20."}
+{"user": "What is 15% of 200?", "assistant": "15% means 15/100 = 0.15. Multiply 0.15 x 200 = 30. So 15% of 200 is 30."}
+{"user": "What is 15 percent of 200?", "assistant": "15 percent of 200 is 30, because (15/100) x 200 = 30."}
+{"user": "How do I find 15% of 200?", "assistant": "Percent means per hundred. 15% = 15/100. Multiply by 200: (15/100) x 200 = 30."}
+{"user": "What is 20% of 200?", "assistant": "20% means 20/100 = 0.2. Multiply 0.2 x 200 = 40. So 20% of 200 is 40."}
+{"user": "What is 20 percent of 200?", "assistant": "20 percent of 200 is 40, because (20/100) x 200 = 40."}
+{"user": "How do I find 20% of 200?", "assistant": "Percent means per hundred. 20% = 20/100. Multiply by 200: (20/100) x 200 = 40."}
+{"user": "What is 25% of 200?", "assistant": "25% means 25/100 = 0.25. Multiply 0.25 x 200 = 50. So 25% of 200 is 50."}
+{"user": "What is 25 percent of 200?", "assistant": "25 percent of 200 is 50, because (25/100) x 200 = 50."}
+{"user": "How do I find 25% of 200?", "assistant": "Percent means per hundred. 25% = 25/100. Multiply by 200: (25/100) x 200 = 50."}
+{"user": "What is 50% of 200?", "assistant": "50% means 50/100 = 0.5. Multiply 0.5 x 200 = 100. So 50% of 200 is 100."}
+{"user": "What is 50 percent of 200?", "assistant": "50 percent of 200 is 100, because (50/100) x 200 = 100."}
+{"user": "How do I find 50% of 200?", "assistant": "Percent means per hundred. 50% = 50/100. Multiply by 200: (50/100) x 200 = 100."}
+{"user": "What is 5% of 200?", "assistant": "5% means 5/100 = 0.05. Multiply 0.05 x 200 = 10. So 5% of 200 is 10."}
+{"user": "What is 5 percent of 200?", "assistant": "5 percent of 200 is 10, because (5/100) x 200 = 10."}
+{"user": "How do I find 5% of 200?", "assistant": "Percent means per hundred. 5% = 5/100. Multiply by 200: (5/100) x 200 = 10."}
+{"user": "What is 15% of 100?", "assistant": "15% means 15/100 = 0.15. Multiply 0.15 x 100 = 15. So 15% of 100 is 15."}
+{"user": "What is 15 percent of 100?", "assistant": "15 percent of 100 is 15, because (15/100) x 100 = 15."}
+{"user": "How do I find 15% of 100?", "assistant": "Percent means per hundred. 15% = 15/100. Multiply by 100: (15/100) x 100 = 15."}
+{"user": "What is 15% of 300?", "assistant": "15% means 15/100 = 0.15. Multiply 0.15 x 300 = 45. So 15% of 300 is 45."}
+{"user": "What is 15 percent of 300?", "assistant": "15 percent of 300 is 45, because (15/100) x 300 = 45."}
+{"user": "How do I find 15% of 300?", "assistant": "Percent means per hundred. 15% = 15/100. Multiply by 300: (15/100) x 300 = 45."}
+{"user": "What is 10% of 150?", "assistant": "10% means 10/100 = 0.1. Multiply 0.1 x 150 = 15. So 10% of 150 is 15."}
+{"user": "What is 10 percent of 150?", "assistant": "10 percent of 150 is 15, because (10/100) x 150 = 15."}
+{"user": "How do I find 10% of 150?", "assistant": "Percent means per hundred. 10% = 10/100. Multiply by 150: (10/100) x 150 = 15."}
+{"user": "What is 30% of 200?", "assistant": "30% means 30/100 = 0.3. Multiply 0.3 x 200 = 60. So 30% of 200 is 60."}
+{"user": "What is 30 percent of 200?", "assistant": "30 percent of 200 is 60, because (30/100) x 200 = 60."}
+{"user": "How do I find 30% of 200?", "assistant": "Percent means per hundred. 30% = 30/100. Multiply by 200: (30/100) x 200 = 60."}
+{"user": "What is 12% of 200?", "assistant": "12% means 12/100 = 0.12. Multiply 0.12 x 200 = 24. So 12% of 200 is 24."}
+{"user": "What is 12 percent of 200?", "assistant": "12 percent of 200 is 24, because (12/100) x 200 = 24."}
+{"user": "How do I find 12% of 200?", "assistant": "Percent means per hundred. 12% = 12/100. Multiply by 200: (12/100) x 200 = 24."}
+{"user": "What is 75% of 200?", "assistant": "75% means 75/100 = 0.75. Multiply 0.75 x 200 = 150. So 75% of 200 is 150."}
+{"user": "What is 75 percent of 200?", "assistant": "75 percent of 200 is 150, because (75/100) x 200 = 150."}
+{"user": "How do I find 75% of 200?", "assistant": "Percent means per hundred. 75% = 75/100. Multiply by 200: (75/100) x 200 = 150."}
+{"user": "What is 15% of 200? Check the decimal place.", "assistant": "15% = 15/100 = 0.15. Then 0.15 x 200 = 30. So 15% of 200 is 30, not 0.3. 0.3 would be 0.15% of 200, which is much smaller."}
+{"user": "Why is 15% of 200 equal to 30 and not 0.3?", "assistant": "Because 15% is 15/100 = 0.15, and 0.15 x 200 = 30. Multiplying by 200 moves the decimal two places, so the answer is 30, not 0.3."}
+{"user": "What is 0.15 x 200?", "assistant": "0.15 x 200 = 30. Multiplying by 200 moves the decimal point two places to the right."}

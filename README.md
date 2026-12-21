@@ -83,16 +83,17 @@ It saves pairs in the browser, imports/exports `data.jsonl` and works offline.
 
 | pool | share | source |
 |---|---|---|
-| Ilyan's own lessons | 14% | `data.jsonl` (replay) |
-| IlhanMade lessons | 15% | `ilhanmade.jsonl` |
-| instruction chats | 5% | smoltalk |
-| Kerala lessons | 7% | `kerala.jsonl` (with typo variants) |
+| Ilyan's own lessons | 16% | `data.jsonl` (replay) |
+| IlhanMade lessons | 10% | `ilhanmade.jsonl` |
+| UltraChat Original | 6% | [`openbmb/UltraChat`](https://huggingface.co/datasets/openbmb/UltraChat) — multi-turn instruction dialogues, `train_0`–`train_9` shards |
+| instruction chats | 4% | smoltalk |
+| Kerala lessons | 8% | `kerala.jsonl` (with typo variants) |
 | Math lessons | 7% | `math.jsonl` (with typo variants) |
-| Focused arithmetic | 12% | `arith.jsonl` — multiplication method, repeated addition, worked checks |
+| Focused arithmetic | 13% | `arith.jsonl` — multiplication method, repeated addition, percentages, worked checks |
 | GSM8K | 4% | [`openai/gsm8k`](https://huggingface.co/datasets/openai/gsm8k) — grade-school word problems with written solutions |
 | MetaMathQA | 5% | [`meta-math/MetaMathQA`](https://huggingface.co/datasets/meta-math/MetaMathQA) — 8,000 step-by-step math problems |
-| web text | 2% | FineWeb-Edu |
-| full front-end pages | 2% | [`xlelords/vulcan`](https://huggingface.co/datasets/xlelords/vulcan) — answers containing `<body` |
+| web text | 1% | FineWeb-Edu |
+| full front-end pages | 1% | [`xlelords/vulcan`](https://huggingface.co/datasets/xlelords/vulcan) — answers containing `<body` |
 | CSS snippets | 1% | [`xlelords/vulcan`](https://huggingface.co/datasets/xlelords/vulcan) — the rest |
 | real web pages | 1% | [`Reubencf/webui-react-htmlcssjs-8740`](https://huggingface.co/datasets/Reubencf/webui-react-htmlcssjs-8740) |
 | section specs | 1% | [`InstateLabs/website-code-dataset`](https://huggingface.co/datasets/InstateLabs/website-code-dataset) |
@@ -101,7 +102,7 @@ It saves pairs in the browser, imports/exports `data.jsonl` and works offline.
 | Python lessons | 6% | `python.jsonl` (curated Q&A + typo variants) |
 | Advanced Python | 6% | `python_advanced.jsonl` (typing, async, concurrency, internals) |
 | Python code examples | 6% | [`iamtarun/python_code_instructions_18k_alpaca`](https://huggingface.co/datasets/iamtarun/python_code_instructions_18k_alpaca) and [`bigcode/self-oss-instruct-sc2-exec-filter-50k`](https://huggingface.co/datasets/bigcode/self-oss-instruct-sc2-exec-filter-50k) |
-| Online Python problems | 4% | [`google-research-datasets/mbpp`](https://huggingface.co/datasets/google-research-datasets/mbpp), [`openai/openai_humaneval`](https://huggingface.co/datasets/openai/openai_humaneval), [`codeparrot/apps`](https://huggingface.co/datasets/codeparrot/apps) |
+| Online Python problems | 3% | [`google-research-datasets/mbpp`](https://huggingface.co/datasets/google-research-datasets/mbpp), [`openai/openai_humaneval`](https://huggingface.co/datasets/openai/openai_humaneval), [`codeparrot/apps`](https://huggingface.co/datasets/codeparrot/apps) |
 
 Long pages (those two datasets average ~90,000 characters per page) are not
 copied whole. Every page is cut into **complete top-level sections** with any

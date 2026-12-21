@@ -121,6 +121,28 @@ for n in range(13, 21):
 for n in range(11, 26):
     add(f"What is double {n}?", f"Double {n} is {n} + {n} = {n * 2}, which is also {n} x 2 = {n * 2}.")
 
+# ------------------------------------------------------------- percentages
+for pct, num in [(10, 200), (15, 200), (20, 200), (25, 200), (50, 200),
+                 (5, 200), (15, 100), (15, 300), (10, 150), (30, 200),
+                 (12, 200), (75, 200)]:
+    value = pct * num // 100
+    add(f"What is {pct}% of {num}?",
+        f"{pct}% means {pct}/100 = {pct / 100:g}. Multiply {pct / 100:g} x {num} = {value}. "
+        f"So {pct}% of {num} is {value}.")
+    add(f"What is {pct} percent of {num}?",
+        f"{pct} percent of {num} is {value}, because ({pct}/100) x {num} = {value}.")
+    add(f"How do I find {pct}% of {num}?",
+        f"Percent means per hundred. {pct}% = {pct}/100. Multiply by {num}: "
+        f"({pct}/100) x {num} = {value}.")
+add("What is 15% of 200? Check the decimal place.",
+    "15% = 15/100 = 0.15. Then 0.15 x 200 = 30. So 15% of 200 is 30, not 0.3. "
+    "0.3 would be 0.15% of 200, which is much smaller.")
+add("Why is 15% of 200 equal to 30 and not 0.3?",
+    "Because 15% is 15/100 = 0.15, and 0.15 x 200 = 30. Multiplying by 200 moves the "
+    "decimal two places, so the answer is 30, not 0.3.")
+add("What is 0.15 x 200?",
+    "0.15 x 200 = 30. Multiplying by 200 moves the decimal point two places to the right.")
+
 with open("arith.jsonl", "w", encoding="utf-8") as f:
     for row in rows:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
