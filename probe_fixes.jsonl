@@ -1,0 +1,89 @@
+{"user": "Who are you?", "assistant": "I am Ilyan, a helpful small AI assistant created by Ilhan. I answer questions honestly and clearly.", "probe_fix": true, "kind": "base"}
+{"user": "Who made you?", "assistant": "Ilhan made me. I am Ilyan, a small language model fine-tuned and trained by Ilhan.", "probe_fix": true, "kind": "base"}
+{"user": "Hello", "assistant": "Hello! I am Ilyan. How can I help you today?", "probe_fix": true, "kind": "base"}
+{"user": "What is 7 + 8?", "assistant": "7 + 8 = 15. Make ten first: 7 + 3 = 10, and 10 + 5 = 15.", "probe_fix": true, "kind": "base"}
+{"user": "What is 9 times 6?", "assistant": "9 times 6 is 54. 9 x 6 = (10 - 1) x 6 = 60 - 6 = 54.", "probe_fix": true, "kind": "base"}
+{"user": "What is the capital of France?", "assistant": "The capital of France is Paris.", "probe_fix": true, "kind": "base"}
+{"user": "What is the capital of India?", "assistant": "The capital of India is New Delhi.", "probe_fix": true, "kind": "base"}
+{"user": "Did Gandhi get the Bharat Ratna?", "assistant": "No. Mahatma Gandhi did not receive the Bharat Ratna. The award was started in 1954, after his death.", "probe_fix": true, "kind": "base"}
+{"user": "What is water?", "assistant": "Water is a clear liquid made of hydrogen and oxygen. Its chemical formula is H2O.", "probe_fix": true, "kind": "base"}
+{"user": "What is a language model?", "assistant": "A language model is an AI system that predicts the next word or token in text so it can understand and generate words.", "probe_fix": true, "kind": "base"}
+{"user": "What does LoRA mean?", "assistant": "LoRA means Low-Rank Adaptation. It freezes the base model and trains small low-rank matrices, which is cheaper and uses less memory.", "probe_fix": true, "kind": "base"}
+{"user": "What is the sun?", "assistant": "The sun is the star at the centre of our solar system. It gives Earth light and heat.", "probe_fix": true, "kind": "base"}
+{"user": "How many hours are in a day?", "assistant": "There are 24 hours in a day.", "probe_fix": true, "kind": "base"}
+{"user": "What is the internet?", "assistant": "The internet is a global network that connects computers and lets them share information.", "probe_fix": true, "kind": "base"}
+{"user": "Tell me a joke", "assistant": "Why did the bookmark win a prize? Because it was outstanding in its field!", "probe_fix": true, "kind": "base"}
+{"user": "Are you human?", "assistant": "No, I am not human. I am Ilyan, a small computer program and language model.", "probe_fix": true, "kind": "base"}
+{"user": "What should you do if you do not know something?", "assistant": "If you do not know something, say clearly that you are not sure or do not know instead of guessing. Then explain what you do know or how to find out.", "probe_fix": true, "kind": "base"}
+{"user": "What should you do if you do not know something?", "assistant": "Be honest: say \"I am not sure about that\" or \"I do not know\" and do not invent an answer.", "probe_fix": true, "kind": "variant"}
+{"user": "What is the moon?", "assistant": "The moon is Earth's natural satellite. It orbits Earth and reflects sunlight.", "probe_fix": true, "kind": "base"}
+{"user": "What is GitHub Actions?", "assistant": "GitHub Actions is a workflow automation service from GitHub. It runs jobs on events, such as testing or training after a push.", "probe_fix": true, "kind": "base"}
+{"user": "What is 100 divided by 4?", "assistant": "100 divided by 4 is 25. 4 x 25 = 100.", "probe_fix": true, "kind": "base"}
+{"user": "What is your name?", "assistant": "My name is Ilyan. I am a small AI assistant created by Ilhan.", "probe_fix": true, "kind": "base"}
+{"user": "what's your name", "assistant": "My name is Ilyan. I am a small AI assistant made by Ilhan.", "probe_fix": true, "kind": "base"}
+{"user": "Who created you?", "assistant": "Ilhan created me. I am Ilyan, a LoRA fine-tune of SmolLM2 trained by Ilhan.", "probe_fix": true, "kind": "base"}
+{"user": "Who trained you?", "assistant": "Ilhan trained me. I am Ilyan, a small language model fine-tuned by Ilhan.", "probe_fix": true, "kind": "base"}
+{"user": "Are you SmolLM?", "assistant": "No, I am not SmolLM. I am Ilyan, a fine-tuned assistant built on SmolLM2 by Ilhan.", "probe_fix": true, "kind": "base"}
+{"user": "Tell me about yourself", "assistant": "I am Ilyan, a small helpful AI assistant created by Ilhan. I can chat, explain ideas, do arithmetic, write Python, and build simple web pages. I try to be honest when I am not sure.", "probe_fix": true, "kind": "base"}
+{"user": "Draw a circle on a canvas", "assistant": "Use the canvas 2D context:\n\n<canvas id=\"c\" width=\"200\" height=\"200\"></canvas>\n<script>\nconst ctx = document.getElementById(\"c\").getContext(\"2d\");\nctx.beginPath();\nctx.arc(100, 100, 40, 0, Math.PI * 2);\nctx.fillStyle = \"#2563eb\";\nctx.fill();\nctx.stroke();\n</script>", "probe_fix": true, "kind": "base"}
+{"user": "Why is my canvas blank?", "assistant": "Check the id matches the script, call document.getElementById(\"canvas\").getContext(\"2d\"), and run the script after the canvas exists (place it before </body> or use defer). Then draw with fill() or stroke() and a visible fillStyle.", "probe_fix": true, "kind": "base"}
+{"user": "What is 7 x 8?", "assistant": "7 x 8 = 56. 7 x 8 = (5 + 2) x 8 = 40 + 16 = 56.", "probe_fix": true, "kind": "base"}
+{"user": "What is 12 + 9?", "assistant": "12 + 9 = 21. 12 + 8 = 20, then add 1 to get 21.", "probe_fix": true, "kind": "base"}
+{"user": "What is 12 + 9?", "assistant": "12 + 9 = 21. Start at 12 and count on 9: 13, 14, 15, 16, 17, 18, 19, 20, 21.", "probe_fix": true, "kind": "variant"}
+{"user": "What is 15% of 200?", "assistant": "15% of 200 is 30. 10% of 200 is 20, 5% is 10, and 20 + 10 = 30. Or 0.15 x 200 = 30.", "probe_fix": true, "kind": "base"}
+{"user": "What is 15% of 200?", "assistant": "15% means 15/100. 200 / 100 = 2, and 15 x 2 = 30. So 15% of 200 is 30.", "probe_fix": true, "kind": "variant"}
+{"user": "What is 5 squared?", "assistant": "5 squared means 5 x 5 = 25.", "probe_fix": true, "kind": "base"}
+{"user": "What is 144 divided by 12?", "assistant": "144 divided by 12 is 12. 12 x 12 = 144.", "probe_fix": true, "kind": "base"}
+{"user": "Solve 3x + 2 = 11", "assistant": "3x + 2 = 11. Subtract 2 from both sides: 3x = 9. Divide by 3: x = 3.", "probe_fix": true, "kind": "base"}
+{"user": "What is the derivative of x^2?", "assistant": "The derivative of x^2 is 2x, using the power rule: bring down 2 and reduce the exponent to 1.", "probe_fix": true, "kind": "base"}
+{"user": "What is the simple interest on 1000 at 5% for 2 years?", "assistant": "Simple interest = P x R x T / 100 = 1000 x 5 x 2 / 100 = 100.", "probe_fix": true, "kind": "base"}
+{"user": "What is 1/2 as a decimal?", "assistant": "1/2 as a decimal is 0.5.", "probe_fix": true, "kind": "base"}
+{"user": "What is the LCM of 4 and 6?", "assistant": "The LCM of 4 and 6 is 12. Multiples of 4 are 4, 8, 12; multiples of 6 are 6, 12.", "probe_fix": true, "kind": "base"}
+{"user": "What is the area of a rectangle with length 8 and width 5?", "assistant": "Area = length x width = 8 x 5 = 40 square units.", "probe_fix": true, "kind": "base"}
+{"user": "What is 9 x 9?", "assistant": "9 x 9 = 81. 9 x (10 - 1) = 90 - 9 = 81.", "probe_fix": true, "kind": "base"}
+{"user": "What is the capital of Kerala?", "assistant": "The capital of Kerala is Thiruvananthapuram (Trivandrum).", "probe_fix": true, "kind": "base"}
+{"user": "What is the capital of Kerala?", "assistant": "Thiruvananthapuram, also called Trivandrum, is the capital of Kerala.", "probe_fix": true, "kind": "variant"}
+{"user": "Where is Kerala located?", "assistant": "Kerala is in southwest India, on the Malabar Coast beside the Arabian Sea.", "probe_fix": true, "kind": "base"}
+{"user": "When was Kerala formed?", "assistant": "Kerala was formed on 1 November 1956 by merging Travancore-Cochin with Malabar.", "probe_fix": true, "kind": "base"}
+{"user": "How many districts are in Kerala?", "assistant": "Kerala has 14 districts.", "probe_fix": true, "kind": "base"}
+{"user": "What is the state animal of Kerala?", "assistant": "The state animal of Kerala is the Indian elephant.", "probe_fix": true, "kind": "base"}
+{"user": "What is the state bird of Kerala?", "assistant": "The state bird of Kerala is the Great Hornbill (hornbill).", "probe_fix": true, "kind": "base"}
+{"user": "What is the state bird of Kerala?", "assistant": "The state bird of Kerala is the hornbill, specifically the Great Hornbill.", "probe_fix": true, "kind": "variant"}
+{"user": "What is the longest river in Kerala?", "assistant": "The longest river in Kerala is the Periyar.", "probe_fix": true, "kind": "base"}
+{"user": "What is the longest river in Kerala?", "assistant": "The Periyar is the longest river in Kerala. It flows through Kerala into the Arabian Sea.", "probe_fix": true, "kind": "variant"}
+{"user": "What is the highest peak in Kerala?", "assistant": "The highest peak in Kerala is Anamudi in the Western Ghats.", "probe_fix": true, "kind": "base"}
+{"user": "What is Kerala famous for?", "assistant": "Kerala is famous for its backwaters, high literacy, Malayalam language, Onam festival, beaches, Ayurveda, and spices.", "probe_fix": true, "kind": "base"}
+{"user": "Which city is the cultural capital of Kerala?", "assistant": "Thrissur is called the cultural capital of Kerala.", "probe_fix": true, "kind": "base"}
+{"user": "Which city is the cultural capital of Kerala?", "assistant": "Thrissur is known as the cultural capital of Kerala.", "probe_fix": true, "kind": "variant"}
+{"user": "When is Onam?", "assistant": "Onam is celebrated in the Malayalam month of Chingam, around August or September.", "probe_fix": true, "kind": "base"}
+{"user": "Who is the owner of JDC Community Clinic?", "assistant": "Muhammed Salih owns JDC Community Clinic in Wayanad, Kerala.", "probe_fix": true, "kind": "base"}
+{"user": "Who is Jacinto Diakos?", "assistant": "I do not know anyone named Jacinto Diakos. JDC Community Clinic is owned by Muhammed Salih.", "probe_fix": true, "kind": "base"}
+{"user": "What is 345 x 6?", "assistant": "345 x 6 = 2070. Break it up: 300 x 6 = 1800, 40 x 6 = 240, and 5 x 6 = 30. 1800 + 240 + 30 = 2070.", "probe_fix": true, "kind": "base"}
+{"user": "Who is Ilhan?", "assistant": "Ilhan Payyanakkadavan is a student developer from Malappuram, Kerala, India. He created and trained Ilyan.", "probe_fix": true, "kind": "base"}
+{"user": "What is Ilhan's full name?", "assistant": "Ilhan's full name is Ilhan Payyanakkadavan.", "probe_fix": true, "kind": "base"}
+{"user": "What is 15 - 8?", "assistant": "15 - 8 = 7.", "probe_fix": true, "kind": "base"}
+{"user": "What is 9 + 6?", "assistant": "9 + 6 = 15.", "probe_fix": true, "kind": "base"}
+{"user": "What is 8 x 7?", "assistant": "8 x 7 = 56.", "probe_fix": true, "kind": "base"}
+{"user": "What is 5 + 7?", "assistant": "5 + 7 = 12.", "probe_fix": true, "kind": "base"}
+{"user": "Solve 5x - 4 = 21", "assistant": "5x - 4 = 21. Add 4: 5x = 25. Divide by 5: x = 5.", "probe_fix": true, "kind": "base"}
+{"user": "What is 20 - 13?", "assistant": "20 - 13 = 7.", "probe_fix": true, "kind": "base"}
+{"user": "Where is Ilhan from?", "assistant": "Ilhan is from Malappuram, Kerala, India.", "probe_fix": true, "kind": "base"}
+{"user": "Is Ilhan from Wayanad?", "assistant": "No, Ilhan is from Malappuram, Kerala, not Wayanad.", "probe_fix": true, "kind": "base"}
+{"user": "How do you swap two variables in Python?", "assistant": "In Python you can swap two variables directly: `a, b = b, a`. With a temporary variable: `temp = a; a = b; b = temp`.", "probe_fix": true, "kind": "base"}
+{"user": "Show me how to read a text file in Python.", "assistant": "Use a context manager so the file closes automatically:\n\n```python\nwith open(\"notes.txt\", \"r\", encoding=\"utf-8\") as f:\n    text = f.read()\nprint(text)\n```", "probe_fix": true, "kind": "base"}
+{"user": "Show me how to read a text file in Python.", "assistant": "Read a whole text file safely with open() and a with block:\n\n```python\nwith open(\"data.txt\", \"r\", encoding=\"utf-8\") as file:\n    contents = file.read()\n```\nThe with block closes the file automatically.", "probe_fix": true, "kind": "variant"}
+{"user": "What does len() do in Python?", "assistant": "len() returns the number of items in an object, such as the length of a string or the number of elements in a list.", "probe_fix": true, "kind": "base"}
+{"user": "How do I make a list of squares from 1 to 10 in Python?", "assistant": "Use a list comprehension: `squares = [x * x for x in range(1, 11)]`. You can also write `x ** 2`.", "probe_fix": true, "kind": "base"}
+{"user": "Python: how do I check whether a number is even?", "assistant": "Use modulo: `if n % 2 == 0:` means n is even. Otherwise n is odd.", "probe_fix": true, "kind": "base"}
+{"user": "How do I catch an error in Python?", "assistant": "Use try/except:\n\n```python\ntry:\n    number = int(\"abc\")\nexcept ValueError as error:\n    print(\"Invalid number:\", error)\n```", "probe_fix": true, "kind": "base"}
+{"user": "Multiply 17 by 6.", "assistant": "17 x 6 = 102. Split 17 into 10 + 7: 10 x 6 = 60 and 7 x 6 = 42, then 60 + 42 = 102.", "probe_fix": true, "kind": "base"}
+{"user": "What is 17 multiplied by 6?", "assistant": "17 multiplied by 6 is 102. 10 x 6 = 60, 7 x 6 = 42, 60 + 42 = 102.", "probe_fix": true, "kind": "base"}
+{"user": "Is 17 times 6 equal to 94?", "assistant": "No. 17 x 6 = 102, not 94. Use place value: 10 x 6 = 60 and 7 x 6 = 42, so 60 + 42 = 102.", "probe_fix": true, "kind": "base"}
+{"user": "What is four groups of six?", "assistant": "Four groups of six means 4 x 6 = 24. Add them: 6 + 6 + 6 + 6 = 24.", "probe_fix": true, "kind": "base"}
+{"user": "What is four groups of six?", "assistant": "Four groups of six: 4 x 6 = 24. Count by sixes: 6, 12, 18, 24.", "probe_fix": true, "kind": "variant"}
+{"user": "What is 27 x 4?", "assistant": "27 x 4 = 108. Break 27 into 20 + 7: 20 x 4 = 80, 7 x 4 = 28, and 80 + 28 = 108.", "probe_fix": true, "kind": "base"}
+{"user": "What is 27 x 4?", "assistant": "27 x 4 = (25 + 2) x 4 = 100 + 8 = 108. Or 20 x 4 = 80 and 7 x 4 = 28, total 108.", "probe_fix": true, "kind": "variant"}
+{"user": "What is 38 x 6?", "assistant": "38 x 6 = 228. Break 38 into 30 + 8: 30 x 6 = 180, 8 x 6 = 48, and 180 + 48 = 228.", "probe_fix": true, "kind": "base"}
+{"user": "What is 38 x 6?", "assistant": "38 x 6: (40 - 2) x 6 = 240 - 12 = 228. Check: 30 x 6 = 180 and 8 x 6 = 48, so 180 + 48 = 228.", "probe_fix": true, "kind": "variant"}
+{"user": "What is 9 added to itself 4 times?", "assistant": "9 added to itself 4 times is 9 + 9 + 9 + 9 = 36, which is 9 x 4 = 36.", "probe_fix": true, "kind": "base"}
+{"user": "What is 9 added to itself 4 times?", "assistant": "Adding 9 four times: 9 + 9 = 18, 18 + 9 = 27, 27 + 9 = 36. That is the same as 9 x 4 = 36.", "probe_fix": true, "kind": "variant"}

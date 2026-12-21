@@ -1,0 +1,35 @@
+# Ilyan failure history and regression report
+
+Probes are scored before training, every 500 steps and after training; the best
+non-forgetting checkpoint is restored. Every failure seen in history is carried
+into the next run as targeted corrective rehearsal from `probe_fixes.jsonl`.
+
+## Recurring and recent failures
+
+| probe | failures | last seen | category | likely cause | correction |
+|---|---|---|---|---|---|
+| What is 9 added to itself 4 times? | 2 | 2026-12-21T17:18:18Z | math | Arithmetic method or table drifted under competing answer formats. | Rehearse the worked decomposition and repeated-addition variants from probe_fixes.jsonl. |
+| Show me how to read a text file in Python. | 1 | 2026-12-21T17:18:18Z | python | A practical Python answer lost its canonical concise code pattern. | Rehearse the exact working example with imports/open()/try-except intact. |
+| What is 27 x 4? | 1 | 2026-12-21T17:18:18Z | math | Arithmetic method or table drifted under competing answer formats. | Rehearse the worked decomposition and repeated-addition variants from probe_fixes.jsonl. |
+| What is four groups of six? | 1 | 2026-12-21T17:18:18Z | math | Arithmetic method or table drifted under competing answer formats. | Rehearse the worked decomposition and repeated-addition variants from probe_fixes.jsonl. |
+| What is the state bird of Kerala? | 1 | 2026-12-21T17:18:18Z | kerala | A low-frequency Kerala fact was diluted by broad web, chat and Malayalam batches. | Rehearse the short factual answer and paraphrased variants every batch. |
+| Which city is the cultural capital of Kerala? | 1 | 2026-12-21T17:18:18Z | kerala | A low-frequency Kerala fact was diluted by broad web, chat and Malayalam batches. | Rehearse the short factual answer and paraphrased variants every batch. |
+
+## Failure categories
+
+- **math** — 4 failure(s): Arithmetic method or table drifted under competing answer formats. Fix: Rehearse the worked decomposition and repeated-addition variants from probe_fixes.jsonl.
+- **kerala** — 2 failure(s): A low-frequency Kerala fact was diluted by broad web, chat and Malayalam batches. Fix: Rehearse the short factual answer and paraphrased variants every batch.
+- **python** — 1 failure(s): A practical Python answer lost its canonical concise code pattern. Fix: Rehearse the exact working example with imports/open()/try-except intact.
+
+## Run history
+
+| run | commit | steps | before | checks | after (raw) | best checkpoint | final | failures |
+|---|---|---|---|---|---|---|---|---|
+| 50733455328 | ? | 1600/1600 | None | — | 77 | step 1550 — 77 | 77 | none |
+| 50811434158 | ae91720 | 1600/1600 | 77 | 500:76 (What is 27 x 4?), 1000:76 (What is 9 added to itself 4 times?), 1500:74 (What is the state bird of Kerala?; Which city is the cultural capital of Kerala?; Show me how to read a text file in Python.) | 75 | step 0 — 77 | 77 | Show me how to read a text file in Python.; What is 27 x 4?; What is 9 added to itself 4 times?; What is four groups of six?; What is the state bird of Kerala?; Which city is the cultural capital of Kerala? |
+
+## Regression rules
+
+- Any probe that fails in a run is added to the next run's failure-rehearsal pool.
+- `tools/regression_tests.py` verifies probe coverage, fix coverage, web-app validity and the EWC/replay gate.
+- A lower final probe score never replaces `ilyan-state`; the workflow keeps the previous adapter.

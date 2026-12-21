@@ -17,6 +17,12 @@ on:
       - arith.jsonl
       - ilhanmade.jsonl
       - probe.jsonl
+      - probe_fixes.jsonl
+      - web_lessons.jsonl
+      - tools/gen_probe_fixes.py
+      - tools/gen_web.py
+      - tools/regression_tests.py
+      - tools/update_probe_history.py
       - train_llm.py
       - .github/workflows/ilyan.yml
 
@@ -41,7 +47,10 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/pip
-          key: ilyan-pip-${{ hashFiles('train_llm.py', 'python.jsonl', 'python_advanced.jsonl', 'arith.jsonl', 'ilhanmade.jsonl') }}
+          key: ilyan-pip-${{ hashFiles('train_llm.py', 'python.jsonl', 'python_advanced.jsonl', 'arith.jsonl', 'ilhanmade.jsonl', 'web_lessons.jsonl', 'probe_fixes.jsonl') }}
+
+      - name: Regression checks
+        run: python tools/regression_tests.py
 
       - name: Install training deps
         run: |
@@ -74,8 +83,31 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ilyan-train-log
-          path: train.log
+          path: |
+            train.log
+            run_probe_record.json
           if-no-files-found: ignore
+
+      - name: Record probe history and failure report
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ ! -f run_probe_record.json ]; then
+            echo "no run_probe_record.json; skipping history update"
+            exit 0
+          fi
+          python tools/update_probe_history.py --record run_probe_record.json \
+            --run-id "${GITHUB_RUN_ID}" --commit "${GITHUB_SHA}"
+          if [ -f failure_report.md ]; then
+            cat failure_report.md >> "$GITHUB_STEP_SUMMARY" || true
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add probe_history.jsonl failure_report.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: record probe history for run ${GITHUB_RUN_ID} [skip ci]"
+            git push origin HEAD:main
+          fi
 
       - name: Save continual-learning state
         continue-on-error: true
@@ -113,6 +145,7 @@ jobs:
             ilyan.gguf
             ilyan-q4.gguf
             probe_report.md
+            failure_report.md
           if-no-files-found: error
 
       - name: Upload adapter

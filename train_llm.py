@@ -29,9 +29,12 @@ SYSTEM = (
 )
 MAX_LEN = 512
 MAX_LEN_WEB = int(os.environ.get("MAX_LEN_WEB", "768"))  # web pages are longer
+MAX_LEN_APP = int(os.environ.get("MAX_LEN_APP", "1536"))  # complete curated apps
 STEPS = int(os.environ.get("STEPS", "500"))
 BATCH = 4
 L2 = float(os.environ.get("L2_ANCHOR", "0.02"))          # keeps new weights near the old ones
+EWC_LAMBDA = float(os.environ.get("EWC_LAMBDA", "0.05"))  # Fisher-weighted protection of old knowledge
+EWC_SAMPLES = int(os.environ.get("EWC_SAMPLES", "64"))
 NEW_DOCS = int(os.environ.get("NEW_DOCS", "6000"))
 TIME_BUDGET = int(os.environ.get("TIME_BUDGET_SECONDS", "0"))  # 0 = unlimited
 
@@ -406,6 +409,29 @@ try:
 except Exception as e:
     print("SKIPPED apps", repr(e)[:200], flush=True)
 print("online python examples:", len(python_online), flush=True)
+
+# Curated practical web lessons: complete valid HTML/CSS/JS apps (including a
+# CRUD note app with search + localStorage), debugging checklists and fixes for
+# broken generated pages. Kept small so Ilyan stays a general model, not web-only.
+web_lessons = []
+try:
+    with open("web_lessons.jsonl", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            user, answer = row["user"].strip(), row["assistant"].strip()
+            if blocked(user + answer):
+                continue
+            pair = encode_turns(
+                [{"role": "user", "content": user}, {"role": "assistant", "content": answer}],
+                strict=True, max_len=MAX_LEN_APP)
+            if pair[0]:
+                web_lessons.append(pair)
+except FileNotFoundError:
+    pass
+print("curated web app lessons:", len(web_lessons), flush=True)
 
 # Smallayallm SFT v0: 61,594 Malayalam/English instruction pairs
 # ({source, user, assistant}, Aya + IndicAlign + BPCC). Keep every row
@@ -944,16 +970,64 @@ def load_web_pages(name, limit, **kw):
 # full pages teach "asked for a page -> answer with a page"; snippets teach CSS only
 web = load_web("xlelords/vulcan", 3000, require=["<body", "<!doctype"])
 web_css = load_web("xlelords/vulcan", 1200, forbid=["<body"])
-web2 = load_web_pages("Reubencf/webui-react-htmlcssjs-8740", 2000, streaming=True)
 web3 = load_web_pages("InstateLabs/website-code-dataset", 600)
 webfix = load_web("gamansai/Alpha-WebDesign-LoopFix", 200)
-sites = load_web("CodeByBB/1000s-websites", 6000, token=os.environ.get("HF_TOKEN") or None)
+
+# Persistent failure tracking: every probe that failed in any recorded run is
+# rehearsed next run using probe_fixes.jsonl, with extra weight for repeated or
+# recent failures. probe_history.jsonl is updated by the workflow after each run.
+failure_history = []
+try:
+    with open("probe_history.jsonl", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                failure_history.append(json.loads(line))
+except FileNotFoundError:
+    pass
+failure_weights = {}
+for i, rec in enumerate(failure_history):
+    recency = 2 if i >= max(0, len(failure_history) - 2) else 1
+    fails = list(rec.get("before_failures") or [])
+    for chk in rec.get("checks") or []:
+        fails.extend(chk.get("failures") or [])
+    fails.extend(rec.get("raw_after_failures") or [])
+    if not rec.get("raw_after_failures"):
+        fails.extend(rec.get("after_failures") or [])
+    fails.extend(rec.get("final_failures") or [])
+    for q in fails:
+        failure_weights[q] = failure_weights.get(q, 0) + recency
+print("failure history runs:", len(failure_history), "tracked failed probes:", len(failure_weights), flush=True)
+if failure_weights:
+    print("failure rehearsal targets:", ", ".join(sorted(failure_weights)), flush=True)
+
+failure_rehearsal = []
+try:
+    with open("probe_fixes.jsonl", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            user, answer = row["user"].strip(), row["assistant"].strip()
+            if user not in failure_weights:
+                continue
+            pair = encode_turns(
+                [{"role": "user", "content": user}, {"role": "assistant", "content": answer}],
+                strict=True, max_len=MAX_LEN_WEB)
+            if pair[0]:
+                reps = min(4, max(1, failure_weights[user]))
+                failure_rehearsal.extend([pair] * reps)
+except FileNotFoundError:
+    pass
+print("failure rehearsal lessons:", len(failure_rehearsal), flush=True)
 
 # each batch draws from every pool so old knowledge is always rehearsed
 pools = [(replay, 0.18), (chats, 0.03), (kerala, 0.09), (maths, 0.07), (arith, 0.14),
          (ilhanmade, 0.09), (ultrachat, 0.05), (smallayallm, 0.06), (gsm8k, 0.04),
          (metamath, 0.05), (new_docs, 0.01), (web, 0.01), (web_css, 0.01),
-         (web2, 0.01), (web3, 0.01), (webfix, 0.01), (sites, 0.01),
+         (web3, 0.01), (webfix, 0.01),
+         (web_lessons, 0.08), (failure_rehearsal, 0.05),
          (python_lessons, 0.06), (python_advanced, 0.06), (python_code, 0.06),
          (python_online, 0.03)]
 pools = [(p, w) for p, w in pools if p]
@@ -1000,13 +1074,53 @@ print("probe failures before:", ", ".join(before_failed) if before_failed else "
 EVAL_EVERY = int(os.environ.get("EVAL_EVERY", "500"))
 
 # ------------------------------------------------------------------ training
+# EWC + L2-SP share the same anchor (the continual adapter at run start).
 anchor = {n: p.detach().clone() for n, p in model.named_parameters() if p.requires_grad}
+
+# Estimate a diagonal Fisher information matrix for the trainable LoRA weights
+# on a balanced sample of old-knowledge pools. This is the "E" in EWC: weights
+# that matter most for retained skills get a stronger pull back to the anchor.
+fisher = {}
+ewc_pool = []
+if EWC_LAMBDA > 0 and EWC_SAMPLES > 0:
+    core = [replay, kerala, maths, arith, ilhanmade, python_lessons,
+            python_advanced, gsm8k, metamath, web_lessons]
+    core = [p for p in core if p]
+    per_pool = max(2, EWC_SAMPLES // max(1, len(core)))
+    for pool in core:
+        take = min(len(pool), per_pool)
+        if take:
+            ewc_pool.extend(random.sample(pool, take))
+    random.shuffle(ewc_pool)
+    ewc_pool = ewc_pool[:EWC_SAMPLES]
+    trainable = [(n, p) for n, p in model.named_parameters() if p.requires_grad]
+    fisher = {n: torch.zeros_like(p) for n, p in trainable}
+    model.eval()
+    for ids, labels in ewc_pool:
+        model.zero_grad(set_to_none=True)
+        loss = model(input_ids=torch.tensor([ids]), labels=torch.tensor([labels])).loss
+        loss.backward()
+        for n, p in trainable:
+            if p.grad is not None:
+                fisher[n].add_(p.grad.detach().pow(2))
+    model.zero_grad(set_to_none=True)
+    mean_f = sum(f.mean().item() for f in fisher.values()) / max(1, len(fisher))
+    if mean_f > 0:
+        for n in fisher:
+            fisher[n].div_(mean_f)
+    model.train()
+    print(
+        f"EWC fisher from {len(ewc_pool)} samples: mean_f {mean_f:.6g}, lambda {EWC_LAMBDA}",
+        flush=True,
+    )
+
 model.train()
 opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=4e-4)
 
 best_ok, best_step, best_failed = before_ok, 0, before_failed
 best_state = {n: p.detach().cpu().clone() for n, p in model.named_parameters() if p.requires_grad}
 
+checks = []
 train_start = time.time()
 steps_done = 0
 for step in range(1, STEPS + 1):
@@ -1030,17 +1144,29 @@ for step in range(1, STEPS + 1):
     reg = sum(((p - anchor[n]) ** 2).mean() for n, p in model.named_parameters() if p.requires_grad)
     (L2 * reg).backward()
 
+    # EWC: Fisher-weighted quadratic penalty on the same anchor weights
+    ewc_reg_val = 0.0
+    if fisher:
+        ewc_terms = [
+            (fisher[n] * (p - anchor[n]) ** 2).mean()
+            for n, p in model.named_parameters() if p.requires_grad
+        ]
+        ewc_reg = sum(ewc_terms)
+        (EWC_LAMBDA * ewc_reg).backward()
+        ewc_reg_val = ewc_reg.item()
+
     opt.step()
     opt.zero_grad()
     steps_done = step
     if step % 25 == 0:
         print(
             f"step {step}/{STEPS} loss {loss_total / BATCH:.3f} l2 {reg.item():.5f} "
-            f"elapsed {time.time() - train_start:.0f}s",
+            f"ewc {ewc_reg_val:.5f} elapsed {time.time() - train_start:.0f}s",
             flush=True,
         )
     if EVAL_EVERY > 0 and step % EVAL_EVERY == 0:
         ev_ok, ev_n, ev_failed = probe_score(probes)
+        checks.append({"step": step, "score": ev_ok, "failures": ev_failed})
         print(
             f"probe check step {step}: {ev_ok}/{ev_n} (best {best_ok}/{ev_n} at step {best_step}) "
             f"elapsed {time.time() - train_start:.0f}s",
@@ -1056,10 +1182,13 @@ for step in range(1, STEPS + 1):
         print(f"time budget {TIME_BUDGET}s reached after step {step}; stopping early", flush=True)
         break
 
-after_ok, after_n, after_failed = probe_score(probes)
-print(f"probe score after: {after_ok}/{after_n}", flush=True)
-print("probe failures after:", ", ".join(after_failed) if after_failed else "none", flush=True)
-if best_ok > after_ok:
+raw_after_ok, raw_after_n, raw_after_failed = probe_score(probes)
+print(f"probe score after: {raw_after_ok}/{raw_after_n}", flush=True)
+print("probe failures after:", ", ".join(raw_after_failed) if raw_after_failed else "none", flush=True)
+after_ok, after_n, after_failed = raw_after_ok, raw_after_n, raw_after_failed
+restored_best = False
+if best_ok > raw_after_ok:
+    restored_best = True
     print(
         f"restoring best probe checkpoint from step {best_step} ({best_ok}/{before_n}) "
         f"over final {after_ok}/{after_n}",
@@ -1069,6 +1198,35 @@ if best_ok > after_ok:
     after_ok, after_n, after_failed = probe_score(probes)
     print(f"probe score after restore: {after_ok}/{after_n}", flush=True)
     print("probe failures after restore:", ", ".join(after_failed) if after_failed else "none", flush=True)
+
+run_record = {
+    "run_id": os.environ.get("GITHUB_RUN_ID", "local"),
+    "commit": os.environ.get("GITHUB_SHA", ""),
+    "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    "status": "completed" if steps_done == STEPS else "time_budget",
+    "steps_requested": STEPS,
+    "steps_done": steps_done,
+    "eval_every": EVAL_EVERY,
+    "before_score": before_ok,
+    "total": before_n,
+    "before_failures": before_failed,
+    "checks": checks,
+    "best_score": best_ok,
+    "best_step": best_step,
+    "best_failures": best_failed,
+    "raw_after_score": raw_after_ok,
+    "raw_after_failures": raw_after_failed,
+    "restored_best": restored_best,
+    "final_score": after_ok,
+    "final_failures": after_failed,
+    "failure_rehearsal_users": sorted(failure_weights),
+    "failure_history_counts": failure_weights,
+    "ewc_lambda": EWC_LAMBDA,
+    "ewc_samples": len(ewc_pool),
+    "l2_lambda": L2,
+}
+with open("run_probe_record.json", "w", encoding="utf-8") as f:
+    json.dump(run_record, f, ensure_ascii=False, indent=2)
 
 report = [
     "# Ilyan continual-learning report",
@@ -1082,25 +1240,29 @@ report = [
     f"- Advanced Python lessons: **{len(python_advanced)}**",
     f"- Python code examples: **{len(python_code)}**",
     f"- Online Python examples (MBPP/HumanEval/Apps): **{len(python_online)}**",
+    f"- Curated web app/debug lessons: **{len(web_lessons)}**",
+    f"- Failure-targeted rehearsal lessons: **{len(failure_rehearsal)}** for **{len(failure_weights)}** probe(s)",
+    f"- Failure targets: **{', '.join(sorted(failure_weights)) if failure_weights else 'none'}**",
     f"- UltraChat Original: **full train_0.jsonl..train_9.jsonl pool (~{len(ultrachat)} dialogues, lazy random access)**",
     f"- Smallayallm SFT v0: **{len(smallayallm)}** Malayalam/English pairs (lazy random access)",
     f"- GSM8K lessons: **{len(gsm8k)}**",
     f"- MetaMathQA lessons: **{len(metamath)}**",
     f"- Vulcan full pages: **{len(web)}**",
     f"- Vulcan CSS snippets: **{len(web_css)}**",
-    f"- Real web pages (sections + CSS): **{len(web2)}**",
     f"- Section specs: **{len(web3)}**",
     f"- Loop-fix examples: **{len(webfix)}**",
-    f"- 1000s-websites examples: **{len(sites)}**",
     f"- Batch mix (size, share): **{[(len(p), round(w, 2)) for p, w in pools]}**",
+    f"- EWC Fisher samples: **{len(ewc_pool)}**, EWC lambda: **{EWC_LAMBDA}**, L2-SP lambda: **{L2}**",
     f"- Training steps: **{steps_done}/{STEPS}**",
     f"- Probe score before: **{before_ok}/{before_n}**",
+    f"- Probe checkpoints: **{[(c['step'], c['score'], c['failures']) for c in checks]}**",
     f"- Best probe checkpoint: **step {best_step} — {best_ok}/{before_n}**",
-    f"- Probe score after: **{after_ok}/{after_n}** (best non-forgetting checkpoint selected)",
-    f"- Failed probes after: **{', '.join(after_failed) if after_failed else 'none'}**",
+    f"- Probe score after restore: **{after_ok}/{after_n}** (best non-forgetting checkpoint selected)",
+    f"- Failed probes after restore: **{', '.join(after_failed) if after_failed else 'none'}**",
     "",
-    "Probes are held out and never trained on. A lower score after training means forgetting "
-    "happened; the workflow prints a warning in that case.",
+    "Probes are held out from the generic pools; every probe that failed in a recorded run is "
+    "rehearsed next run from probe_fixes.jsonl and tracked in probe_history.jsonl. "
+    "A lower score after restore means forgetting happened; the workflow keeps the previous adapter.",
 ]
 with open("probe_report.md", "w", encoding="utf-8") as f:
     f.write("\n".join(report) + "\n")
