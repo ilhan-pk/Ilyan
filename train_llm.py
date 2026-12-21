@@ -997,7 +997,7 @@ before_ok, before_n, before_failed = probe_score(probes)
 print(f"probe score before: {before_ok}/{before_n}", flush=True)
 print("probe failures before:", ", ".join(before_failed) if before_failed else "none", flush=True)
 
-EVAL_EVERY = int(os.environ.get("EVAL_EVERY", "50"))
+EVAL_EVERY = int(os.environ.get("EVAL_EVERY", "500"))
 
 # ------------------------------------------------------------------ training
 anchor = {n: p.detach().clone() for n, p in model.named_parameters() if p.requires_grad}
@@ -1046,6 +1046,8 @@ for step in range(1, STEPS + 1):
             f"elapsed {time.time() - train_start:.0f}s",
             flush=True,
         )
+        if ev_failed:
+            print(f"probe failures at step {step}: {', '.join(ev_failed)}", flush=True)
         if ev_ok >= best_ok:
             best_ok, best_step, best_failed = ev_ok, step, ev_failed
             best_state = {n: p.detach().cpu().clone() for n, p in model.named_parameters() if p.requires_grad}
