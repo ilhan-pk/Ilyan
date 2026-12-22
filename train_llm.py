@@ -615,6 +615,150 @@ ultrachat = UltraChatFullJSONL(load_ultrachat_shards())
 print("ultrachat full JSONL pool:", [(s["name"], s["size"]) for s in ultrachat.shards], flush=True)
 
 
+# MoreThought/Fable-5.1-Max-Reasoning-Filtered-10000x: 10,000 agentic coding and
+# reasoning traces (2 GB JSONL of long multi-turn tool-use conversations).
+# A full trace is far bigger than Ilyan's context, so keep lazy random access
+# like UltraChat: fetch a byte range, parse whole JSONL rows, and learn from
+# clean task -> final-report pairs. The opening user brief is trimmed to its
+# goal and the final assistant report is cut at a boundary to fit MAX_LEN_APP,
+# so training never sees half a truncated token sequence.
+FABLE_DATASET = "MoreThought/Fable-5.1-Max-Reasoning-Filtered-10000x"
+FABLE_FILE = "10k/train.jsonl"
+
+
+def _trim_at_boundary(text, limit):
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    for sep in ("\n\n", "\n", ". ", " "):
+        pos = cut.rfind(sep)
+        if pos >= limit // 2:
+            return cut[: pos + len(sep)].rstrip()
+    return cut
+
+
+def encode_fable_row(row):
+    msgs = row.get("messages") or []
+    if not isinstance(msgs, list):
+        return []
+    user = ""
+    for m in msgs:
+        if m.get("role") == "user":
+            text = str(m.get("content") or "").strip()
+            if text:
+                user = text
+                break
+    final = ""
+    for m in reversed(msgs):
+        if m.get("role") == "assistant":
+            text = str(m.get("content") or "").strip()
+            if len(text) >= 120:
+                final = text
+                break
+    if not user or not final or blocked(user + "\n" + final):
+        return []
+    user = _trim_at_boundary(user, 1400)
+    for budget in (4200, 3200, 2400, 1800, 1200):
+        answer = _trim_at_boundary(final, budget)
+        pair = encode_turns(
+            [{"role": "user", "content": user}, {"role": "assistant", "content": answer}],
+            strict=True, max_len=MAX_LEN_APP,
+        )
+        if pair[0] and any(x != -100 for x in pair[1]):
+            return [pair]
+    return []
+
+
+class FableReasoningJSONL:
+    """Lazy random-access pool over the full Fable 5.1 reasoning JSONL."""
+
+    def __init__(self, url, size):
+        self.url = url
+        self.size = size
+        self.cache = []
+        self.fetches = 0
+
+    def __len__(self):
+        return 10000
+
+    def _fill_once(self):
+        for _ in range(30):
+            start = random.randrange(0, max(1, self.size - 1))
+            end = min(self.size - 1, start + 1048575)  # 1 MB range
+            try:
+                req = urllib.request.Request(
+                    self.url,
+                    headers={
+                        "Range": f"bytes={start}-{end}",
+                        "User-Agent": "ilyan-trainer/1.0",
+                    },
+                )
+                with urllib.request.urlopen(req, timeout=60) as resp:
+                    if getattr(resp, "status", None) != 206:
+                        print("fable range not honoured", getattr(resp, "status", None), flush=True)
+                        continue
+                    raw = resp.read(2 * 1024 * 1024)
+            except Exception as e:
+                print("fable range fetch failed", repr(e)[:120], flush=True)
+                time.sleep(1)
+                continue
+            self.fetches += 1
+            lines = raw.split(b"\n")
+            if start > 0:
+                lines = lines[1:]
+            if lines and not lines[-1].rstrip().endswith(b"}"):
+                lines = lines[:-1]
+            random.shuffle(lines)
+            added = 0
+            for line in lines:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    row = json.loads(line.decode("utf-8", "ignore"))
+                except Exception:
+                    continue
+                for pair in encode_fable_row(row):
+                    self.cache.append(pair)
+                    added += 1
+                if added >= 8:
+                    break
+            if added:
+                return
+        raise RuntimeError("Fable reasoning JSONL: could not read usable rows from random ranges")
+
+    def __getitem__(self, idx):
+        if not self.cache:
+            self._fill_once()
+        return self.cache.pop(random.randrange(len(self.cache)))
+
+
+def load_fable_reasoning():
+    api = f"https://huggingface.co/api/datasets/{FABLE_DATASET}/tree/main/10k"
+    url = f"https://huggingface.co/datasets/{FABLE_DATASET}/resolve/main/{FABLE_FILE}"
+    size = 0
+    last = None
+    for _ in range(3):
+        try:
+            req = urllib.request.Request(api, headers={"User-Agent": "ilyan-trainer/1.0"})
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                files = {f["path"]: f for f in json.load(resp)}
+            size = int((files.get(FABLE_FILE) or {}).get("size") or 0)
+            if size:
+                break
+        except Exception as e:
+            last = e
+            time.sleep(2)
+    if not size:
+        print("SKIPPED fable reasoning dataset", repr(last)[:200], flush=True)
+        return []
+    return FableReasoningJSONL(url, size)
+
+
+fable = load_fable_reasoning()
+print("fable reasoning pool:", len(fable), "records", flush=True)
+
+
 # GSM8K: grade-school math word problems with written-out solutions
 gsm8k = []
 try:
@@ -1025,7 +1169,7 @@ print("failure rehearsal lessons:", len(failure_rehearsal), flush=True)
 # each batch draws from every pool so old knowledge is always rehearsed
 pools = [(replay, 0.18), (chats, 0.03), (kerala, 0.09), (maths, 0.07), (arith, 0.14),
          (ilhanmade, 0.09), (ultrachat, 0.05), (smallayallm, 0.06), (gsm8k, 0.04),
-         (metamath, 0.05), (new_docs, 0.01), (web, 0.01), (web_css, 0.01),
+         (metamath, 0.05), (fable, 0.04), (new_docs, 0.01), (web, 0.01), (web_css, 0.01),
          (web3, 0.01), (webfix, 0.01),
          (web_lessons, 0.06), (failure_rehearsal, 0.05),
          (python_lessons, 0.06), (python_advanced, 0.06), (python_code, 0.06),
@@ -1250,6 +1394,7 @@ report = [
     f"- Failure targets: **{', '.join(sorted(failure_weights)) if failure_weights else 'none'}**",
     f"- UltraChat Original: **full train_0.jsonl..train_9.jsonl pool (~{len(ultrachat)} dialogues, lazy random access)**",
     f"- Smallayallm SFT v0: **{len(smallayallm)}** Malayalam/English pairs (lazy random access)",
+    f"- Fable 5.1 Max Reasoning: **{len(fable)}** agentic coding/reasoning traces (lazy random access, task->report pairs)",
     f"- GSM8K lessons: **{len(gsm8k)}**",
     f"- MetaMathQA lessons: **{len(metamath)}**",
     f"- Vulcan full pages: **{len(web)}**",

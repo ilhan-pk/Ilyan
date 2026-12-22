@@ -186,7 +186,10 @@ for needle in [
     "failure_rehearsal_users", "run_probe_record.json",
     "web_lessons.jsonl", "MAX_LEN_APP",
     "SmallayallmSFT", "vaishaks/smallayallm-sft-v0",
-    "UltraChatFullJSONL", "EVAL_EVERY = int(os.environ.get(\"EVAL_EVERY\", \"500\"))",
+    "UltraChatFullJSONL", "FableReasoningJSONL",
+    "MoreThought/Fable-5.1-Max-Reasoning-Filtered-10000x",
+    "encode_fable_row", "MAX_LEN_APP",
+    "EVAL_EVERY = int(os.environ.get(\"EVAL_EVERY\", \"500\"))",
     "probe score after restore", "restoring best probe checkpoint",
     "no_forgetting = after_ok >= before_ok",
 ]:
@@ -195,6 +198,8 @@ check("web_lessons.jsonl" in src and "(web_lessons, 0.06)" in src,
       "web_lessons pool should stay a modest, balanced share")
 check("failure_rehearsal" in src and "(failure_rehearsal, 0.05)" in src,
       "failure rehearsal pool missing from batch mix")
+check("(fable, 0.04)" in src,
+      "Fable 5.1 reasoning dataset missing from batch mix")
 
 flow = open(".github/workflows/ilyan.yml", encoding="utf-8").read()
 check("TIME_BUDGET_SECONDS: \"18800\"" in flow,
