@@ -13,7 +13,9 @@ into the next run as targeted corrective rehearsal from `probe_fixes.jsonl`.
 | How do I catch an error in Python? | 1 | 2026-12-22T06:46:14Z | python | A practical Python answer lost its canonical concise code pattern. | Rehearse the exact working example with imports/open()/try-except intact. |
 | Show me how to read a text file in Python. | 1 | 2026-12-21T17:18:18Z | python | A practical Python answer lost its canonical concise code pattern. | Rehearse the exact working example with imports/open()/try-except intact. |
 | What is 27 x 4? | 1 | 2026-12-21T17:18:18Z | math | Arithmetic method or table drifted under competing answer formats. | Rehearse the worked decomposition and repeated-addition variants from probe_fixes.jsonl. |
+| What is 7 x 8? | 1 | 2026-12-22T10:21:04Z | math | Arithmetic method or table drifted under competing answer formats. | Rehearse the worked decomposition and repeated-addition variants from probe_fixes.jsonl. |
 | What is four groups of six? | 1 | 2026-12-21T17:18:18Z | math | Arithmetic method or table drifted under competing answer formats. | Rehearse the worked decomposition and repeated-addition variants from probe_fixes.jsonl. |
+| What is the highest peak in Kerala? | 1 | 2026-12-22T10:21:04Z | kerala | A low-frequency Kerala fact was diluted by broad web, chat and Malayalam batches. | Rehearse the short factual answer and paraphrased variants every batch. |
 | What is the state bird of Kerala? | 1 | 2026-12-21T17:18:18Z | kerala | A low-frequency Kerala fact was diluted by broad web, chat and Malayalam batches. | Rehearse the short factual answer and paraphrased variants every batch. |
 | Which city is the cultural capital of Kerala? | 1 | 2026-12-21T17:18:18Z | kerala | A low-frequency Kerala fact was diluted by broad web, chat and Malayalam batches. | Rehearse the short factual answer and paraphrased variants every batch. |
 | Who is Jacinto Diakos? | 1 | 2026-12-21T23:38:54Z | identity | Identity answer or negation drifted away from the Ilhan/Ilyan anchor. | Keep identity lessons in the replay pool and failure rehearsal. |
@@ -21,8 +23,8 @@ into the next run as targeted corrective rehearsal from `probe_fixes.jsonl`.
 
 ## Failure categories
 
-- **math** — 6 failure(s): Arithmetic method or table drifted under competing answer formats. Fix: Rehearse the worked decomposition and repeated-addition variants from probe_fixes.jsonl.
-- **kerala** — 2 failure(s): A low-frequency Kerala fact was diluted by broad web, chat and Malayalam batches. Fix: Rehearse the short factual answer and paraphrased variants every batch.
+- **math** — 7 failure(s): Arithmetic method or table drifted under competing answer formats. Fix: Rehearse the worked decomposition and repeated-addition variants from probe_fixes.jsonl.
+- **kerala** — 3 failure(s): A low-frequency Kerala fact was diluted by broad web, chat and Malayalam batches. Fix: Rehearse the short factual answer and paraphrased variants every batch.
 - **python** — 2 failure(s): A practical Python answer lost its canonical concise code pattern. Fix: Rehearse the exact working example with imports/open()/try-except intact.
 - **identity** — 1 failure(s): Identity answer or negation drifted away from the Ilhan/Ilyan anchor. Fix: Keep identity lessons in the replay pool and failure rehearsal.
 - **web** — 1 failure(s): Canvas or web-debugging checklist was not recalled clearly enough. Fix: Rehearse the debugging checklist and a minimal working canvas example.
@@ -35,6 +37,7 @@ into the next run as targeted corrective rehearsal from `probe_fixes.jsonl`.
 | 50811434158 | ae91720 | 1600/1600 | 77 | 500:76 (What is 27 x 4?), 1000:76 (What is 9 added to itself 4 times?), 1500:74 (What is the state bird of Kerala?; Which city is the cultural capital of Kerala?; Show me how to read a text file in Python.) | 75 | step 0 — 77 | 77 | Show me how to read a text file in Python.; What is 27 x 4?; What is 9 added to itself 4 times?; What is four groups of six?; What is the state bird of Kerala?; Which city is the cultural capital of Kerala? |
 | 50872143550 | 2d98728 | 1551/1600 | 77 | 500:75 (Who is Jacinto Diakos?; Is 17 times 6 equal to 94?), 1000:77, 1500:77 | 77 | step 1500 — 77 | 77 | Is 17 times 6 equal to 94?; Who is Jacinto Diakos? |
 | 50960272057 | 3dbc5fb | 1600/1600 | 77 | 500:76 (Is 17 times 6 equal to 94?), 1000:77, 1500:75 (Why is my canvas blank?; How do I catch an error in Python?) | 77 | step 1000 — 77 | 77 | How do I catch an error in Python?; Is 17 times 6 equal to 94?; Why is my canvas blank? |
+| 51003547357 | ae88ee4 | 1600/1600 | 77 | 500:76 (What is the highest peak in Kerala?), 1000:77, 1500:76 (What is 7 x 8?) | 77 | step 1000 — 77 | 77 | What is 7 x 8?; What is the highest peak in Kerala? |
 
 ## Regression rules
 
