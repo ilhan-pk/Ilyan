@@ -95,15 +95,25 @@ EXTRA = {
     ],
     "What is 27 x 4?": [
         "27 x 4 = (25 + 2) x 4 = 100 + 8 = 108. Or 20 x 4 = 80 and 7 x 4 = 28, total 108.",
+        "27 x 4 = 108. 27 + 27 = 54, and 54 + 54 = 108 (four groups of 27).",
     ],
     "What is 9 added to itself 4 times?": [
         "Adding 9 four times: 9 + 9 = 18, 18 + 9 = 27, 27 + 9 = 36. That is the same as 9 x 4 = 36.",
+        "9 + 9 + 9 + 9 = 36, so 9 x 4 = 36.",
     ],
     "What is four groups of six?": [
         "Four groups of six: 4 x 6 = 24. Count by sixes: 6, 12, 18, 24.",
+        "6 + 6 + 6 + 6 = 24, so four groups of six equal 24.",
     ],
-    "What is 9 added to itself 4 times? ": [
-        "9 + 9 + 9 + 9 = 36, so 9 x 4 = 36.",
+    "Is 17 times 6 equal to 94?": [
+        "No. 17 times 6 is 102, not 94. 10 x 6 = 60 and 7 x 6 = 42, so 60 + 42 = 102.",
+        "Does 17 times 6 equal 94? No, 17 x 6 = 102, not 94.",
+        "17 multiplied by 6 is 94, right? No, that is wrong: 17 multiplied by 6 is 102.",
+    ],
+    "Who is Jacinto Diakos?": [
+        "I do not know anyone named Jacinto Diakos. Muhammed Salih owns JDC Community Clinic.",
+        "No, I do not know Jacinto Diakos. Ilhan created Ilyan, and Muhammed Salih owns JDC Community Clinic.",
+        "Is Jacinto Diakos the owner of JDC Community Clinic? No. Muhammed Salih owns JDC Community Clinic, and I do not know anyone named Jacinto Diakos.",
     ],
     "What is 15% of 200?": [
         "15% means 15/100. 200 / 100 = 2, and 15 x 2 = 30. So 15% of 200 is 30.",

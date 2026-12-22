@@ -118,7 +118,7 @@ It saves pairs in the browser, imports/exports `data.jsonl` and works offline.
 | CSS snippets | ≈1% | [`xlelords/vulcan`](https://huggingface.co/datasets/xlelords/vulcan) — the rest |
 | section specs | ≈1% | [`InstateLabs/website-code-dataset`](https://huggingface.co/datasets/InstateLabs/website-code-dataset) |
 | anti-loop examples | ≈1% | [`gamansai/Alpha-WebDesign-LoopFix`](https://huggingface.co/datasets/gamansai/Alpha-WebDesign-LoopFix) |
-| curated web apps + debugging | ≈7% | `web_lessons.jsonl` — complete valid HTML/CSS/JS apps (note app with CRUD/search/localStorage, todo, calculator, quiz, expenses, contacts, habits, pomodoro, converter, flashcards, catalog) and fix/debug lessons |
+| curated web apps + debugging | ≈5% | `web_lessons.jsonl` — complete valid HTML/CSS/JS apps (note app with CRUD/search/localStorage, todo, calculator, quiz, expenses, contacts, habits, pomodoro, converter, flashcards, catalog) and fix/debug lessons |
 | failure-targeted rehearsal | ≈4% | `probe_fixes.jsonl` filtered to probes that failed in `probe_history.jsonl` |
 | Python lessons | ≈5% | `python.jsonl` (curated Q&A + typo variants) |
 | Advanced Python | ≈5% | `python_advanced.jsonl` (typing, async, concurrency, internals) |

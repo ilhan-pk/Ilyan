@@ -73,7 +73,7 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           PYTHONUNBUFFERED: "1"
-          TIME_BUDGET_SECONDS: "17000"
+          TIME_BUDGET_SECONDS: "18800"
         run: |
           set -o pipefail
           python train_llm.py 2>&1 | tee train.log

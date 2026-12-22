@@ -1027,7 +1027,7 @@ pools = [(replay, 0.18), (chats, 0.03), (kerala, 0.09), (maths, 0.07), (arith, 0
          (ilhanmade, 0.09), (ultrachat, 0.05), (smallayallm, 0.06), (gsm8k, 0.04),
          (metamath, 0.05), (new_docs, 0.01), (web, 0.01), (web_css, 0.01),
          (web3, 0.01), (webfix, 0.01),
-         (web_lessons, 0.08), (failure_rehearsal, 0.05),
+         (web_lessons, 0.06), (failure_rehearsal, 0.05),
          (python_lessons, 0.06), (python_advanced, 0.06), (python_code, 0.06),
          (python_online, 0.03)]
 pools = [(p, w) for p, w in pools if p]
@@ -1140,27 +1140,32 @@ for step in range(1, STEPS + 1):
         (loss / BATCH).backward()
         loss_total += loss.item()
 
-    # L2-SP: stay close to the weights we started this run with
-    reg = sum(((p - anchor[n]) ** 2).mean() for n, p in model.named_parameters() if p.requires_grad)
-    (L2 * reg).backward()
-
-    # EWC: Fisher-weighted quadratic penalty on the same anchor weights
+    # L2-SP + EWC: apply the exact gradients of the quadratic penalties directly
+    # to p.grad, avoiding a second autograd graph/backward pass every step.
+    reg_val = 0.0
     ewc_reg_val = 0.0
-    if fisher:
-        ewc_terms = [
-            (fisher[n] * (p - anchor[n]) ** 2).mean()
-            for n, p in model.named_parameters() if p.requires_grad
-        ]
-        ewc_reg = sum(ewc_terms)
-        (EWC_LAMBDA * ewc_reg).backward()
-        ewc_reg_val = ewc_reg.item()
+    with torch.no_grad():
+        for n, p in model.named_parameters():
+            if not p.requires_grad:
+                continue
+            diff = p - anchor[n]
+            sq = diff * diff
+            denom = p.numel()
+            reg_val += sq.mean().item()
+            if fisher:
+                ewc_reg_val += (fisher[n] * sq).mean().item()
+            if p.grad is None:
+                p.grad = torch.zeros_like(p)
+            p.grad.add_(diff * (2.0 * L2 / denom))
+            if fisher:
+                p.grad.add_(fisher[n] * diff * (2.0 * EWC_LAMBDA / denom))
 
     opt.step()
     opt.zero_grad()
     steps_done = step
     if step % 25 == 0:
         print(
-            f"step {step}/{STEPS} loss {loss_total / BATCH:.3f} l2 {reg.item():.5f} "
+            f"step {step}/{STEPS} loss {loss_total / BATCH:.3f} l2 {reg_val:.5f} "
             f"ewc {ewc_reg_val:.5f} elapsed {time.time() - train_start:.0f}s",
             flush=True,
         )

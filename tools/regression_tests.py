@@ -180,7 +180,8 @@ check(any("localStorage" in r["user"] and ("refresh" in r["user"] or "disappear"
 # ------------------------------------------------------- pipeline safeguards
 src = open("train_llm.py", encoding="utf-8").read()
 for needle in [
-    "EWC_LAMBDA", "fisher", "ewc_reg", "L2 * reg",
+    "EWC_LAMBDA", "fisher", "ewc_reg", "2.0 * L2",
+    "2.0 * EWC_LAMBDA",
     "probe_history.jsonl", "probe_fixes.jsonl", "failure_rehearsal",
     "failure_rehearsal_users", "run_probe_record.json",
     "web_lessons.jsonl", "MAX_LEN_APP",
@@ -190,12 +191,14 @@ for needle in [
     "no_forgetting = after_ok >= before_ok",
 ]:
     check(needle in src, f"train_llm.py missing safeguard: {needle!r}")
-check("web_lessons.jsonl" in src and "(web_lessons, 0.08)" in src,
+check("web_lessons.jsonl" in src and "(web_lessons, 0.06)" in src,
       "web_lessons pool should stay a modest, balanced share")
 check("failure_rehearsal" in src and "(failure_rehearsal, 0.05)" in src,
       "failure rehearsal pool missing from batch mix")
 
 flow = open(".github/workflows/ilyan.yml", encoding="utf-8").read()
+check("TIME_BUDGET_SECONDS: \"18800\"" in flow,
+      "workflow time budget should allow the full 1600 steps")
 for needle in [
     "default: \"1600\"", "tools/regression_tests.py", "tools/update_probe_history.py",
     "probe_history.jsonl", "failure_report.md", "[skip ci]", "run_probe_record.json",

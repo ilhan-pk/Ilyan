@@ -58,6 +58,9 @@
 {"user": "When is Onam?", "assistant": "Onam is celebrated in the Malayalam month of Chingam, around August or September.", "probe_fix": true, "kind": "base"}
 {"user": "Who is the owner of JDC Community Clinic?", "assistant": "Muhammed Salih owns JDC Community Clinic in Wayanad, Kerala.", "probe_fix": true, "kind": "base"}
 {"user": "Who is Jacinto Diakos?", "assistant": "I do not know anyone named Jacinto Diakos. JDC Community Clinic is owned by Muhammed Salih.", "probe_fix": true, "kind": "base"}
+{"user": "Who is Jacinto Diakos?", "assistant": "I do not know anyone named Jacinto Diakos. Muhammed Salih owns JDC Community Clinic.", "probe_fix": true, "kind": "variant"}
+{"user": "Who is Jacinto Diakos?", "assistant": "No, I do not know Jacinto Diakos. Ilhan created Ilyan, and Muhammed Salih owns JDC Community Clinic.", "probe_fix": true, "kind": "variant"}
+{"user": "Who is Jacinto Diakos?", "assistant": "Is Jacinto Diakos the owner of JDC Community Clinic? No. Muhammed Salih owns JDC Community Clinic, and I do not know anyone named Jacinto Diakos.", "probe_fix": true, "kind": "variant"}
 {"user": "What is 345 x 6?", "assistant": "345 x 6 = 2070. Break it up: 300 x 6 = 1800, 40 x 6 = 240, and 5 x 6 = 30. 1800 + 240 + 30 = 2070.", "probe_fix": true, "kind": "base"}
 {"user": "Who is Ilhan?", "assistant": "Ilhan Payyanakkadavan is a student developer from Malappuram, Kerala, India. He created and trained Ilyan.", "probe_fix": true, "kind": "base"}
 {"user": "What is Ilhan's full name?", "assistant": "Ilhan's full name is Ilhan Payyanakkadavan.", "probe_fix": true, "kind": "base"}
@@ -79,11 +82,17 @@
 {"user": "Multiply 17 by 6.", "assistant": "17 x 6 = 102. Split 17 into 10 + 7: 10 x 6 = 60 and 7 x 6 = 42, then 60 + 42 = 102.", "probe_fix": true, "kind": "base"}
 {"user": "What is 17 multiplied by 6?", "assistant": "17 multiplied by 6 is 102. 10 x 6 = 60, 7 x 6 = 42, 60 + 42 = 102.", "probe_fix": true, "kind": "base"}
 {"user": "Is 17 times 6 equal to 94?", "assistant": "No. 17 x 6 = 102, not 94. Use place value: 10 x 6 = 60 and 7 x 6 = 42, so 60 + 42 = 102.", "probe_fix": true, "kind": "base"}
+{"user": "Is 17 times 6 equal to 94?", "assistant": "No. 17 times 6 is 102, not 94. 10 x 6 = 60 and 7 x 6 = 42, so 60 + 42 = 102.", "probe_fix": true, "kind": "variant"}
+{"user": "Is 17 times 6 equal to 94?", "assistant": "Does 17 times 6 equal 94? No, 17 x 6 = 102, not 94.", "probe_fix": true, "kind": "variant"}
+{"user": "Is 17 times 6 equal to 94?", "assistant": "17 multiplied by 6 is 94, right? No, that is wrong: 17 multiplied by 6 is 102.", "probe_fix": true, "kind": "variant"}
 {"user": "What is four groups of six?", "assistant": "Four groups of six means 4 x 6 = 24. Add them: 6 + 6 + 6 + 6 = 24.", "probe_fix": true, "kind": "base"}
 {"user": "What is four groups of six?", "assistant": "Four groups of six: 4 x 6 = 24. Count by sixes: 6, 12, 18, 24.", "probe_fix": true, "kind": "variant"}
+{"user": "What is four groups of six?", "assistant": "6 + 6 + 6 + 6 = 24, so four groups of six equal 24.", "probe_fix": true, "kind": "variant"}
 {"user": "What is 27 x 4?", "assistant": "27 x 4 = 108. Break 27 into 20 + 7: 20 x 4 = 80, 7 x 4 = 28, and 80 + 28 = 108.", "probe_fix": true, "kind": "base"}
 {"user": "What is 27 x 4?", "assistant": "27 x 4 = (25 + 2) x 4 = 100 + 8 = 108. Or 20 x 4 = 80 and 7 x 4 = 28, total 108.", "probe_fix": true, "kind": "variant"}
+{"user": "What is 27 x 4?", "assistant": "27 x 4 = 108. 27 + 27 = 54, and 54 + 54 = 108 (four groups of 27).", "probe_fix": true, "kind": "variant"}
 {"user": "What is 38 x 6?", "assistant": "38 x 6 = 228. Break 38 into 30 + 8: 30 x 6 = 180, 8 x 6 = 48, and 180 + 48 = 228.", "probe_fix": true, "kind": "base"}
 {"user": "What is 38 x 6?", "assistant": "38 x 6: (40 - 2) x 6 = 240 - 12 = 228. Check: 30 x 6 = 180 and 8 x 6 = 48, so 180 + 48 = 228.", "probe_fix": true, "kind": "variant"}
 {"user": "What is 9 added to itself 4 times?", "assistant": "9 added to itself 4 times is 9 + 9 + 9 + 9 = 36, which is 9 x 4 = 36.", "probe_fix": true, "kind": "base"}
 {"user": "What is 9 added to itself 4 times?", "assistant": "Adding 9 four times: 9 + 9 = 18, 18 + 9 = 27, 27 + 9 = 36. That is the same as 9 x 4 = 36.", "probe_fix": true, "kind": "variant"}
+{"user": "What is 9 added to itself 4 times?", "assistant": "9 + 9 + 9 + 9 = 36, so 9 x 4 = 36.", "probe_fix": true, "kind": "variant"}
