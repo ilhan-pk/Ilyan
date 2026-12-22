@@ -9,9 +9,12 @@ into the next run as targeted corrective rehearsal from `probe_fixes.jsonl`.
 | probe | failures | last seen | category | likely cause | correction |
 |---|---|---|---|---|---|
 | Is 17 times 6 equal to 94? | 2 | 2026-12-22T06:46:14Z | math | Arithmetic method or table drifted under competing answer formats. | Rehearse the worked decomposition and repeated-addition variants from probe_fixes.jsonl. |
+| What is 1/2 as a decimal? | 2 | 2026-12-22T15:02:10Z | math | Arithmetic method or table drifted under competing answer formats. | Rehearse the worked decomposition and repeated-addition variants from probe_fixes.jsonl. |
 | What is 9 added to itself 4 times? | 2 | 2026-12-21T17:18:18Z | math | Arithmetic method or table drifted under competing answer formats. | Rehearse the worked decomposition and repeated-addition variants from probe_fixes.jsonl. |
+| What is a language model? | 2 | 2026-12-22T15:02:10Z | general | General knowledge answer drifted under new-material updates. | Rehearse the concise correct answer next run. |
 | How do I catch an error in Python? | 1 | 2026-12-22T06:46:14Z | python | A practical Python answer lost its canonical concise code pattern. | Rehearse the exact working example with imports/open()/try-except intact. |
 | Show me how to read a text file in Python. | 1 | 2026-12-21T17:18:18Z | python | A practical Python answer lost its canonical concise code pattern. | Rehearse the exact working example with imports/open()/try-except intact. |
+| What is 15% of 200? | 1 | 2026-12-22T15:02:10Z | math | Arithmetic method or table drifted under competing answer formats. | Rehearse the worked decomposition and repeated-addition variants from probe_fixes.jsonl. |
 | What is 27 x 4? | 1 | 2026-12-21T17:18:18Z | math | Arithmetic method or table drifted under competing answer formats. | Rehearse the worked decomposition and repeated-addition variants from probe_fixes.jsonl. |
 | What is 7 x 8? | 1 | 2026-12-22T10:21:04Z | math | Arithmetic method or table drifted under competing answer formats. | Rehearse the worked decomposition and repeated-addition variants from probe_fixes.jsonl. |
 | What is four groups of six? | 1 | 2026-12-21T17:18:18Z | math | Arithmetic method or table drifted under competing answer formats. | Rehearse the worked decomposition and repeated-addition variants from probe_fixes.jsonl. |
@@ -23,8 +26,9 @@ into the next run as targeted corrective rehearsal from `probe_fixes.jsonl`.
 
 ## Failure categories
 
-- **math** — 7 failure(s): Arithmetic method or table drifted under competing answer formats. Fix: Rehearse the worked decomposition and repeated-addition variants from probe_fixes.jsonl.
+- **math** — 10 failure(s): Arithmetic method or table drifted under competing answer formats. Fix: Rehearse the worked decomposition and repeated-addition variants from probe_fixes.jsonl.
 - **kerala** — 3 failure(s): A low-frequency Kerala fact was diluted by broad web, chat and Malayalam batches. Fix: Rehearse the short factual answer and paraphrased variants every batch.
+- **general** — 2 failure(s): General knowledge answer drifted under new-material updates. Fix: Rehearse the concise correct answer next run.
 - **python** — 2 failure(s): A practical Python answer lost its canonical concise code pattern. Fix: Rehearse the exact working example with imports/open()/try-except intact.
 - **identity** — 1 failure(s): Identity answer or negation drifted away from the Ilhan/Ilyan anchor. Fix: Keep identity lessons in the replay pool and failure rehearsal.
 - **web** — 1 failure(s): Canvas or web-debugging checklist was not recalled clearly enough. Fix: Rehearse the debugging checklist and a minimal working canvas example.
@@ -38,6 +42,7 @@ into the next run as targeted corrective rehearsal from `probe_fixes.jsonl`.
 | 50872143550 | 2d98728 | 1551/1600 | 77 | 500:75 (Who is Jacinto Diakos?; Is 17 times 6 equal to 94?), 1000:77, 1500:77 | 77 | step 1500 — 77 | 77 | Is 17 times 6 equal to 94?; Who is Jacinto Diakos? |
 | 50960272057 | 3dbc5fb | 1600/1600 | 77 | 500:76 (Is 17 times 6 equal to 94?), 1000:77, 1500:75 (Why is my canvas blank?; How do I catch an error in Python?) | 77 | step 1000 — 77 | 77 | How do I catch an error in Python?; Is 17 times 6 equal to 94?; Why is my canvas blank? |
 | 51003547357 | ae88ee4 | 1600/1600 | 77 | 500:76 (What is the highest peak in Kerala?), 1000:77, 1500:76 (What is 7 x 8?) | 77 | step 1000 — 77 | 77 | What is 7 x 8?; What is the highest peak in Kerala? |
+| 51041627609 | 4425f88 | 1600/1600 | 77 | 500:76 (What is 1/2 as a decimal?), 1000:76 (What is 1/2 as a decimal?), 1500:76 (What is a language model?) | 75 | step 0 — 77 | 77 | What is 1/2 as a decimal?; What is 15% of 200?; What is a language model? |
 
 ## Regression rules
 
