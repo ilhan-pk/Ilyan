@@ -19,6 +19,9 @@ on:
       - probe.jsonl
       - probe_fixes.jsonl
       - web_lessons.jsonl
+      - agent_lessons.jsonl
+      - agent/prompt.py
+      - tools/gen_agent_lessons.py
       - tools/gen_probe_fixes.py
       - tools/gen_web.py
       - tools/regression_tests.py
@@ -47,7 +50,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/pip
-          key: ilyan-pip-${{ hashFiles('train_llm.py', 'python.jsonl', 'python_advanced.jsonl', 'arith.jsonl', 'ilhanmade.jsonl', 'web_lessons.jsonl', 'probe_fixes.jsonl') }}
+          key: ilyan-pip-${{ hashFiles('train_llm.py', 'python.jsonl', 'python_advanced.jsonl', 'arith.jsonl', 'ilhanmade.jsonl', 'web_lessons.jsonl', 'agent_lessons.jsonl', 'probe_fixes.jsonl') }}
 
       - name: Regression checks
         run: python tools/regression_tests.py

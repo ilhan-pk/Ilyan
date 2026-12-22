@@ -58,6 +58,10 @@ gh workflow run ilyan.yml
 
 About 4 hours on a free GitHub runner (1600 steps, time-capped so the run always finishes). Knobs: `STEPS`, `NEW_DOCS`, `L2_ANCHOR`, `EWC_LAMBDA`, `EWC_SAMPLES`, `EVAL_EVERY`; pool shares live in `pools` in `train_llm.py`.
 
+`.github/workflows/android.yml` builds the debug APK (`android/`) whenever Android
+files change; it is separate from the training workflow and does not trigger a
+retrain.
+
 After each run the workflow appends `run_probe_record.json` to `probe_history.jsonl`,
 rebuilds `failure_report.md`, and commits both with `[skip ci]`. The next run reads
 the history and adds targeted rehearsal for every probe that failed. To check the
@@ -77,6 +81,25 @@ gh run download -n ilyan-llm      # fetches ilyan.gguf, ilyan-q4.gguf
 bash ilyan.sh                     # terminal chat
 bash ilyan-web.sh                 # browser chat on http://127.0.0.1:8080
 ```
+
+### Agent interface (Python + Android)
+
+The GGUF remains a normal general-purpose LLM: any app can load it and use its
+own prompts/templates. Agent tool calling is provided by the interface, not
+baked into the base model:
+
+```sh
+# Python chat UI/CLI with calculator, python, get_datetime and web_search tools
+python agent_chat.py --gguf ilyan-q4.gguf
+python agent_chat.py --gguf ilyan-q4.gguf --cli
+```
+
+The Android app in `android/` follows the same design: first launch asks for a
+`.gguf` file, imports it into private app storage, and loads it on-device. With
+**Use tools in chat** enabled it sends the agent prompt from `agent/prompt.py`
+and shows tool traces; with it disabled the app behaves like a plain chat UI.
+Build the debug APK from GitHub Actions (`Android Agent APK` workflow artifact
+`ilyan-agent-debug-apk`).
 
 ### Test on Android with LM Playground
 
@@ -119,6 +142,7 @@ It saves pairs in the browser, imports/exports `data.jsonl` and works offline.
 | section specs | ≈1% | [`InstateLabs/website-code-dataset`](https://huggingface.co/datasets/InstateLabs/website-code-dataset) |
 | anti-loop examples | ≈1% | [`gamansai/Alpha-WebDesign-LoopFix`](https://huggingface.co/datasets/gamansai/Alpha-WebDesign-LoopFix) |
 | curated web apps + debugging | ≈5% | `web_lessons.jsonl` — complete valid HTML/CSS/JS apps (note app with CRUD/search/localStorage, todo, calculator, quiz, expenses, contacts, habits, pomodoro, converter, flashcards, catalog) and fix/debug lessons |
+| agent behaviour lessons | ≈4% | `agent_lessons.jsonl` — multi-turn `TOOL:` protocol chats with observations, multi-tool chains, tool-error recovery and direct no-tool answers, trained only with the explicit agent system prompt |
 | failure-targeted rehearsal | ≈4% | `probe_fixes.jsonl` filtered to probes that failed in `probe_history.jsonl` |
 | Python lessons | ≈5% | `python.jsonl` (curated Q&A + typo variants) |
 | Advanced Python | ≈5% | `python_advanced.jsonl` (typing, async, concurrency, internals) |
@@ -160,6 +184,12 @@ responsive markup before it is written. Probe corrections live in
 trainer automatically selects corrections for probes listed as failures in
 `probe_history.jsonl`, and `tools/update_probe_history.py --rebuild-report`
 recreates `failure_report.md`.
+
+Agent behaviour lessons live in `agent_lessons.jsonl`; regenerate with
+`python3 tools/gen_agent_lessons.py`. They are trained with `agent/prompt.py`'s
+explicit tool prompt and every assistant turn is labelled, but ordinary training
+rows keep the normal general prompt — so the same GGUF works as a standard LLM in
+other apps and as a tool-using agent inside Ilyan's Python/Android interfaces.
 
 Who is who: **Ilhan PK** (full name **Ilhan Payyanakkadavan**) is a student
 developer from Malappuram, Kerala, India — he created and trained Ilyan. His site is

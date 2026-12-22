@@ -2,6 +2,28 @@
 
 A small, dependency-light tool-calling agent around the local Ilyan GGUF.
 
+## Architecture: one model, two ways to use it
+
+The **GGUF stays a normal, general-purpose LLM**. Its general system prompt is
+still the plain Ilyan assistant prompt, so another app can load `ilyan-q4.gguf`
+with its own prompt and chat template and use it like any standard chat model.
+
+The **agent capabilities live in the interface**:
+
+- `agent_chat.py` (Python Gradio/CLI) sends `agent/prompt.py`'s `SYSTEM_PROMPT`
+  and runs the `IlyanAgent` tool loop around the model.
+- The Android app in `android/` sends the same agent prompt when **Use tools in
+  chat** is enabled and shows tool traces in the chat UI. With tools disabled it
+  uses the normal base prompt (`AgentPrompt.BASE_SYSTEM`).
+- During training, `agent_lessons.jsonl` rows are tokenised with the explicit
+  agent system prompt and every assistant turn (tool calls and final answers) is
+  labelled, while ordinary lessons keep the normal general system prompt. This
+  teaches the model to follow the `TOOL:` protocol *when the interface asks for
+  it*, without baking agent-only instructions into the base chat template.
+
+So: integrate the GGUF into any app → standard LLM; talk through Ilyan's app or
+`agent_chat.py` → tool-using agent.
+
 ## Files
 
 | File | Purpose |

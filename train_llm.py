@@ -30,6 +30,7 @@ SYSTEM = (
 MAX_LEN = 512
 MAX_LEN_WEB = int(os.environ.get("MAX_LEN_WEB", "768"))  # web pages are longer
 MAX_LEN_APP = int(os.environ.get("MAX_LEN_APP", "1536"))  # complete curated apps
+MAX_LEN_AGENT = int(os.environ.get("MAX_LEN_AGENT", "1024"))  # app/interface agent lessons
 STEPS = int(os.environ.get("STEPS", "500"))
 BATCH = 4
 L2 = float(os.environ.get("L2_ANCHOR", "0.02"))          # keeps new weights near the old ones
@@ -102,6 +103,56 @@ def encode_turns(turns, strict=False, max_len=None):
     # back-to-back assistant turns can make the mask longer than the ids
     labels = (labels + [-100] * len(ids))[: len(ids)]
     if len(labels) != len(ids):
+        return [], []
+    return ids, labels
+
+
+def encode_agent_dialogue(turns, system_prompt=None, max_len=None):
+    """Tokenise a full agent dialogue and label EVERY assistant turn.
+
+    Agent rows contain tool-call turns, OBSERVATION user turns and a final
+    answer. This uses an explicit agent system prompt only for agent lessons,
+    so the base GGUF/chat model keeps its normal general-purpose behaviour.
+    """
+    system = system_prompt if system_prompt is not None else SYSTEM
+    msgs = [{"role": "system", "content": system}]
+    for turn in turns:
+        role = str(turn.get("role") or "").strip()
+        content = str(turn.get("content") or "").strip()
+        if role in ("user", "assistant") and content:
+            msgs.append({"role": role, "content": content})
+    if len(msgs) < 3 or not any(m["role"] == "assistant" for m in msgs):
+        return [], []
+    full = tok(tok.apply_chat_template(msgs, tokenize=False), add_special_tokens=False)
+    ids = list(full.input_ids)
+    labels = [-100] * len(ids)
+    for i, m in enumerate(msgs):
+        if m["role"] != "assistant":
+            continue
+        prompt_ids = tok(
+            tok.apply_chat_template(msgs[:i], tokenize=False, add_generation_prompt=True),
+            add_special_tokens=False,
+        ).input_ids
+        upto_ids = tok(
+            tok.apply_chat_template(msgs[: i + 1], tokenize=False),
+            add_special_tokens=False,
+        ).input_ids
+        start, end = len(prompt_ids), len(upto_ids)
+        if start >= len(ids) or end <= start:
+            continue
+        # Guard against any tokenizer prefix mismatch at a turn boundary.
+        end = min(end, len(ids))
+        if ids[start:end] != list(upto_ids[start:end]):
+            continue
+        labels[start:end] = ids[start:end]
+    limit = max_len or MAX_LEN
+    # Agent examples are short by construction; drop examples that would be
+    # cut in the middle of a tool call or observation.
+    if len(ids) > limit:
+        return [], []
+    ids = ids[:limit]
+    labels = labels[:limit]
+    if len(labels) != len(ids) or not any(x != -100 for x in labels):
         return [], []
     return ids, labels
 
@@ -432,6 +483,42 @@ try:
 except FileNotFoundError:
     pass
 print("curated web app lessons:", len(web_lessons), flush=True)
+
+# Agent behaviour lessons: interface-only tool protocol data. These rows are
+# trained with the explicit agent system prompt from agent/prompt.py, never
+# baked into the default system prompt, so the GGUF stays a normal general LLM
+# when another app uses it with its own prompts and chat template.
+try:
+    from agent.prompt import SYSTEM_PROMPT as AGENT_SYSTEM
+except Exception as _agent_prompt_exc:  # pragma: no cover - only if agent files are missing
+    print("SKIPPED agent prompt import", repr(_agent_prompt_exc)[:200], flush=True)
+    AGENT_SYSTEM = None
+
+agent_lessons = []
+if AGENT_SYSTEM:
+    try:
+        with open("agent_lessons.jsonl", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                row = json.loads(line)
+                turns = row.get("turns")
+                if not isinstance(turns, list):
+                    turns = [
+                        {"role": "user", "content": row.get("user", "")},
+                        {"role": "assistant", "content": row.get("assistant", "")},
+                    ]
+                if not turns or turns[0].get("role") != "user":
+                    continue
+                if blocked(json.dumps(turns, ensure_ascii=False)):
+                    continue
+                pair = encode_agent_dialogue(turns, system_prompt=AGENT_SYSTEM, max_len=MAX_LEN_AGENT)
+                if pair[0]:
+                    agent_lessons.append(pair)
+    except FileNotFoundError:
+        pass
+print("agent behavior lessons:", len(agent_lessons), flush=True)
 
 # Smallayallm SFT v0: 61,594 Malayalam/English instruction pairs
 # ({source, user, assistant}, Aya + IndicAlign + BPCC). Keep every row
@@ -1171,6 +1258,7 @@ pools = [(replay, 0.18), (chats, 0.03), (kerala, 0.09), (maths, 0.07), (arith, 0
          (ilhanmade, 0.09), (ultrachat, 0.05), (smallayallm, 0.06), (gsm8k, 0.04),
          (metamath, 0.05), (fable, 0.04), (new_docs, 0.01), (web, 0.01), (web_css, 0.01),
          (web3, 0.01), (webfix, 0.01),
+         (agent_lessons, 0.04),
          (web_lessons, 0.06), (failure_rehearsal, 0.05),
          (python_lessons, 0.06), (python_advanced, 0.06), (python_code, 0.06),
          (python_online, 0.03)]
@@ -1228,7 +1316,7 @@ fisher = {}
 ewc_pool = []
 if EWC_LAMBDA > 0 and EWC_SAMPLES > 0:
     core = [replay, kerala, maths, arith, ilhanmade, python_lessons,
-            python_advanced, gsm8k, metamath, web_lessons]
+            python_advanced, gsm8k, metamath, web_lessons, agent_lessons]
     core = [p for p in core if p]
     per_pool = max(2, EWC_SAMPLES // max(1, len(core)))
     for pool in core:
@@ -1373,6 +1461,7 @@ run_record = {
     "ewc_lambda": EWC_LAMBDA,
     "ewc_samples": len(ewc_pool),
     "l2_lambda": L2,
+    "agent_lessons": len(agent_lessons),
 }
 with open("run_probe_record.json", "w", encoding="utf-8") as f:
     json.dump(run_record, f, ensure_ascii=False, indent=2)
@@ -1390,6 +1479,7 @@ report = [
     f"- Python code examples: **{len(python_code)}**",
     f"- Online Python examples (MBPP/HumanEval/Apps): **{len(python_online)}**",
     f"- Curated web app/debug lessons: **{len(web_lessons)}**",
+    f"- Agent behaviour lessons (interface-only tool protocol, explicit agent prompt): **{len(agent_lessons)}**",
     f"- Failure-targeted rehearsal lessons: **{len(failure_rehearsal)}** for **{len(failure_weights)}** probe(s)",
     f"- Failure targets: **{', '.join(sorted(failure_weights)) if failure_weights else 'none'}**",
     f"- UltraChat Original: **full train_0.jsonl..train_9.jsonl pool (~{len(ultrachat)} dialogues, lazy random access)**",

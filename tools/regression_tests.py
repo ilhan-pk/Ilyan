@@ -46,7 +46,7 @@ for path, minimum in [
     ("data.jsonl", 200), ("kerala.jsonl", 100), ("math.jsonl", 1000),
     ("arith.jsonl", 200), ("ilhanmade.jsonl", 2060), ("python.jsonl", 200),
     ("python_advanced.jsonl", 100), ("web_lessons.jsonl", 30),
-    ("probe_fixes.jsonl", 77), ("probe_history.jsonl", 1),
+    ("agent_lessons.jsonl", 250), ("probe_fixes.jsonl", 77), ("probe_history.jsonl", 1),
 ]:
     check(os.path.exists(path), f"missing {path}")
     if os.path.exists(path):
@@ -177,6 +177,55 @@ check(any("etElementById" in r["user"] for r in web), "missing fix for truncated
 check(any("localStorage" in r["user"] and ("refresh" in r["user"] or "disappear" in r["user"] or "save" in r["user"])
           for r in web), "missing localStorage debugging lesson")
 
+# ------------------------------------------------------------ agent lessons
+agent_rows = load_jsonl("agent_lessons.jsonl")
+agent_tools = {"calculator", "python", "get_datetime", "web_search"}
+agent_kinds = {}
+agent_tool_calls = 0
+agent_direct = 0
+for idx, row in enumerate(agent_rows, 1):
+    turns = row.get("turns")
+    check(isinstance(turns, list) and len(turns) >= 2, f"agent_lessons.jsonl:{idx}: missing turns")
+    if not isinstance(turns, list):
+        continue
+    agent_kinds[row.get("kind", "")] = agent_kinds.get(row.get("kind", ""), 0) + 1
+    check(turns[0].get("role") == "user" and turns[-1].get("role") == "assistant",
+          f"agent_lessons.jsonl:{idx}: turns must start with user and end with assistant")
+    for msg in turns:
+        role, content = msg.get("role"), str(msg.get("content", ""))
+        check(role in ("user", "assistant") and content.strip(),
+              f"agent_lessons.jsonl:{idx}: empty or invalid turn")
+        if role != "assistant":
+            continue
+        if content.startswith("TOOL:"):
+            agent_tool_calls += 1
+            try:
+                call = json.loads(content[5:].strip())
+                args = call.get("arguments")
+                check(call.get("name") in agent_tools, f"agent_lessons.jsonl:{idx}: unknown tool {call.get('name')!r}")
+                check(isinstance(args, dict) and args, f"agent_lessons.jsonl:{idx}: tool arguments must be a non-empty dict")
+            except Exception as exc:
+                check(False, f"agent_lessons.jsonl:{idx}: invalid TOOL JSON ({exc})")
+        else:
+            check("TOOL:" not in content.upper(), f"agent_lessons.jsonl:{idx}: final answer leaks TOOL line")
+            if row.get("kind") == "direct":
+                agent_direct += 1
+    if row.get("kind") == "direct":
+        check(not any(str(m.get("content", "")).startswith("TOOL:") for m in turns),
+              f"agent_lessons.jsonl:{idx}: direct row must not call a tool")
+    check(turns[-1].get("content") == row.get("assistant"),
+          f"agent_lessons.jsonl:{idx}: assistant field must match final turn")
+check(agent_tool_calls >= 150, f"too few agent tool-call turns: {agent_tool_calls}")
+check(agent_direct >= 100, f"too few direct/no-tool agent lessons: {agent_direct}")
+check(agent_kinds.get("multi_tool", 0) >= 5, "agent lessons need multi-tool chains")
+check(agent_kinds.get("recovery", 0) >= 1, "agent lessons need tool-error recovery examples")
+check(all("OBSERVATION (" in str(m.get("content", ""))
+          for r in agent_rows for m in (r.get("turns") or [])
+          if m.get("role") == "user" and str(m.get("content", "")).startswith("OBSERVATION (")),
+      "malformed observation turns")
+check(any("17 * 6" in str(m.get("content", "")) for r in agent_rows for m in (r.get("turns") or [])),
+      "agent lessons missing basic calculator example")
+
 # ------------------------------------------------------- pipeline safeguards
 src = open("train_llm.py", encoding="utf-8").read()
 for needle in [
@@ -189,6 +238,8 @@ for needle in [
     "UltraChatFullJSONL", "FableReasoningJSONL",
     "MoreThought/Fable-5.1-Max-Reasoning-Filtered-10000x",
     "encode_fable_row", "MAX_LEN_APP",
+    "agent_lessons.jsonl", "AGENT_SYSTEM", "encode_agent_dialogue",
+    "MAX_LEN_AGENT", "agent/prompt.py",
     "EVAL_EVERY = int(os.environ.get(\"EVAL_EVERY\", \"500\"))",
     "probe score after restore", "restoring best probe checkpoint",
     "no_forgetting = after_ok >= before_ok",
@@ -200,6 +251,22 @@ check("failure_rehearsal" in src and "(failure_rehearsal, 0.05)" in src,
       "failure rehearsal pool missing from batch mix")
 check("(fable, 0.04)" in src,
       "Fable 5.1 reasoning dataset missing from batch mix")
+check("(agent_lessons, 0.04)" in src,
+      "agent behaviour dataset missing from batch mix")
+check("agent_lessons" in src and "core = [replay, kerala, maths, arith, ilhanmade, python_lessons" in src
+      and "web_lessons, agent_lessons]" in src,
+      "agent lessons should be included in EWC protection")
+check("The base GGUF/chat model keeps its normal general-purpose behaviour" in src
+      or "so the GGUF stays a normal general LLM" in src,
+      "train_llm.py should document that agent abilities stay in the interface, not the base model")
+check("encode_agent_dialogue(turns, system_prompt=AGENT_SYSTEM" in src,
+      "agent lessons must be trained with the explicit interface agent system prompt")
+check("AGENT_SYSTEM = None" in src and "AGENT_SYSTEM = SYSTEM" not in src,
+      "agent lessons must be skipped (not trained with the base prompt) if agent/prompt.py is unavailable")
+check("system_prompt=None" in src and "system = system_prompt if system_prompt is not None else SYSTEM" in src,
+      "encode_agent_dialogue should allow an explicit interface system prompt without changing the base prompt")
+check("MAX_LEN_AGENT" in src and "agent_lessons" in src and "0.04" in src,
+      "agent lessons need a dedicated length limit and modest 4% share")
 
 flow = open(".github/workflows/ilyan.yml", encoding="utf-8").read()
 check("TIME_BUDGET_SECONDS: \"18800\"" in flow,
@@ -210,8 +277,8 @@ for needle in [
     "probe_ok.txt",
 ]:
     check(needle in flow, f"workflow missing regression/history step: {needle!r}")
-check("probe_fixes.jsonl" in flow and "web_lessons.jsonl" in flow,
-      "workflow push paths should include probe_fixes.jsonl and web_lessons.jsonl")
+check("probe_fixes.jsonl" in flow and "web_lessons.jsonl" in flow and "agent_lessons.jsonl" in flow,
+      "workflow push paths should include probe_fixes, web_lessons and agent_lessons")
 
 # failure report exists and mentions recurring failures when history is nonempty
 if os.path.exists("failure_report.md"):
