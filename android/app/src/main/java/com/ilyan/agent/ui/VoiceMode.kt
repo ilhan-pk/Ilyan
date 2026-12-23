@@ -15,11 +15,14 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,7 +63,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -73,6 +82,10 @@ import androidx.core.content.ContextCompat
 import com.ilyan.agent.HtmlQuality
 import com.ilyan.agent.UiState
 import java.util.Locale
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 
 private enum class VoicePhase { Starting, Idle, Listening, Thinking, Speaking, Error }
 
@@ -254,21 +267,6 @@ private fun VoiceSessionContent(
         }
     }
 
-    // Black-and-white pulsing orb, like a live voice assistant.
-    val transition = rememberInfiniteTransition(label = "voice-pulse")
-    val pulse by transition.animateFloat(
-        initialValue = 0.94f,
-        targetValue = 1.08f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 850),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "voice-pulse-scale"
-    )
-    val active = phase == VoicePhase.Listening ||
-        phase == VoicePhase.Speaking ||
-        phase == VoicePhase.Thinking
-    val scale = if (active) pulse else 1f
     val assistantText = lastMessage
         ?.takeIf { it.role == "assistant" && it.content.isNotBlank() }
         ?.content
@@ -324,53 +322,33 @@ private fun VoiceSessionContent(
                 )
                 Spacer(Modifier.height(22.dp))
             }
-            Box(contentAlignment = Alignment.Center) {
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier
-                        .size(154.dp)
-                        .scale(scale)
-                ) {
-                    IconButton(
-                        onClick = {
-                            when (phase) {
-                                VoicePhase.Listening -> {
-                                    controller.stopListening()
-                                    phase = VoicePhase.Idle
-                                }
-                                VoicePhase.Idle, VoicePhase.Error -> {
-                                    errorText = null
-                                    controller.startListening()
-                                }
-                                VoicePhase.Speaking -> {
-                                    controller.stopSpeaking()
-                                    phase = VoicePhase.Listening
-                                    controller.startListening()
-                                }
-                                VoicePhase.Thinking -> {
-                                    awaitingRef[0] = false
-                                    latestOnStop()
-                                    phase = VoicePhase.Listening
-                                    controller.startListening()
-                                }
-                                VoicePhase.Starting -> Unit
-                            }
-                        },
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        Icon(
-                            imageVector = when (phase) {
-                                VoicePhase.Thinking, VoicePhase.Speaking -> Icons.Filled.Stop
-                                else -> Icons.Filled.Mic
-                            },
-                            contentDescription = "Voice control",
-                            modifier = Modifier.size(54.dp)
-                        )
+            VoiceOrb(
+                phase = phase,
+                onTap = {
+                    when (phase) {
+                        VoicePhase.Listening -> {
+                            controller.stopListening()
+                            phase = VoicePhase.Idle
+                        }
+                        VoicePhase.Idle, VoicePhase.Error -> {
+                            errorText = null
+                            controller.startListening()
+                        }
+                        VoicePhase.Speaking -> {
+                            controller.stopSpeaking()
+                            phase = VoicePhase.Listening
+                            controller.startListening()
+                        }
+                        VoicePhase.Thinking -> {
+                            awaitingRef[0] = false
+                            latestOnStop()
+                            phase = VoicePhase.Listening
+                            controller.startListening()
+                        }
+                        VoicePhase.Starting -> Unit
                     }
                 }
-            }
+            )
             Spacer(Modifier.height(18.dp))
             Text(
                 when (phase) {
@@ -437,6 +415,110 @@ private fun VoiceSessionContent(
             )
             Spacer(Modifier.width(8.dp))
             Text("End voice mode", color = MaterialTheme.colorScheme.onBackground)
+        }
+    }
+}
+
+/** Live voice orb: rotating sweep (ChatGPT Live) plus breathing halos and bars (Gemini Live). */
+@Composable
+private fun VoiceOrb(phase: VoicePhase, onTap: () -> Unit) {
+    val active = phase == VoicePhase.Listening ||
+        phase == VoicePhase.Speaking ||
+        phase == VoicePhase.Thinking
+    val transition = rememberInfiniteTransition(label = "voice-orb")
+    val spin by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 8000, easing = LinearEasing)
+        ),
+        label = "orb-spin"
+    )
+    val wave by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2 * PI).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1800, easing = LinearEasing)
+        ),
+        label = "orb-wave"
+    )
+    val breathe by transition.animateFloat(
+        initialValue = 0.92f,
+        targetValue = 1.06f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 900, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "orb-breathe"
+    )
+    val color = MaterialTheme.colorScheme.primary
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(240.dp)) {
+        Canvas(Modifier.fillMaxSize()) {
+            val center = Offset(size.width / 2f, size.height / 2f)
+            val maxR = size.minDimension / 2f
+            // Gemini Live-style soft breathing halos.
+            for (i in 0..2) {
+                val radius = maxR * (0.56f + 0.1f * i) *
+                    (if (active) 0.95f + 0.07f * sin(wave + i * 1.9f) else 0.95f)
+                drawCircle(
+                    color = color.copy(alpha = 0.05f + 0.03f * (2 - i)),
+                    radius = radius,
+                    center = center
+                )
+            }
+            // ChatGPT Live-style rotating sweep.
+            rotate(degrees = spin) {
+                drawArc(
+                    brush = Brush.sweepGradient(
+                        listOf(Color.Transparent, color.copy(alpha = 0.55f), Color.Transparent),
+                        center
+                    ),
+                    startAngle = 0f,
+                    sweepAngle = 360f,
+                    useCenter = false,
+                    topLeft = Offset(center.x - maxR * 0.84f, center.y - maxR * 0.84f),
+                    size = Size(maxR * 1.68f, maxR * 1.68f),
+                    style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+                )
+            }
+            // Gemini Live-style waveform bars around the orb.
+            val bars = if (active) 30 else 18
+            val radians = spin * PI.toFloat() / 180f
+            for (i in 0 until bars) {
+                val angle = (i / bars.toFloat()) * 2f * PI.toFloat() + radians
+                val amplitude = 0.5f + 0.5f * abs(sin(wave * 2f + i * 0.55f))
+                val strength = if (active) 0.06f + 0.16f * amplitude else 0.04f + 0.05f * amplitude
+                val inner = maxR * 0.62f
+                val outer = inner + maxR * strength
+                val dx = cos(angle)
+                val dy = sin(angle)
+                drawLine(
+                    color = color.copy(alpha = if (active) 0.3f + 0.55f * amplitude else 0.18f),
+                    start = Offset(center.x + dx * inner, center.y + dy * inner),
+                    end = Offset(center.x + dx * outer, center.y + dy * outer),
+                    strokeWidth = 2.5.dp.toPx(),
+                    cap = StrokeCap.Round
+                )
+            }
+        }
+        Surface(
+            shape = CircleShape,
+            color = color,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier
+                .size(136.dp)
+                .scale(if (active) breathe else 1f)
+        ) {
+            IconButton(onClick = onTap, modifier = Modifier.fillMaxSize()) {
+                Icon(
+                    imageVector = when (phase) {
+                        VoicePhase.Thinking, VoicePhase.Speaking -> Icons.Filled.Stop
+                        else -> Icons.Filled.Mic
+                    },
+                    contentDescription = "Voice control",
+                    modifier = Modifier.size(50.dp)
+                )
+            }
         }
     }
 }

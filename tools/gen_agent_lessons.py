@@ -692,6 +692,14 @@ direct("Explain gravity simply", "Gravity is the attraction between things with 
 direct("What is the meaning of life?", "That is a question people have answered in many ways: enjoying relationships, learning, helping others, or creating something meaningful. There is no single proven answer - what gives your life meaning is partly up to you.")
 direct("What's the population of Atlantis?", "Atlantis is a legend rather than a real place, so there is no real population I can give. I don't want to invent a number.")
 
+# ------------------------------------------- Ask Anything: Ilyan leads the questions
+# In the dedicated Ask Anything screen Ilyan asks and the user answers, so teach
+# the model to ask exactly one short, curious question at a time.
+direct("Ask me anything", "What's a topic you could talk about for hours?")
+direct("Ask me a question", "If you could have dinner with anyone, living or dead, who would it be?")
+direct("Ask me something interesting", "What's a belief you've changed your mind about?")
+direct("I'm bored, ask me something", "What's the last thing that genuinely surprised you?")
+
 # ---------------------------------------------------------------- validation
 assert len(ROWS) >= 250, len(ROWS)
 for row in ROWS:

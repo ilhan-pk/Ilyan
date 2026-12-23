@@ -43,13 +43,24 @@ data class ModelInfo(
     val contextLength: Int? = null
 )
 
+/** One exchange in the Ask Anything screen, where Ilyan asks and the user answers. */
+@Immutable
+data class AskTurn(
+    val id: String,
+    val question: String,
+    val answer: String? = null,
+    val skipped: Boolean = false
+)
+
+enum class ThemeMode { DARK, LIGHT, CLAUDE }
+
 @Immutable
 data class AppSettings(
     val agentEnabled: Boolean = true,
     val webSearchEnabled: Boolean = true,
-    val askAnythingEnabled: Boolean = false,
+    val themeMode: ThemeMode = ThemeMode.DARK,
     val temperature: Float = 0.7f,
     val maxTokens: Int = 512
 )
 
-enum class Screen { CHAT, MODELS, SETTINGS }
+enum class Screen { CHAT, ASK, MODELS, SETTINGS }

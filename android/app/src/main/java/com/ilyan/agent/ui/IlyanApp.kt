@@ -48,8 +48,10 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Settings
@@ -82,6 +84,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -102,6 +105,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ilyan.agent.AppSettings
+import com.ilyan.agent.AskTurn
 import com.ilyan.agent.ChatMessage
 import com.ilyan.agent.ChatSession
 import com.ilyan.agent.HtmlQuality
@@ -109,6 +113,7 @@ import com.ilyan.agent.MainViewModel
 import com.ilyan.agent.ModelInfo
 import com.ilyan.agent.ModelRepository
 import com.ilyan.agent.Screen
+import com.ilyan.agent.ThemeMode
 import com.ilyan.agent.ToolTrace
 import kotlinx.coroutines.launch
 import java.text.DateFormat
@@ -364,8 +369,9 @@ private fun MainApp(state: com.ilyan.agent.UiState, vm: MainViewModel) {
                         vm.setScreen(Screen.SETTINGS)
                         scope.launch { drawerState.close() }
                     },
-                    onToggleAskAnything = { enabled ->
-                        vm.updateSettings(state.settings.copy(askAnythingEnabled = enabled))
+                    onAskAnything = {
+                        vm.openAskAnything()
+                        scope.launch { drawerState.close() }
                     }
                 )
             }
@@ -379,7 +385,15 @@ private fun MainApp(state: com.ilyan.agent.UiState, vm: MainViewModel) {
                 onModels = { vm.setScreen(Screen.MODELS) },
                 onSettings = { vm.setScreen(Screen.SETTINGS) },
                 onSend = vm::sendMessage,
-                onStop = vm::stopGeneration
+                onStop = vm::stopGeneration,
+                onRegenerate = vm::regenerateLast
+            )
+            Screen.ASK -> AskAnythingScreen(
+                state = state,
+                onBack = { vm.setScreen(Screen.CHAT) },
+                onAnswer = vm::answerAsk,
+                onSkip = vm::skipAsk,
+                onRestart = vm::restartAsk
             )
             Screen.MODELS -> ModelsScreen(
                 state = state,
@@ -409,8 +423,20 @@ private fun DrawerContent(
     onDelete: (String) -> Unit,
     onModels: () -> Unit,
     onSettings: () -> Unit,
-    onToggleAskAnything: (Boolean) -> Unit
+    onAskAnything: () -> Unit
 ) {
+    var search by rememberSaveable { mutableStateOf("") }
+    val visibleSessions = remember(state.sessions, search) {
+        val query = search.trim()
+        if (query.isEmpty()) {
+            state.sessions
+        } else {
+            state.sessions.filter { session ->
+                session.title.contains(query, ignoreCase = true) ||
+                    session.messages.any { it.content.contains(query, ignoreCase = true) }
+            }
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxHeight()
@@ -437,11 +463,17 @@ private fun DrawerContent(
             Text("New chat", color = MaterialTheme.colorScheme.onBackground)
         }
         Spacer(Modifier.height(10.dp))
-        AskAnythingRow(
-            enabled = state.settings.askAnythingEnabled,
-            onToggle = onToggleAskAnything
+        AskAnythingRow(onClick = onAskAnything)
+        Spacer(Modifier.height(12.dp))
+        OutlinedTextField(
+            value = search,
+            onValueChange = { search = it },
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text("Search chats", style = MaterialTheme.typography.bodySmall) },
+            singleLine = true,
+            shape = RoundedCornerShape(14.dp)
         )
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(12.dp))
         Text(
             "Chats",
             style = MaterialTheme.typography.labelMedium,
@@ -449,9 +481,9 @@ private fun DrawerContent(
             modifier = Modifier.padding(horizontal = 4.dp)
         )
         Spacer(Modifier.height(6.dp))
-        if (state.sessions.isEmpty()) {
+        if (visibleSessions.isEmpty()) {
             Text(
-                "No chats yet",
+                if (search.isBlank()) "No chats yet" else "No matching chats",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(8.dp)
@@ -459,7 +491,7 @@ private fun DrawerContent(
             Spacer(Modifier.weight(1f))
         } else {
             LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                items(state.sessions, key = { it.id }) { session ->
+                items(visibleSessions, key = { it.id }) { session ->
                     DrawerSessionRow(
                         session = session,
                         selected = session.id == state.currentSessionId,
@@ -498,23 +530,19 @@ private fun DrawerContent(
 }
 
 @Composable
-private fun AskAnythingRow(enabled: Boolean, onToggle: (Boolean) -> Unit) {
+private fun AskAnythingRow(onClick: () -> Unit) {
     val shape = RoundedCornerShape(14.dp)
     Surface(
         shape = shape,
-        color = if (enabled) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-        } else {
-            MaterialTheme.colorScheme.surface
-        },
+        color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .clickable { onToggle(!enabled) }
+            .clickable(onClick = onClick)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
@@ -530,12 +558,16 @@ private fun AskAnythingRow(enabled: Boolean, onToggle: (Boolean) -> Unit) {
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    "Open chat · ask questions freely",
+                    "Ilyan asks · you answer",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Switch(checked = enabled, onCheckedChange = onToggle)
+            Text(
+                "\u203a",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -594,7 +626,8 @@ private fun ChatScreen(
     onModels: () -> Unit,
     onSettings: () -> Unit,
     onSend: (String) -> Unit,
-    onStop: () -> Unit
+    onStop: () -> Unit,
+    onRegenerate: () -> Unit
 ) {
     var input by rememberSaveable { mutableStateOf("") }
     var showVoice by rememberSaveable { mutableStateOf(false) }
@@ -604,6 +637,14 @@ private fun ChatScreen(
     val lastLength = lastMessage?.content?.length ?: 0
     val lastTraceCount = lastMessage?.traces?.size ?: 0
     val lastScrollAt = remember { longArrayOf(0L) }
+    val jumpScope = rememberCoroutineScope()
+    val atBottom by remember(listState) {
+        derivedStateOf {
+            val info = listState.layoutInfo
+            val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: -1
+            info.totalItemsCount == 0 || lastVisible >= info.totalItemsCount - 2
+        }
+    }
 
     LaunchedEffect(state.messages.size) {
         if (state.messages.isNotEmpty()) {
@@ -645,11 +686,7 @@ private fun ChatScreen(
                     Column {
                         Text("Ilyan", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(
-                            if (state.settings.askAnythingEnabled) {
-                                "Ask Anything · ${state.activeModel?.name ?: "On-device"}"
-                            } else {
-                                state.activeModel?.name ?: "On-device"
-                            },
+                            state.activeModel?.name ?: "On-device",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -685,7 +722,6 @@ private fun ChatScreen(
                 if (state.messages.isEmpty()) {
                     EmptyChat(
                         enabled = !state.generating && state.activeModel != null,
-                        askAnything = state.settings.askAnythingEnabled,
                         onSuggestion = onSend
                     )
                 } else {
@@ -695,14 +731,44 @@ private fun ChatScreen(
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
+                        val lastAssistantId = state.messages.lastOrNull { it.role == "assistant" }?.id
                         items(
                             state.messages,
                             key = { it.id },
                             contentType = { if (it.role == "user") 0 else 1 }
                         ) { message ->
-                            MessageItem(message)
+                            MessageItem(
+                                message = message,
+                                canRegenerate = !state.generating && message.id == lastAssistantId,
+                                onRegenerate = onRegenerate
+                            )
                         }
                         item { Spacer(Modifier.height(4.dp)) }
+                    }
+                    if (!atBottom && state.messages.isNotEmpty()) {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(14.dp)
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .clickable {
+                                    jumpScope.launch {
+                                        listState.animateScrollToItem(state.messages.size)
+                                    }
+                                }
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    Icons.Filled.KeyboardArrowDown,
+                                    contentDescription = "Jump to latest",
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -725,12 +791,7 @@ private fun ChatScreen(
                     value = input,
                     onValueChange = { input = it },
                     modifier = Modifier.weight(1f),
-                    placeholder = {
-                        Text(
-                            if (state.settings.askAnythingEnabled) "Ask anything"
-                            else "Message Ilyan"
-                        )
-                    },
+                    placeholder = { Text("Message Ilyan") },
                     maxLines = 5,
                     shape = RoundedCornerShape(24.dp)
                 )
@@ -797,12 +858,312 @@ private fun ChatScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EmptyChat(
-    enabled: Boolean,
-    askAnything: Boolean = false,
-    onSuggestion: (String) -> Unit
+private fun AskAnythingScreen(
+    state: com.ilyan.agent.UiState,
+    onBack: () -> Unit,
+    onAnswer: (String) -> Unit,
+    onSkip: () -> Unit,
+    onRestart: () -> Unit
 ) {
+    var input by rememberSaveable { mutableStateOf("") }
+    val listState = rememberLazyListState()
+    val focusManager = LocalFocusManager.current
+    val hasUnanswered = state.askTurns.lastOrNull()
+        ?.let { it.answer == null && !it.skipped } == true
+
+    LaunchedEffect(state.askTurns.size, state.askPending) {
+        if (state.askTurns.isNotEmpty()) {
+            listState.scrollToItem(state.askTurns.size + if (state.askPending) 1 else 0)
+        }
+    }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+                    actionIconContentColor = MaterialTheme.colorScheme.onBackground
+                ),
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                title = {
+                    Column {
+                        Text(
+                            "Ask Anything",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            "Ilyan asks · you answer",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                },
+                actions = {
+                    TextButton(onClick = onRestart) {
+                        Text("Restart", color = MaterialTheme.colorScheme.onBackground)
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .imePadding()
+        ) {
+            if (state.askTurns.isEmpty() && !state.askPending) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(horizontal = 26.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        "Ask Anything",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "Ilyan asks the questions, you answer them. Anything is fair game - " +
+                            "opinions, memories, hypotheticals or just your day.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                }
+            } else {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    items(state.askTurns, key = { it.id }) { turn -> AskTurnItem(turn) }
+                    if (state.askPending) {
+                        item("pending") { AskThinkingCard() }
+                    }
+                    item { Spacer(Modifier.height(4.dp)) }
+                }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.Bottom
+            ) {
+                OutlinedTextField(
+                    value = input,
+                    onValueChange = { input = it },
+                    modifier = Modifier.weight(1f),
+                    placeholder = { Text("Your answer") },
+                    maxLines = 5,
+                    shape = RoundedCornerShape(24.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                val canSend = input.isNotBlank() && !state.askPending
+                Surface(
+                    shape = CircleShape,
+                    color = if (canSend) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    IconButton(
+                        onClick = {
+                            if (!canSend) return@IconButton
+                            val text = input
+                            input = ""
+                            focusManager.clearFocus()
+                            onAnswer(text)
+                        },
+                        enabled = canSend
+                    ) {
+                        Icon(
+                            Icons.Filled.Send,
+                            contentDescription = "Send answer",
+                            tint = if (canSend) MaterialTheme.colorScheme.onPrimary
+                            else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+            if (hasUnanswered && !state.askPending) {
+                TextButton(
+                    onClick = onSkip,
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .padding(bottom = 6.dp)
+                ) {
+                    Text(
+                        "Skip this question",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AskTurnItem(turn: AskTurn) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.Top) {
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(22.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        "I",
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            Surface(
+                shape = RoundedCornerShape(6.dp, 20.dp, 20.dp, 20.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.widthIn(max = 340.dp)
+            ) {
+                Text(
+                    turn.question,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+        }
+        if (turn.answer != null) {
+            Spacer(Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(20.dp, 20.dp, 6.dp, 20.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.widthIn(max = 340.dp)
+                ) {
+                    Text(
+                        turn.answer,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+            }
+        } else if (turn.skipped) {
+            Text(
+                "Skipped",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 30.dp, top = 6.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun AskThinkingCard() {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(22.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Text(
+                    "I",
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+        Spacer(Modifier.width(8.dp))
+        Surface(
+            shape = RoundedCornerShape(6.dp, 20.dp, 20.dp, 20.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(14.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    "Thinking of a question\u2026",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemeOptionRow(
+    title: String,
+    detail: String,
+    mode: ThemeMode,
+    selected: ThemeMode,
+    onSelect: (ThemeMode) -> Unit
+) {
+    val isSelected = mode == selected
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onSelect(mode) }
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+            )
+            Text(
+                detail,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        if (isSelected) {
+            Icon(
+                Icons.Filled.Check,
+                contentDescription = "Selected",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun EmptyChat(enabled: Boolean, onSuggestion: (String) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -811,36 +1172,23 @@ private fun EmptyChat(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            if (askAnything) "Ask Anything" else "How can I help today?",
+            "How can I help today?",
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            if (askAnything) {
-                "Ask freely, and Ilyan can ask you questions too when it needs details."
-            } else {
-                "Ask anything, or let Ilyan use tools for maths, code, time and fresh facts."
-            },
+            "Ask anything, or let Ilyan use tools for maths, code, time and fresh facts.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(24.dp))
-        val suggestions = if (askAnything) {
-            listOf(
-                "Explain something I'm curious about",
-                "Help me plan my week",
-                "Ask me questions about my project",
-                "What can you do?"
-            )
-        } else {
-            listOf(
-                "What is 17 times 6?",
-                "Build a notes app in HTML",
-                "What time is it in Kerala?",
-                "Search the web for ISRO's latest news."
-            )
-        }
+        val suggestions = listOf(
+            "What is 17 times 6?",
+            "Build a notes app in HTML",
+            "What time is it in Kerala?",
+            "Search the web for ISRO's latest news."
+        )
         suggestions.forEach { suggestion ->
             Surface(
                 shape = RoundedCornerShape(16.dp),
@@ -864,7 +1212,11 @@ private fun EmptyChat(
 }
 
 @Composable
-private fun MessageItem(message: ChatMessage) {
+private fun MessageItem(
+    message: ChatMessage,
+    canRegenerate: Boolean = false,
+    onRegenerate: () -> Unit = {}
+) {
     if (message.role == "user") {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -923,6 +1275,17 @@ private fun MessageItem(message: ChatMessage) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End
                     ) {
+                        if (canRegenerate) {
+                            TextButton(onClick = onRegenerate) {
+                                Icon(
+                                    Icons.Filled.Refresh,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Spacer(Modifier.width(4.dp))
+                                Text("Regenerate", style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
                         CopyButton(
                             text = message.content,
                             label = "Copy reply",
@@ -1592,6 +1955,38 @@ private fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
+            SectionLabel("Appearance")
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
+                    ThemeOptionRow(
+                        title = "Dark",
+                        detail = "Black and white, easy on the eyes at night",
+                        mode = ThemeMode.DARK,
+                        selected = settings.themeMode
+                    ) { onSettings(settings.copy(themeMode = it)) }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+                    ThemeOptionRow(
+                        title = "Light",
+                        detail = "Clean white background with dark text",
+                        mode = ThemeMode.LIGHT,
+                        selected = settings.themeMode
+                    ) { onSettings(settings.copy(themeMode = it)) }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+                    ThemeOptionRow(
+                        title = "Claude",
+                        detail = "Warm cream and terracotta, inspired by the Claude app",
+                        mode = ThemeMode.CLAUDE,
+                        selected = settings.themeMode
+                    ) { onSettings(settings.copy(themeMode = it)) }
+                }
+            }
+            Spacer(Modifier.height(18.dp))
+
             SectionLabel("Agent")
             Surface(
                 shape = RoundedCornerShape(16.dp),

@@ -11,11 +11,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 @Immutable
 data class UiState(
@@ -31,6 +33,8 @@ data class UiState(
     val currentSessionId: String? = null,
     val messages: List<ChatMessage> = emptyList(),
     val generating: Boolean = false,
+    val askTurns: List<AskTurn> = emptyList(),
+    val askPending: Boolean = false,
     val settings: AppSettings = AppSettings(),
     val errorMessage: String? = null,
     val freeBytes: Long = 0L,
@@ -48,6 +52,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val cleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var generationJob: Job? = null
     private var importJob: Job? = null
+    private var askJob: Job? = null
+    private var askGeneration = 0
 
     private val _ui = MutableStateFlow(UiState(settings = persistence.loadSettings()))
     val ui: StateFlow<UiState> = _ui.asStateFlow()
@@ -143,6 +149,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val state = _ui.value
         if (state.loadingModel || state.importing) return
         if (state.generating) stopGeneration()
+        askJob?.cancel()
         persistence.activeModelPath = info.path
         _ui.update {
             it.copy(
@@ -209,6 +216,115 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 it.copy(models = models, freeBytes = repository.availableBytes())
             }
         }
+    }
+
+    // ------------------------------------------------------- Ask Anything
+    fun openAskAnything() {
+        if (_ui.value.generating) stopGeneration()
+        _ui.update { it.copy(screen = Screen.ASK, errorMessage = null) }
+        if (_ui.value.askTurns.isEmpty() && !_ui.value.askPending) {
+            askNextQuestion()
+        }
+    }
+
+    fun answerAsk(raw: String) {
+        val content = raw.trim()
+        val state = _ui.value
+        if (content.isEmpty() || state.askPending) return
+        val turns = state.askTurns.toMutableList()
+        val index = turns.indexOfLast { it.answer == null && !it.skipped }
+        if (index < 0) return
+        turns[index] = turns[index].copy(answer = content)
+        _ui.update { it.copy(askTurns = turns) }
+        askNextQuestion()
+    }
+
+    fun skipAsk() {
+        if (_ui.value.askPending) return
+        val turns = _ui.value.askTurns.toMutableList()
+        val index = turns.indexOfLast { it.answer == null && !it.skipped }
+        if (index < 0) return
+        turns[index] = turns[index].copy(skipped = true)
+        _ui.update { it.copy(askTurns = turns) }
+        askNextQuestion()
+    }
+
+    fun restartAsk() {
+        askGeneration++
+        askJob?.cancel()
+        _ui.update { it.copy(askTurns = emptyList(), askPending = false) }
+        askNextQuestion()
+    }
+
+    private fun askNextQuestion() {
+        if (!engine.isLoaded) return
+        val turns = _ui.value.askTurns
+        val generation = ++askGeneration
+        askJob?.cancel()
+        _ui.update { it.copy(askPending = true) }
+        askJob = viewModelScope.launch {
+            val reply = try {
+                engine.generate(
+                    messages = buildAskPrompt(turns),
+                    settings = _ui.value.settings,
+                    temperatureOverride = 0.9f
+                ) { }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                ""
+            }
+            if (!isActive || generation != askGeneration) return@launch
+            val question = extractAskQuestion(reply)
+            _ui.update {
+                it.copy(
+                    askPending = false,
+                    askTurns = it.askTurns + AskTurn(Persistence.newId(), question)
+                )
+            }
+        }
+    }
+
+    private fun buildAskPrompt(turns: List<AskTurn>): List<ChatTurn> {
+        val messages = ArrayList<ChatTurn>()
+        messages.add(ChatTurn("system", AgentPrompt.askMeSystem()))
+        if (turns.isEmpty()) {
+            messages.add(
+                ChatTurn("user", "Ask me anything. Start with one short, interesting question.")
+            )
+            return messages
+        }
+        for (turn in turns) {
+            messages.add(ChatTurn("assistant", turn.question))
+            turn.answer?.let { messages.add(ChatTurn("user", it)) }
+            if (turn.skipped) messages.add(ChatTurn("user", "(skipped)"))
+        }
+        messages.add(
+            ChatTurn(
+                "user",
+                "Ask your next question now - just one short question, no list, no tools."
+            )
+        )
+        return messages
+    }
+
+    private fun extractAskQuestion(raw: String): String {
+        var text = AgentParser.cleanFinalText(raw).trim()
+        text = text.lines()
+            .filterNot { it.trim().uppercase(Locale.US).startsWith("TOOL:") }
+            .joinToString(" ")
+            .trim()
+        text = text.removePrefix("Question:").trim().trim('"', '\'')
+        if (text.isEmpty()) return FALLBACK_ASK_QUESTIONS.first()
+        val mark = text.indexOf('?')
+        text = if (mark >= 0) {
+            text.substring(0, mark + 1)
+        } else {
+            text.lineSequence().firstOrNull().orEmpty().trim().trimEnd('.', '!') + "?"
+        }
+        text = text.replace(Regex("""^[\s\-*•\d.)]+"""), "").trim()
+        if (text.length > 220) text = text.take(217).trimEnd() + "…"
+        return text.ifBlank { FALLBACK_ASK_QUESTIONS.first() }
     }
 
     fun newChat() {
@@ -356,6 +472,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun regenerateLast() {
+        val state = _ui.value
+        if (state.generating) return
+        val messages = state.messages.toMutableList()
+        val lastAssistant = messages.indexOfLast { it.role == "assistant" }
+        if (lastAssistant < 0) return
+        val lastUser = (lastAssistant - 1 downTo 0).firstOrNull { messages[it].role == "user" } ?: return
+        val content = messages[lastUser].content
+        _ui.update { it.copy(messages = messages.subList(0, lastUser)) }
+        sendMessage(content)
+    }
+
     fun stopGeneration() {
         engine.cancel()
         generationJob?.cancel()
@@ -403,11 +531,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     override fun onCleared() {
         super.onCleared()
         generationJob?.cancel()
+        askJob?.cancel()
         engine.cancel()
         cleanupScope.launch { engine.unload() }
     }
 
     companion object {
         private const val STREAM_UPDATE_INTERVAL_MS = 80L
+        private val FALLBACK_ASK_QUESTIONS = listOf(
+            "What's something you've been curious about lately?",
+            "If you could learn any skill instantly, what would it be?",
+            "What's a small thing that made your day better recently?"
+        )
     }
 }

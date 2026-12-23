@@ -46,13 +46,7 @@ class IlyanAgent(
         }
 
         val messages = ArrayList<ChatTurn>()
-        messages.add(
-            ChatTurn(
-                "system",
-                if (settings.askAnythingEnabled) AgentPrompt.askAnythingSystem()
-                else AgentPrompt.SYSTEM_PROMPT
-            )
-        )
+        messages.add(ChatTurn("system", AgentPrompt.SYSTEM_PROMPT))
         messages.addAll(cleanHistory)
         messages.add(ChatTurn("user", message))
 
