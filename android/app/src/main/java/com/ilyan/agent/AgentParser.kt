@@ -36,6 +36,11 @@ object AgentParser {
         "tool_name", "tool", "system", "function", "none", "null"
     )
 
+    val KNOWN_TOOLS = setOf(
+        "calculator", "python", "get_datetime", "web_search", "fetch_url",
+        "weather", "remember", "recall", "forget"
+    )
+
     private val ALIASES = mapOf(
         "calculator" to "calculator",
         "calc" to "calculator",
@@ -95,6 +100,8 @@ object AgentParser {
             .trim('_')
         return ALIASES[cleaned] ?: cleaned
     }
+
+    fun isKnownTool(raw: String): Boolean = canonicalToolName(raw) in KNOWN_TOOLS
 
     fun parse(text: String?): ParsedCall? {
         val raw = (text ?: "").trim()
@@ -167,6 +174,7 @@ object AgentParser {
         var out = text ?: ""
         out = TOOL_TAG_BLOCK.replace(out, " ")
         out = TOOL_TAG_OPEN.replace(out, " ")
+        out = removeInlineToolCalls(out)
         val fencedTool = Regex(
             """```(?:json)?\s*(?:\[|\{).*?```""",
             setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
@@ -185,10 +193,94 @@ object AgentParser {
                     trimmed.contains("\"name\"") && trimmed.contains("\"arguments\"") &&
                     (parse(trimmed) != null || trimmed.contains("\"tool_name\"")))
         }
-        return lines.joinToString("\n")
+        out = lines.joinToString("\n")
+        out = Regex("""(?is)\b(?:TOOL|ACTION)\s*:.*""").replace(out, " ")
+        out = Regex("""(?is)<\s*/?\s*tool_call[^>]*>""").replace(out, " ")
+        return out
             .replace(Regex("""[ \t]+\n"""), "\n")
             .replace(Regex("""\n{3,}"""), "\n\n")
             .trim()
+    }
+
+    /** Remove inline TOOL: {...} markers and leaked tool-call JSON objects. */
+    private fun removeInlineToolCalls(text: String): String {
+        var out = text
+        val marker = Regex("""(?is)\b(?:TOOL|ACTION)\s*:\s*(?=\{|\[)""")
+        var guard = 0
+        while (guard++ < 20) {
+            val m = marker.find(out) ?: break
+            val start = m.range.first
+            val open = m.range.last + 1
+            val end = balancedJsonEnd(out, open)
+            if (end > open) {
+                out = out.removeRange(start, end)
+            } else {
+                // Incomplete/truncated tool JSON: drop the rest of that line.
+                val newline = out.indexOf('\n', start)
+                out = out.removeRange(start, if (newline < 0) out.length else newline)
+            }
+        }
+        // Bare {"name": ..., "arguments": ...} objects without a TOOL marker.
+        var searchFrom = 0
+        guard = 0
+        while (guard++ < 20) {
+            val objStart = out.indexOf('{', searchFrom)
+            if (objStart < 0) break
+            val objEnd = balancedJsonEnd(out, objStart)
+            if (objEnd <= objStart) {
+                searchFrom = objStart + 1
+                continue
+            }
+            val chunk = out.substring(objStart, objEnd)
+            val looksTool = try {
+                val json = JSONObject(chunk)
+                val hasName = json.has("name") || json.has("tool") || json.has("function")
+                val hasArgs = json.has("arguments") || json.has("args") ||
+                    json.has("parameters") || json.has("tool_name")
+                hasName && hasArgs
+            } catch (_: Exception) {
+                false
+            }
+            if (looksTool) {
+                out = out.removeRange(objStart, objEnd)
+                searchFrom = objStart
+            } else {
+                searchFrom = objEnd
+            }
+        }
+        return out
+    }
+
+    /** Return end index (exclusive) of the balanced {...} or [...] at start, or -1. */
+    private fun balancedJsonEnd(text: String, start: Int): Int {
+        if (start !in text.indices) return -1
+        val open = text[start]
+        val close = when (open) {
+            '{' -> '}'
+            '[' -> ']'
+            else -> return -1
+        }
+        var depth = 0
+        var inString = false
+        var escaped = false
+        for (i in start until text.length) {
+            val ch = text[i]
+            if (inString) {
+                if (escaped) escaped = false
+                else if (ch == '\\') escaped = true
+                else if (ch == '"') inString = false
+                continue
+            }
+            when (ch) {
+                '"' -> inString = true
+                open -> depth++
+                close -> {
+                    depth--
+                    if (depth == 0) return i + 1
+                }
+            }
+        }
+        return -1
     }
 
     private fun parseJsonValue(text: String): Any? {

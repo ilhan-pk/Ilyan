@@ -20,7 +20,7 @@ data class ToolResult(val output: String, val isError: Boolean)
 /** Android implementations of Ilyan's agent tools. */
 object Tools {
     private const val MAX_RESULTS = 4
-    private const val TOOL_LIST =
+    const val TOOL_LIST =
         "calculator, python, get_datetime, web_search, fetch_url, weather, remember, recall, forget"
 
     fun execute(
@@ -36,11 +36,15 @@ object Tools {
                     val expression = stringArg(arguments, "expression", "expr", "input")
                     ToolResult(Calculator.evaluate(expression), false)
                 }
-                "python" -> ToolResult(
-                    "Error: Python execution is not available in the Android app. " +
-                        "Use calculator for arithmetic or run the code on a computer.",
-                    true
-                )
+                "python" -> {
+                    val code = stringArg(arguments, "code", "input", "expression")
+                    if (code.isBlank()) {
+                        ToolResult("Error: empty code", true)
+                    } else {
+                        val output = PythonBridge.run(code)
+                        ToolResult(output, output.startsWith("Error:"))
+                    }
+                }
                 "get_datetime" -> {
                     val timezone = stringArg(arguments, "timezone", "timezone_name", "tz")
                     ToolResult(getDateTime(timezone), false)

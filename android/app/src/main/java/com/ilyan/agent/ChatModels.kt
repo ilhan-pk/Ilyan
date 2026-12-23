@@ -41,7 +41,7 @@ data class AppSettings(
     val agentEnabled: Boolean = true,
     val webSearchEnabled: Boolean = true,
     val temperature: Float = 0.7f,
-    val maxTokens: Int = 384
+    val maxTokens: Int = 512
 )
 
 enum class Screen { CHAT, MODELS, SETTINGS }

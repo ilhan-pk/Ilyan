@@ -1,5 +1,12 @@
 package com.ilyan.agent.ui
 
+import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -7,6 +14,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,12 +44,15 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -79,11 +90,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ilyan.agent.AppSettings
 import com.ilyan.agent.ChatMessage
@@ -193,8 +207,9 @@ private fun OnboardingScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                FeatureRow("Runs locally", "Import a GGUF model once. Chats and models stay on this device.")
-                FeatureRow("Agent tools", "Calculator, Python, date/time, weather, page reading, memory and web search are available inside the Ilyan app.")
+                FeatureRow("1 · Enroll a model", "Choose a .gguf file. Ilyan checks the GGUF header and copies it into private app storage.")
+                FeatureRow("2 · Load once", "The model loads on-device and is remembered for your next launch.")
+                FeatureRow("3 · Chat offline", "Nine tools work inside the app: calculator, Python, date/time, weather, search, page reader and memory.")
                 FeatureRow("Normal LLM too", "The same GGUF file remains a general chat model for any other app.")
             }
         }
@@ -204,7 +219,7 @@ private fun OnboardingScreen(
             state.importing -> {
                 ProgressCard(
                     title = "Importing model",
-                    detail = "${(state.importProgress * 100).roundToInt()}% copied",
+                    detail = "${(state.importProgress * 100).roundToInt()}% copied · keep the app open",
                     progress = state.importProgress
                 )
             }
@@ -233,7 +248,7 @@ private fun OnboardingScreen(
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Select a .gguf model file from your device",
+                    "Select a .gguf model file from your device. It is validated and copied privately.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -364,6 +379,7 @@ private fun MainApp(state: com.ilyan.agent.UiState, vm: MainViewModel) {
                 onBack = { vm.setScreen(Screen.CHAT) },
                 onBackToChat = vm::newChat,
                 onImport = vm::importModel,
+                onCancelImport = vm::cancelImport,
                 onLoad = vm::loadModel,
                 onDelete = vm::deleteModel
             )
@@ -684,9 +700,9 @@ private fun EmptyChat(enabled: Boolean, onSuggestion: (String) -> Unit) {
         Spacer(Modifier.height(24.dp))
         val suggestions = listOf(
             "What is 17 times 6?",
-            "Explain photosynthesis simply.",
+            "Build a notes app in HTML",
             "What time is it in Kerala?",
-            "Write a short poem about rain."
+            "Search the web for ISRO's latest news."
         )
         suggestions.forEach { suggestion ->
             Surface(
@@ -764,12 +780,18 @@ private fun MessageItem(message: ChatMessage) {
             }
             if (message.content.isNotBlank()) {
                 Spacer(Modifier.height(6.dp))
-                SelectionContainer {
-                    Text(
-                        message.content,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
+                AssistantContent(message)
+                if (!message.streaming) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        CopyButton(
+                            text = message.content,
+                            label = "Copy reply",
+                            showLabel = true
+                        )
+                    }
                 }
             } else if (message.streaming) {
                 Spacer(Modifier.height(6.dp))
@@ -781,6 +803,253 @@ private fun MessageItem(message: ChatMessage) {
             }
         }
     }
+}
+
+private sealed interface ContentBlock {
+    data class Prose(val text: String) : ContentBlock
+    data class Code(val lang: String, val code: String) : ContentBlock
+}
+
+private fun splitContentBlocks(content: String): List<ContentBlock> {
+    val blocks = ArrayList<ContentBlock>()
+    val prose = StringBuilder()
+    val code = StringBuilder()
+    var lang = ""
+    var inCode = false
+
+    fun flushProse() {
+        val value = prose.toString().trim()
+        if (value.isNotEmpty()) blocks.add(ContentBlock.Prose(value))
+        prose.setLength(0)
+    }
+
+    fun flushCode() {
+        val value = code.toString().trimEnd()
+        if (value.isNotEmpty()) blocks.add(ContentBlock.Code(lang, value))
+        code.setLength(0)
+        lang = ""
+        inCode = false
+    }
+
+    for (rawLine in content.replace("\r\n", "\n").split('\n')) {
+        val trimmed = rawLine.trimStart()
+        if (trimmed.startsWith("```")) {
+            if (!inCode) {
+                flushProse()
+                lang = trimmed.removePrefix("```").trim().take(20)
+                inCode = true
+            } else {
+                flushCode()
+            }
+        } else if (inCode) {
+            code.append(rawLine).append('\n')
+        } else {
+            prose.append(rawLine).append('\n')
+        }
+    }
+    if (inCode) flushCode() else flushProse()
+    return blocks
+}
+
+@Composable
+private fun copyText(context: Context, label: String, text: String) {
+    try {
+        val manager = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        manager.setPrimaryClip(ClipData.newPlainText(label, text))
+        Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
+    } catch (_: Throwable) {
+        Toast.makeText(context, "Could not copy", Toast.LENGTH_SHORT).show()
+    }
+}
+
+@Composable
+private fun CopyButton(
+    text: String,
+    label: String,
+    showLabel: Boolean = false
+) {
+    val context = LocalContext.current
+    if (showLabel) {
+        TextButton(onClick = { copyText(context, label, text) }) {
+            Icon(
+                Icons.Filled.ContentCopy,
+                contentDescription = null,
+                modifier = Modifier.size(14.dp)
+            )
+            Spacer(Modifier.width(4.dp))
+            Text(label, style = MaterialTheme.typography.labelSmall)
+        }
+    } else {
+        IconButton(onClick = { copyText(context, label, text) }) {
+            Icon(
+                Icons.Filled.ContentCopy,
+                contentDescription = label,
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun AssistantContent(message: ChatMessage) {
+    val html = HtmlQuality.isHtmlDocument(message.content)
+    if (html && !message.streaming) {
+        HtmlDocumentCard(message)
+        return
+    }
+    val blocks = splitContentBlocks(message.content)
+    if (blocks.isEmpty()) {
+        SelectionContainer {
+            Text(
+                message.content,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        }
+        return
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        blocks.forEach { block ->
+            when (block) {
+                is ContentBlock.Prose -> SelectionContainer {
+                    Text(
+                        block.text,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                }
+                is ContentBlock.Code -> CodeBlockView(block.lang, block.code)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CodeBlockView(lang: String, code: String) {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    lang.ifBlank { "code" },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                CopyButton(code, "Copy code")
+            }
+            SelectionContainer {
+                Text(
+                    code,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = FontFamily.Monospace,
+                    lineHeight = 18.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .horizontalScroll(rememberScrollState())
+                        .padding(end = 8.dp)
+                )
+            }
+        }
+    }
+}
+
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun HtmlDocumentCard(message: ChatMessage) {
+    var preview by rememberSaveable(message.id) { mutableStateOf(true) }
+    val html = message.content
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "HTML app",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(onClick = { preview = !preview }) {
+                    Icon(
+                        if (preview) Icons.Filled.Code else Icons.Filled.Visibility,
+                        contentDescription = null,
+                        modifier = Modifier.size(15.dp)
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(if (preview) "Code" else "Preview")
+                }
+                CopyButton(html, "Copy HTML")
+            }
+            if (preview) {
+                HtmlPreviewView(html)
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(360.dp)
+                        .padding(start = 12.dp, end = 12.dp, bottom = 10.dp)
+                        .horizontalScroll(rememberScrollState())
+                ) {
+                    SelectionContainer {
+                        Text(
+                            html,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontFamily = FontFamily.Monospace,
+                            lineHeight = 18.sp,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun HtmlPreviewView(html: String) {
+    AndroidView(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(420.dp)
+            .padding(10.dp)
+            .clip(RoundedCornerShape(10.dp)),
+        factory = { context ->
+            WebView(context).apply {
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                settings.allowFileAccess = false
+                settings.allowContentAccess = false
+                settings.setSupportZoom(false)
+                setBackgroundColor(android.graphics.Color.WHITE)
+                webViewClient = WebViewClient()
+            }
+        },
+        update = { webView ->
+            if (webView.tag != html) {
+                webView.tag = html
+                webView.loadDataWithBaseURL(
+                    "https://ilyan.local/",
+                    html,
+                    "text/html",
+                    "utf-8",
+                    null
+                )
+            }
+        }
+    )
 }
 
 @Composable
@@ -837,6 +1106,7 @@ private fun ModelsScreen(
     onBack: () -> Unit,
     onBackToChat: () -> Unit,
     onImport: (android.net.Uri) -> Unit,
+    onCancelImport: () -> Unit,
     onLoad: (ModelInfo) -> Unit,
     onDelete: (ModelInfo) -> Unit
 ) {
@@ -893,6 +1163,15 @@ private fun ModelsScreen(
                         detail = "${(state.importProgress * 100).roundToInt()}% copied",
                         progress = state.importProgress
                     )
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = onCancelImport,
+                        modifier = Modifier.fillMaxWidth().height(44.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                    ) {
+                        Text("Cancel import", color = MaterialTheme.colorScheme.onBackground)
+                    }
                     Spacer(Modifier.height(12.dp))
                 }
                 state.loadingModel -> {
@@ -918,8 +1197,13 @@ private fun ModelsScreen(
                         Text("Import GGUF model", fontWeight = FontWeight.SemiBold)
                     }
                     Spacer(Modifier.height(8.dp))
+                    val storageLine = if (state.freeBytes > 0) {
+                        "Private app storage · ${ModelRepository.formatBytes(state.freeBytes)} free · nothing is uploaded."
+                    } else {
+                        "Models are copied into private app storage. Nothing is uploaded."
+                    }
                     Text(
-                        "Models are copied into private app storage. Nothing is uploaded.",
+                        storageLine,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1115,7 +1399,7 @@ private fun SettingsScreen(
                 Column(Modifier.padding(14.dp)) {
                     SwitchRow(
                         title = "Use tools in chat",
-                        detail = "Let Ilyan use calculator, Python, date/time, weather, page reading, memory and web search when helpful.",
+                        detail = "All nine tools are on-device: calculator, Python, date/time, weather, page reading, memory and web search when helpful.",
                         checked = settings.agentEnabled,
                         enabled = true,
                         onChange = { onSettings(settings.copy(agentEnabled = it)) }
@@ -1223,7 +1507,7 @@ private fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Ilyan Agent 1.0.0", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text("Ilyan Agent 1.1.0", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     Text(
                         "Ilyan is created and owned by Ilhan PK (Ilhan Payyanakkadavan), a student developer from Malappuram, Kerala, India.",
                         style = MaterialTheme.typography.bodySmall,

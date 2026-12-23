@@ -45,9 +45,24 @@ object AgentPrompt {
         5. Use at most 4 tool calls, then answer the user clearly.
         6. Base tool-based answers strictly on the observation. If the observation is missing the answer, say so honestly instead of guessing.
         7. Keep answers concise and use the user's language.
+        8. For a request to build or design a web page, HTML/CSS/JS app or UI, do not call any tool. Output one complete, valid, responsive HTML document in a ```html code block: include <!DOCTYPE html>, a viewport meta tag, balanced tags, every CSS class defined, and working JavaScript after the elements it uses.
     """.trimIndent()
 
     val SYSTEM_PROMPT: String = IDENTITY + "\n\n" + AGENT_RULES
+
+    const val HTML_RULES: String =
+        "This request is for a web page or HTML/CSS/JavaScript app. Do not call any tool. " +
+            "Output one complete, valid, responsive HTML document and nothing else: start with " +
+            "<!DOCTYPE html>, include <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">, " +
+            "keep all HTML tags balanced, define every CSS class you use, put JavaScript after the " +
+            "elements it uses, and finish with </html>. Keep the page compact so it fits in one reply."
+
+    const val HTML_REPAIR_PREFIX = "SYSTEM: The previous HTML document had problems: "
+
+    fun unknownToolReply(name: String): String =
+        "SYSTEM: The tool \"$name\" does not exist. Use only these tools: calculator, python, " +
+            "get_datetime, web_search, fetch_url, weather, remember, recall, forget — or answer " +
+            "the user directly without any tool."
 
     const val OBSERVATION_SUFFIX: String =
         "\n\nIf more tool work is needed, call one more tool with a single TOOL line. " +

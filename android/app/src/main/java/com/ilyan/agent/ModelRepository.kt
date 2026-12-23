@@ -214,6 +214,12 @@ class ModelRepository(private val context: Context) {
         return -1L
     }
 
+    fun availableBytes(): Long = try {
+        StatFs(modelsDir.absolutePath).availableBytes
+    } catch (_: Throwable) {
+        0L
+    }
+
     companion object {
         fun formatBytes(bytes: Long): String {
             if (bytes < 1024) return "$bytes B"

@@ -30,6 +30,7 @@ data class UiState(
     val generating: Boolean = false,
     val settings: AppSettings = AppSettings(),
     val errorMessage: String? = null,
+    val freeBytes: Long = 0L,
     val screen: Screen = Screen.CHAT
 )
 
@@ -43,6 +44,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     )
     private val cleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var generationJob: Job? = null
+    private var importJob: Job? = null
 
     private val _ui = MutableStateFlow(UiState(settings = persistence.loadSettings()))
     val ui: StateFlow<UiState> = _ui.asStateFlow()
@@ -62,7 +64,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val models = repository.listModels()
             val activePath = persistence.activeModelPath
             val active = models.firstOrNull { it.path == activePath }
-            _ui.update { it.copy(ready = true, models = models) }
+            _ui.update { it.copy(ready = true, models = models, freeBytes = repository.availableBytes()) }
             if (active != null) {
                 loadModel(active)
             } else if (activePath != null) {
@@ -83,7 +85,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun refreshModels() {
         viewModelScope.launch {
             val models = repository.listModels()
-            _ui.update { it.copy(models = models) }
+            _ui.update { it.copy(models = models, freeBytes = repository.availableBytes()) }
         }
     }
 
@@ -92,7 +94,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (state.importing || state.loadingModel) return
         if (state.generating) stopGeneration()
         _ui.update { it.copy(importing = true, importProgress = 0f, errorMessage = null) }
-        viewModelScope.launch {
+        importJob = viewModelScope.launch {
             try {
                 val info = repository.importModel(uri) { progress ->
                     _ui.update { it.copy(importProgress = progress) }
@@ -102,21 +104,36 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     it.copy(
                         importing = false,
                         importProgress = 1f,
-                        models = models
+                        models = models,
+                        freeBytes = repository.availableBytes()
                     )
                 }
                 loadModel(info)
             } catch (e: CancellationException) {
+                _ui.update {
+                    it.copy(
+                        importing = false,
+                        importProgress = 0f,
+                        errorMessage = null
+                    )
+                }
                 throw e
             } catch (t: Throwable) {
                 _ui.update {
                     it.copy(
                         importing = false,
+                        importProgress = 0f,
+                        freeBytes = repository.availableBytes(),
                         errorMessage = "Import failed: ${t.message ?: t.javaClass.simpleName}"
                     )
                 }
             }
         }
+    }
+
+    fun cancelImport() {
+        importJob?.cancel()
+        importJob = null
     }
 
     fun loadModel(info: ModelInfo) {
@@ -185,7 +202,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
             repository.deleteModel(info)
             val models = repository.listModels()
-            _ui.update { it.copy(models = models) }
+            _ui.update {
+                it.copy(models = models, freeBytes = repository.availableBytes())
+            }
         }
     }
 

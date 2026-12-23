@@ -23,9 +23,10 @@ object AgentPlanner {
     )
 
     private val EXPLICIT_SEARCH = Regex(
-        """\b(?:search(?:\s+(?:the\s+)?(?:web|internet|online))?|look\s+up|google|""" +
-            """browse(?:\s+(?:the\s+)?(?:web|internet))?|find\s+(?:out\s+)?online|search\s+online)\b""",
-        RegexOption.IGNORE_CASE
+        """(?ix)\b(?:search\s+(?:the\s+)?(?:web|internet|online)\b|search\s+(?:for|about)\b|look\s+up\b|google\b|browse\s+(?:the\s+)?(?:web|internet)\b|find\s+out\s+online\b)"""
+    )
+    private val EXPLICIT_SEARCH_CMD = Regex(
+        """(?is)^\s*(?:(?:please|can\s+you|could\s+you|would\s+you)\s+)*(?:search|google|look\s+up)\b(?!\s+(?:bar|box|input|app|engine|tool|function|feature|results?|field|button|page)\b)"""
     )
 
     private val FRESH_SEARCH = Regex(
@@ -169,10 +170,41 @@ object AgentPlanner {
         ) to { m -> "${m.groupValues[1]} * ${m.groupValues[2]}" }
     )
 
+    private fun isCapabilityOrMeta(text: String): Boolean {
+        val lower = text.trim().lowercase(Locale.US)
+        if (Regex("""^(?:what|which|list|tell\s+me\s+(?:about\s+)?)(?:\s+all)?(?:\s+your)?\s*(?:tools|capabilities|features|functions)\b""").containsMatchIn(lower)) {
+            return true
+        }
+        if (Regex("""^(?:what\s+can\s+you\s+do|what\s+are\s+you\s+able\s+to\s+do|how\s+(?:can|do)\s+you\s+help|what\s+do\s+you\s+support)\b""").containsMatchIn(lower)) {
+            return true
+        }
+        if (Regex("""\btools?\b""").containsMatchIn(lower) &&
+            Regex("""\b(?:do\s+you\s+have|have\s+you\s+got|can\s+you\s+use|are\s+you\s+able\s+to\s+use|how\s+do\s+i\s+use|how\s+do\s+you\s+use|what\s+tools|which\s+tools|list\s+(?:your\s+)?tools|available\s+tools|your\s+tools|use\s+any\s+tools|using\s+tools|can\s+you\s+access)\b""").containsMatchIn(lower)
+        ) {
+            return true
+        }
+        if (Regex("""^(?:can\s+you|do\s+you)\s+(?:search|browse|access)\s+(?:the\s+)?(?:web|internet|online)\s*\??\s*$""").containsMatchIn(lower)) {
+            return true
+        }
+        if (Regex("""^(?:do\s+you\s+have|can\s+you\s+access|can\s+you\s+use|are\s+you\s+able\s+to\s+use)\s+(?:a\s+|an\s+|any\s+)?(?:web|internet|online|weather|calculator|python|memory|search|browsing|fetching)\b[^?]*\??\s*$""").containsMatchIn(lower)) {
+            return true
+        }
+        return false
+    }
+
+    private fun hasExplicitSearch(text: String): Boolean =
+        EXPLICIT_SEARCH.containsMatchIn(text) || EXPLICIT_SEARCH_CMD.containsMatchIn(text)
+
     fun plan(message: String): List<PlannedCall> {
         val text = message.trim()
         if (text.isEmpty()) return emptyList()
         val lower = text.lowercase(Locale.US)
+
+        // Capability/meta questions and web-app generation requests are
+        // answered directly by the model, never routed to a tool.
+        if (isCapabilityOrMeta(text) || HtmlQuality.isHtmlGenerationRequest(text)) {
+            return emptyList()
+        }
 
         if (RECALL_INTENT.containsMatchIn(text)) {
             return listOf(
@@ -382,7 +414,8 @@ object AgentPlanner {
             .filter { it.isNotEmpty() }
         for (clause in clauses) {
             if (weatherOnlyQuery(clause)) continue
-            if (EXPLICIT_SEARCH.containsMatchIn(clause) || FRESH_SEARCH.containsMatchIn(clause)) {
+            if (isCapabilityOrMeta(clause)) continue
+            if (hasExplicitSearch(clause) || FRESH_SEARCH.containsMatchIn(clause)) {
                 return true
             }
         }
@@ -397,7 +430,8 @@ object AgentPlanner {
         fun pick(skipWeatherOnly: Boolean): String? {
             for (clause in clauses) {
                 if (skipWeatherOnly && weatherOnlyQuery(clause)) continue
-                if (EXPLICIT_SEARCH.containsMatchIn(clause) || FRESH_SEARCH.containsMatchIn(clause)) {
+                if (isCapabilityOrMeta(clause)) continue
+                if (hasExplicitSearch(clause) || FRESH_SEARCH.containsMatchIn(clause)) {
                     val q = cleanSearchQuery(clause)
                     if (q.isNotEmpty() && q.lowercase(Locale.US) !in setOf(
                             "search the web", "search online", "web", "search"

@@ -112,7 +112,7 @@ class Persistence(context: Context) {
         agentEnabled = prefs.getBoolean("agent_enabled", true),
         webSearchEnabled = prefs.getBoolean("web_search_enabled", true),
         temperature = prefs.getFloat("temperature", 0.7f).coerceIn(0f, 1.5f),
-        maxTokens = prefs.getInt("max_tokens", 384).coerceIn(64, 1024)
+        maxTokens = prefs.getInt("max_tokens", 512).coerceIn(128, 1024)
     )
 
     fun saveSettings(settings: AppSettings) {

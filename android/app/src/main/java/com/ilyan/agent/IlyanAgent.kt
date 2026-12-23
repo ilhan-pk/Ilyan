@@ -3,6 +3,7 @@ package com.ilyan.agent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import kotlin.math.max
 
 /**
  * Tool-calling agent loop for the app. The GGUF itself remains a normal LLM;
@@ -34,14 +35,25 @@ class IlyanAgent(
             messages.add(ChatTurn("system", AgentPrompt.BASE_SYSTEM))
             messages.addAll(cleanHistory)
             messages.add(ChatTurn("user", message))
-            val answer = engine.generate(messages, settings) { text -> onUpdate(text, emptyList()) }
-            return RunResult(answer.ifBlank { "Sorry, I could not generate an answer." }, emptyList())
+            val answer = engine.generate(messages, settings) { text ->
+                onUpdate(AgentParser.cleanFinalText(text), emptyList())
+            }
+            return RunResult(
+                AgentParser.cleanFinalText(answer).ifBlank { "Sorry, I could not generate an answer." },
+                emptyList()
+            )
         }
 
         val messages = ArrayList<ChatTurn>()
         messages.add(ChatTurn("system", AgentPrompt.SYSTEM_PROMPT))
         messages.addAll(cleanHistory)
         messages.add(ChatTurn("user", message))
+
+        // Web-app / HTML generation is a direct-output task, not a tool task.
+        // It gets the full output budget and one repair pass when needed.
+        if (HtmlQuality.isHtmlGenerationRequest(message)) {
+            return runHtmlGeneration(messages, settings, onUpdate)
+        }
 
         val traces = ArrayList<ToolTrace>()
         val successfulTools = ArrayList<Pair<String, String>>()
@@ -88,12 +100,36 @@ class IlyanAgent(
                 messages = messages,
                 settings = settings,
                 temperatureOverride = temperatureOverride,
-                onText = { text -> onUpdate(text, traces.toList()) }
+                onText = { text -> onUpdate(AgentParser.cleanFinalText(text), traces.toList()) }
             )
             temperatureOverride = null
 
             val call = AgentParser.parse(reply)
             if (call != null) {
+                if (!AgentParser.isKnownTool(call.name)) {
+                    // Never execute invented tools or show error-loop cards. Ask the
+                    // model once to answer directly, then stop with a clean answer.
+                    parseFailures++
+                    if (parseFailures >= 2) {
+                        val answer = finalizeAnswer(
+                            AgentParser.cleanFinalText(reply),
+                            successfulTools,
+                            traces
+                        )
+                        return RunResult(
+                            answer.ifBlank {
+                                "Sorry, I could not select a valid tool. Please try rephrasing your request."
+                            },
+                            traces.toList()
+                        )
+                    }
+                    messages.add(ChatTurn("assistant", reply))
+                    messages.add(ChatTurn("user", AgentPrompt.unknownToolReply(call.name)))
+                    temperatureOverride = 0f
+                    onUpdate("", traces.toList())
+                    continue
+                }
+
                 if (toolCalls >= MAX_TOOL_ROUNDS) {
                     messages.add(ChatTurn("assistant", reply))
                     messages.add(ChatTurn("user", AgentPrompt.TOOL_LIMIT_REPLY))
@@ -101,10 +137,13 @@ class IlyanAgent(
                         messages = messages,
                         settings = settings,
                         temperatureOverride = 0f,
-                        onText = { text -> onUpdate(text, traces.toList()) }
+                        onText = { text -> onUpdate(AgentParser.cleanFinalText(text), traces.toList()) }
                     )
-                    val cleaned = AgentParser.cleanFinalText(finalReply)
-                    val answer = finalizeAnswer(cleaned, successfulTools, traces)
+                    val answer = finalizeAnswer(
+                        AgentParser.cleanFinalText(finalReply),
+                        successfulTools,
+                        traces
+                    )
                     return RunResult(
                         answer.ifBlank { "I could not complete that request." },
                         traces.toList()
@@ -143,7 +182,7 @@ class IlyanAgent(
                     ToolTrace(
                         name = "parse_error",
                         argumentsJson = "",
-                        result = reply.take(400),
+                        result = "Malformed tool call — asking the model to retry.",
                         isError = true,
                         isParseError = true
                     )
@@ -158,17 +197,86 @@ class IlyanAgent(
                 }
                 messages.add(ChatTurn("assistant", reply))
                 messages.add(ChatTurn("user", AgentPrompt.INVALID_CALL_RETRY))
+                temperatureOverride = 0f
                 onUpdate("", traces.toList())
                 continue
             }
 
-            val answer = finalizeAnswer(AgentParser.cleanFinalText(reply), successfulTools, traces)
-            return RunResult(answer.ifBlank { "Sorry, I could not generate an answer." }, traces.toList())
+            val answer = finalizeAnswer(
+                AgentParser.cleanFinalText(reply),
+                successfulTools,
+                traces
+            )
+            return RunResult(
+                answer.ifBlank { "Sorry, I could not generate an answer." },
+                traces.toList()
+            )
         }
 
+        val fallback = finalizeAnswer("", successfulTools, traces)
         return RunResult(
-            "Sorry, I could not finish that request. Please try again.",
+            fallback.ifBlank { "Sorry, I could not finish that request. Please try again." },
             traces.toList()
+        )
+    }
+
+    /** Generate a complete HTML document with a generous budget and one repair pass. */
+    private suspend fun runHtmlGeneration(
+        messages: List<ChatTurn>,
+        settings: AppSettings,
+        onUpdate: (String, List<ToolTrace>) -> Unit
+    ): RunResult {
+        val context = ArrayList<ChatTurn>()
+        for ((index, turn) in messages.withIndex()) {
+            if (index == 0) {
+                context.add(
+                    ChatTurn(
+                        "system",
+                        turn.content + "\n\n" + AgentPrompt.HTML_RULES
+                    )
+                )
+            } else {
+                context.add(turn)
+            }
+        }
+        val budget = max(settings.maxTokens, MAX_HTML_TOKENS)
+        var best = ""
+        for (attempt in 0..1) {
+            val reply = engine.generate(
+                messages = context,
+                settings = settings,
+                temperatureOverride = if (attempt == 0) 0.2f else 0f,
+                maxTokensOverride = budget,
+                onText = { text ->
+                    onUpdate(AgentParser.cleanFinalText(text), emptyList())
+                }
+            )
+            val cleaned = AgentParser.cleanFinalText(reply)
+            val html = (HtmlQuality.extractHtml(cleaned) ?: cleaned).trim()
+            best = html
+            val errors = if (html.isBlank()) {
+                listOf("no HTML document was returned")
+            } else {
+                HtmlQuality.validate(html)
+            }
+            if (errors.isEmpty()) return RunResult(html, emptyList())
+            if (attempt == 0) {
+                context.add(ChatTurn("assistant", reply))
+                context.add(
+                    ChatTurn(
+                        "user",
+                        AgentPrompt.HTML_REPAIR_PREFIX +
+                            errors.joinToString("; ") +
+                            ". Return the complete corrected HTML document only.\n" +
+                            AgentPrompt.HTML_RULES
+                    )
+                )
+                onUpdate("", emptyList())
+            }
+        }
+        return RunResult(
+            best.ifBlank { "Sorry, I could not generate valid HTML. Please try again." },
+            emptyList()
         )
     }
 
@@ -185,27 +293,20 @@ class IlyanAgent(
         traces: List<ToolTrace>
     ): String {
         val text = raw.trim()
-        val lower = text.lowercase(Locale.US)
-        val refusalPhrases = listOf(
-            "no live", "no internet", "no real-time", "no real time",
-            "cannot access the internet", "can't access the internet",
-            "cannot access live", "can't access live",
-            "cannot provide real-time", "can't provide real-time",
-            "cannot provide real time", "can't provide real time",
-            "do not have access", "don't have access",
-            "do not have real-time", "don't have real-time",
-            "do not have live", "don't have live",
-            "i am offline", "i'm offline", "unable to access live",
-            "unable to access real-time", "unable to browse"
-        )
-        val refusal = text.isEmpty() || refusalPhrases.any { lower.contains(it) }
+        val normalized = text.lowercase(Locale.US).replace(Regex("""\s+"""), " ")
+            .trim(' ', '.', '!', '?', ',', ':', ';', '-')
+        val refusal = text.isEmpty() ||
+            REFUSAL_PHRASES.any { normalized.contains(it) } ||
+            isGenericAnswer(normalized)
 
         if (refusal && successfulTools.isNotEmpty()) {
             if (successfulTools.size == 1) {
                 val last = successfulTools[0]
                 return toolResultAnswer(last.first, last.second)
             }
-            return successfulTools.joinToString("\n\n") { toolResultAnswer(it.first, it.second) }
+            return successfulTools.joinToString("\n\n") {
+                toolResultAnswer(it.first, it.second)
+            }
         }
 
         val lastCalc = successfulTools.lastOrNull { it.first == "calculator" }
@@ -218,6 +319,16 @@ class IlyanAgent(
             }
         }
         return text
+    }
+
+    private fun isGenericAnswer(normalized: String): Boolean {
+        if (normalized.isEmpty()) return true
+        if (normalized.length <= 20 && normalized in setOf("ok", "okay", "sure", "yes", "no", "done")) {
+            return true
+        }
+        return normalized.length <= 140 && GENERIC_FILLERS.any {
+            normalized == it || normalized.startsWith(it)
+        }
     }
 
     private fun toolResultAnswer(name: String, result: String): String = when (name) {
@@ -238,5 +349,29 @@ class IlyanAgent(
 
     companion object {
         const val MAX_TOOL_ROUNDS = 4
+        const val MAX_HTML_TOKENS = 1024
+
+        private val REFUSAL_PHRASES = listOf(
+            "no live", "no internet", "no real-time", "no real time",
+            "cannot access the internet", "can't access the internet",
+            "cannot access live", "can't access live",
+            "cannot provide real-time", "can't provide real-time",
+            "cannot provide real time", "can't provide real time",
+            "do not have access", "don't have access",
+            "do not have real-time", "don't have real-time",
+            "do not have live", "don't have live",
+            "i am offline", "i'm offline", "unable to access live",
+            "unable to access real-time", "unable to browse",
+            "i don't know", "i do not know", "i couldn't find", "i could not find",
+            "i'm not sure", "i am not sure"
+        )
+
+        private val GENERIC_FILLERS = listOf(
+            "do you need further assistance", "do you need any further assistance",
+            "is there anything else", "anything else i can help",
+            "how can i help you", "how may i help you", "how can i assist you",
+            "let me know if you need anything else", "let me know if you need more help",
+            "i hope this helps", "hope this helps", "feel free to ask"
+        )
     }
 }
