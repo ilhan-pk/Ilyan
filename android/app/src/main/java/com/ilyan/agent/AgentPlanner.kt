@@ -23,7 +23,7 @@ object AgentPlanner {
     )
 
     private val EXPLICIT_SEARCH = Regex(
-        """(?ix)\b(?:search\s+(?:the\s+)?(?:web|internet|online)\b|search\s+(?:for|about)\b|look\s+up\b|google\b|browse\s+(?:the\s+)?(?:web|internet)\b|find\s+out\s+online\b)"""
+        """(?ix)\b(?:search\s+(?:(?:in|on|through)\s+)?(?:the\s+)?(?:web|internet|online)\b|search\s+(?:for|about)\b|look\s+up\b|google\b|browse\s+(?:the\s+)?(?:web|internet)\b|find\s+out\s+online\b|find\s+(?:[^?.!]{1,80}?)\s+online\b)"""
     )
     private val EXPLICIT_SEARCH_CMD = Regex(
         """(?is)^\s*(?:(?:please|can\s+you|could\s+you|would\s+you)\s+)*(?:search|google|look\s+up)\b(?!\s+(?:bar|box|input|app|engine|tool|function|feature|results?|field|button|page)\b)"""
@@ -31,10 +31,29 @@ object AgentPlanner {
 
     private val FRESH_SEARCH = Regex(
         """\b(?:latest|breaking|most\s+recent|recent\s+news|news\s+about|today'?s\s+news|""" +
-            """current\s+(?:price|news|score|temperature|weather)|""" +
+            """current\s+(?:price|news|score|temperature|weather|president|prime\s+minister|""" +
+            """richest|wealthiest|champion|winner)|""" +
+            """newly\s+(?:released|launched|announced|introduced)|just\s+(?:released|launched)|""" +
+            """recently\s+(?:released|launched)|upcoming\s+(?:phone|mobile|release|launch|game|movie)|""" +
+            """(?:released|launched)\s+(?:in|on|for)\s+(?:this\s+year|next\s+year|20[2-9]\d)|""" +
             """weather(?:\s+(?:today|tomorrow|forecast|in))?|forecast|who\s+won|winner\s+of|""" +
             """live\s+score|stock\s+price)\b""",
         RegexOption.IGNORE_CASE
+    )
+
+    // Factual/current lookups a small offline model cannot safely answer from
+    // memory. Ordinary chat, explanations and stable school facts do not match.
+    private val FACT_LOOKUP = Regex(
+        """(?ix)\b(?:""" +
+            """who\s+(?:is|was|are|were)\s+(?:the\s+)?(?:current\s+)?(?:richest|wealthiest|""" +
+            """poorest|tallest|shortest|youngest|oldest|best|biggest|largest|greatest|""" +
+            """most\s+\w+)\b|""" +
+            """which\s+(?:is\s+|are\s+)?(?:the\s+)?(?:best|top|newest|latest|cheapest|""" +
+            """fastest|richest|wealthiest|biggest|largest|most\s+\w+)\b|""" +
+            """(?:best|top|richest|wealthiest|biggest|largest|newest|latest)\b""" +
+            """[^?.!]{0,60}\b(?:in|of|for)\s+20[2-9]\d\b|""" +
+            """released\s+(?:in|on|during)\s+20[2-9]\d\b|""" +
+            """launched\s+(?:in|on|during)\s+20[2-9]\d\b)"""
     )
 
     private val URL_RE = Regex("""https?://[^\s<>()"']+""", RegexOption.IGNORE_CASE)
@@ -69,19 +88,27 @@ object AgentPlanner {
     )
 
     private val SEARCH_PREFIX = Regex(
-        """^(?:(?:please|can\s+you|could\s+you|would\s+you)\s+)*""" +
-            """(?:search(?:\s+(?:the\s+)?(?:web|internet|online))?|look\s+up|google|""" +
-            """browse(?:\s+(?:the\s+)?(?:web|internet))?|find\s+out|find)\s+""" +
-            """(?:(?:for|about)\s+)?(?:the\s+)?""",
+        """(?is)^\s*(?:(?:please|can\s+you|could\s+you|would\s+you|will\s+you)\s+)*""" +
+            """(?:(?:search|google|look\s+up|browse|find\s+out|find)\b""" +
+            """(?:\s+(?:(?:in|on|through)\s+)?(?:the\s+)?(?:web|internet|online))?|""" +
+            """(?:search|browse)\s+(?:the\s+)?(?:web|internet|online)\b)""" +
+            """(?:\s+(?:for|about))?\s*(?:the\s+)?""",
         RegexOption.IGNORE_CASE
     )
     private val SEARCH_TRAILING = Regex(
-        """\s*\b(?:please\s+)?(?:search(?:\s+(?:the\s+)?(?:web|online))?|look\s+it\s+up)\s*[.!?]*\z""",
+        """\s*\b(?:please\s+)?(?:search(?:\s+(?:(?:in|on|through)\s+)?(?:the\s+)?(?:web|internet|online))?|""" +
+            """look\s+it\s+up|google\s+it|(?:on|in)\s+(?:the\s+)?(?:web|internet|online)|""" +
+            """for\s+me|please)\s*[.!?]*\z""",
         RegexOption.IGNORE_CASE
     )
     private val SEARCH_ONLINE_SUFFIX = Regex(
-        """\s*\b(?:on\s+the\s+web|on\s+the\s+internet|online|for\s+me)\s*[.!?]*\z""",
+        """\s*\b(?:on\s+the\s+web|on\s+the\s+internet|in\s+online|online|for\s+me)\s*[.!?]*\z""",
         RegexOption.IGNORE_CASE
+    )
+    private val EMPTY_QUERY_WORDS = setOf(
+        "search", "search the web", "search web", "search online", "search internet",
+        "search in online", "search on online", "look up", "look it up", "google",
+        "web", "online", "internet", "please", "for me"
     )
 
     private val TIMEZONES = listOf(
@@ -299,6 +326,10 @@ object AgentPlanner {
         q = SEARCH_TRAILING.replace(q, "").trim()
         q = SEARCH_ONLINE_SUFFIX.replace(q, "").trim()
         q = q.trim('"', '\'').trimEnd('?', '.', '!', ',', ' ').trim()
+        q = Regex("""(?i)\b(?:biggest|largest)\s+(richest|wealthiest)\b""").replace(q, "$1")
+        q = Regex("""(?i)\b(richest|wealthiest)\s+(?:biggest|largest)\b""").replace(q, "$1")
+        q = Regex("""(?i)\bchemobile\b""").replace(q, "mobile")
+        q = Regex("""(?i)\b(released|launched)\s+on\s+(20\d\d)\b""").replace(q, "$1 in $2")
         q = q.replace(Regex("""\s+"""), " ")
         if (q.isEmpty()) {
             q = text.replace(Regex("""\s+"""), " ").trim()
@@ -401,6 +432,7 @@ object AgentPlanner {
     }
 
     private fun weatherOnlyQuery(text: String): Boolean {
+        if (!WEATHER_INTENT.containsMatchIn(text)) return false
         var query = cleanSearchQuery(text).lowercase(Locale.US)
         val loc = extractWeatherLocation(text).lowercase(Locale.US)
         if (loc.isNotEmpty()) query = query.replace(loc, " ")
@@ -415,7 +447,9 @@ object AgentPlanner {
         for (clause in clauses) {
             if (weatherOnlyQuery(clause)) continue
             if (isCapabilityOrMeta(clause)) continue
-            if (hasExplicitSearch(clause) || FRESH_SEARCH.containsMatchIn(clause)) {
+            if (hasExplicitSearch(clause) || FRESH_SEARCH.containsMatchIn(clause) ||
+                FACT_LOOKUP.containsMatchIn(clause)
+            ) {
                 return true
             }
         }
@@ -431,12 +465,11 @@ object AgentPlanner {
             for (clause in clauses) {
                 if (skipWeatherOnly && weatherOnlyQuery(clause)) continue
                 if (isCapabilityOrMeta(clause)) continue
-                if (hasExplicitSearch(clause) || FRESH_SEARCH.containsMatchIn(clause)) {
+                if (hasExplicitSearch(clause) || FRESH_SEARCH.containsMatchIn(clause) ||
+                    FACT_LOOKUP.containsMatchIn(clause)
+                ) {
                     val q = cleanSearchQuery(clause)
-                    if (q.isNotEmpty() && q.lowercase(Locale.US) !in setOf(
-                            "search the web", "search online", "web", "search"
-                        )
-                    ) {
+                    if (q.isNotEmpty() && q.lowercase(Locale.US) !in EMPTY_QUERY_WORDS) {
                         return clause
                     }
                 }
@@ -449,6 +482,145 @@ object AgentPlanner {
             if (nonWeather != null) return nonWeather
         }
         return pick(skipWeatherOnly = false) ?: text
+    }
+
+    private val REQUESTS_PYTHON = Regex(
+        """(?ix)\b(?:""" +
+            """(?:run|execute|debug|test|write|create|make|show|give|fix|complete|edit|""" +
+            """generate|print|implement)\b[^.!?]{0,80}\bpython\b|""" +
+            """\bpython\b[^.!?]{0,80}\b(?:code|script|program|function|snippet|""" +
+            """solution|repl|shell|output)\b|""" +
+            """(?:run|execute|test|debug)\s+(?:this\s+|the\s+|following\s+)?""" +
+            """(?:python\s+)?(?:code|script|program|snippet)\b|""" +
+            """^\s*(?:python|py)\s*[:\n])"""
+    )
+    private val MATH_INTENT_WORD = Regex(
+        """(?ix)\b(?:calculate|compute|evaluate|solve|multiply|divide|add|subtract|""" +
+            """sum|average|percent(?:age)?|square\s+root|squared|cubed|times|plus|minus|""" +
+            """to\s+the\s+power|how\s+much\s+is)\b"""
+    )
+    private val QUESTION_START = Regex(
+        """(?is)^\s*(?:please\s+|kindly\s+)?(?:(?:can|could|would|will)\s+you\s+)?""" +
+            """(?:who|what|which|when|where|why|how|is|are|was|were|do|does|did|""" +
+            """will|should|tell\s+me\s+(?:about|who|what|which|when|where|why|how)|""" +
+            """find\s+out|look\s+up|search|google)\b"""
+    )
+    private val SOCIAL_OR_PERSONAL = Regex(
+        """(?is)^\s*(?:hi|hello|hey|good\s+(?:morning|evening|afternoon)|""" +
+            """how\s+are\s+you|how(?:'s|\s+is)\s+it\s+going|what(?:'s|\s+is)\s+up|""" +
+            """thanks?(?:\s+you)?|bye|goodbye|i\s+(?:have|like|love|feel|am|'m|want|need)|""" +
+            """my\s+|we\s+|let(?:'s|\s+us)|please\s+(?:write|make|give|show)|""" +
+            """write\s+(?:me\s+)?(?:a|an|the)\b|tell\s+me\s+a\s+joke|""" +
+            """what\s+should\s+i\b|what\s+can\s+i\b|how\s+(?:do|can|should)\s+i\b)"""
+    )
+    private val IDENTITY_OR_KNOWN = Regex(
+        """(?ix)\b(?:who\s+(?:created|made|trained|owns?|built)|your\s+(?:name|creator|owner)|""" +
+            """who\s+is\s+ilhan|who\s+is\s+(?:muhammed|muhammad)\s+salih|""" +
+            """jacinto|diakos|jdc\s+community\s+clinic|do\s+you\s+know\s+ilhan)\b"""
+    )
+    private val HOWTO_OR_OPINION = Regex(
+        """(?is)^\s*(?:how\s+(?:do|can|could|should|would)\s+(?:i|you|we)\b|""" +
+            """what\s+(?:should|would|could|can)\s+(?:i|you|we)\b|""" +
+            """write\s+|translate\s+|summari[sz]e\s+|fix\s+this\s+|explain\s+|""" +
+            """give\s+me\s+(?:a|an|some|three|two|tips)\b|tell\s+me\s+a\s+joke\b)"""
+    )
+    private val UNCERTAIN_ANSWER = Regex(
+        """(?ix)\b(?:i\s*(?:'m|am)?\s*not\s+sure|i\s+do\s+not\s+know|""" +
+            """i\s+don'?t\s+know|i\s+(?:can'?t|cannot|couldn'?t|could\s+not)\s+""" +
+            """(?:find|answer|say|verify|confirm|tell)|not\s+certain|uncertain|unknown|""" +
+            """no\s+(?:reliable\s+)?(?:information|results)|""" +
+            """i\s+have\s+no\s+(?:information|idea)|i\s+lack\s+(?:information|knowledge)|""" +
+            """i\s+don'?t\s+have\s+(?:enough\s+)?(?:information|knowledge)|""" +
+            """i\s+think|probably|possibly|i\s+believe)\b"""
+    )
+    private val WEB_LOOKUP_START = Regex(
+        """(?is)^\s*(?:please\s+|kindly\s+)?(?:(?:can|could|would|will)\s+you\s+)?""" +
+            """(?:who|what|which|when|where|tell\s+me\s+(?:about|who|what|which|when|where)|""" +
+            """find\s+out|look\s+up|search|google)\b"""
+    )
+
+    private fun requestsPython(text: String): Boolean =
+        REQUESTS_PYTHON.containsMatchIn(text)
+
+    private fun hasMathIntent(text: String): Boolean {
+        if (!Regex("""\d""").containsMatchIn(text)) return false
+        if (Regex("""\d\s*[+\-*/^%×÷=]|[+\-*/^%×÷=]\s*\d""").containsMatchIn(text)) return true
+        return MATH_INTENT_WORD.containsMatchIn(text)
+    }
+
+    private fun isWebLookupQuestion(text: String): Boolean {
+        if (isCapabilityOrMeta(text) || HtmlQuality.isHtmlGenerationRequest(text)) return false
+        if (IDENTITY_OR_KNOWN.containsMatchIn(text)) return false
+        if (Regex("""(?is)^\s*(?:who|what)\s+(?:are|is)\s+you\b""").containsMatchIn(text)) return false
+        if (HOWTO_OR_OPINION.containsMatchIn(text)) return false
+        if (SOCIAL_OR_PERSONAL.containsMatchIn(text)) return false
+        if (!QUESTION_START.containsMatchIn(text)) return false
+        if (DATETIME_INTENT.containsMatchIn(text) || WEATHER_INTENT.containsMatchIn(text)) return false
+        if (RECALL_INTENT.containsMatchIn(text) || FORGET_INTENT.containsMatchIn(text) ||
+            REMEMBER_INTENT.containsMatchIn(text)
+        ) return false
+        if (extractMathAny(text) != null || requestsPython(text)) return false
+        return true
+    }
+
+    /** Guard model-initiated calls so casual chat never triggers tools. */
+    fun isToolCallJustified(
+        message: String,
+        name: String,
+        arguments: JSONObject? = null
+    ): Boolean {
+        val text = message.trim()
+        if (text.isEmpty()) return false
+        val tool = AgentParser.canonicalToolName(name)
+        val args = arguments ?: JSONObject()
+        if (isCapabilityOrMeta(text) || HtmlQuality.isHtmlGenerationRequest(text)) return false
+        val planned = plan(text).map { it.name }.toSet()
+        return when (tool) {
+            "python" -> {
+                val code = Tools.stringArg(args, "code", "input")
+                requestsPython(text) && code.isNotBlank()
+            }
+            "calculator" -> {
+                val expr = Tools.stringArg(args, "expression", "expr", "input")
+                ("calculator" in planned || hasMathIntent(text)) && expr.isNotBlank()
+            }
+            "web_search" -> {
+                val query = Tools.stringArg(args, "query", "q", "input")
+                when {
+                    query.isBlank() -> false
+                    "web_search" in planned -> true
+                    planned.isNotEmpty() -> false
+                    else -> isWebLookupQuestion(text)
+                }
+            }
+            "get_datetime" -> "get_datetime" in planned
+            "weather" -> "weather" in planned
+            "remember" -> "remember" in planned
+            "recall" -> "recall" in planned
+            "forget" -> "forget" in planned
+            "fetch_url" -> {
+                val url = Tools.stringArg(args, "url", "link", "input")
+                "fetch_url" in planned && URL_RE.containsMatchIn(text) && url.isNotBlank()
+            }
+            else -> false
+        }
+    }
+
+    /** True when an answer admits uncertainty on a factual question. */
+    fun shouldSearchAfterAnswer(message: String, answer: String): Boolean {
+        val text = message.trim()
+        val reply = answer.trim()
+        if (text.isEmpty() || reply.isEmpty()) return false
+        if (isCapabilityOrMeta(text) || HtmlQuality.isHtmlGenerationRequest(text)) return false
+        if (IDENTITY_OR_KNOWN.containsMatchIn(text) || SOCIAL_OR_PERSONAL.containsMatchIn(text)) {
+            return false
+        }
+        if (HOWTO_OR_OPINION.containsMatchIn(text)) return false
+        val looksLikeQuestion = isWebLookupQuestion(text) ||
+            (WEB_LOOKUP_START.containsMatchIn(text) &&
+                ("?" in text || QUESTION_START.containsMatchIn(text)))
+        if (!looksLikeQuestion) return false
+        return UNCERTAIN_ANSWER.containsMatchIn(reply)
     }
 
     private fun recallQuery(text: String): String {

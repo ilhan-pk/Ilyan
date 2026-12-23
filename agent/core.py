@@ -8,14 +8,21 @@ auto-detection.
 from __future__ import annotations
 
 import json
+import re
 from typing import Any, Callable
 
-from .planner import plan_tool_calls
-from .prompt import SYSTEM_PROMPT
+from .planner import (
+    clean_search_query,
+    is_tool_call_justified,
+    plan_tool_calls,
+    should_search_after_answer,
+)
+from .prompt import IDENTITY, SYSTEM_PROMPT
 from .tools import (
     TOOL_NAMES,
     execute_tool,
     is_known_tool,
+    is_web_search_failure,
     parse_tool_call,
     strip_tool_markup,
 )
@@ -190,6 +197,88 @@ def _tool_result_answer(name: str, result: str) -> str:
         return f"The answer is {result}."
     return result
 
+UNKNOWN_WEB_ANSWER = (
+    "I'm not sure about that — I couldn't find reliable web results to verify it, "
+    "so I don't want to guess."
+)
+_UNNECESSARY_TOOL_REPLY = (
+    "SYSTEM: That tool is not needed for this message. Do not call any tool. "
+    "Answer the user directly in a short, friendly reply."
+)
+_SEARCH_FALLBACK_SUFFIX = (
+    "Answer the user's question now using the web results above. "
+    "If the results do not clearly answer it, say clearly that you are not sure "
+    "and do not guess or invent names, numbers or sources."
+)
+_PROPER_TOKEN_STOP = {
+    "the", "this", "that", "these", "those", "here", "there", "according", "based",
+    "from", "in", "on", "at", "as", "it", "he", "she", "they", "we", "you", "i",
+    "a", "an", "but", "and", "however", "unfortunately", "yes", "no", "maybe",
+    "answer", "source", "sources", "note", "overall", "also", "so", "if", "when",
+    "while", "for", "to", "of", "is", "are", "was", "were", "be", "been", "being",
+    "has", "have", "had", "do", "does", "did", "can", "could", "should", "would",
+    "will", "may", "might", "must", "not", "only", "just", "very", "more", "most",
+    "many", "much", "some", "any", "all", "each", "every", "other", "such", "than",
+    "then", "their", "its", "his", "her", "our", "your", "my", "me", "him", "them",
+    "us", "dont", "im", "ive", "thats", "whats", "whos", "theres", "using", "use",
+    "result", "results", "web", "search", "found", "question", "user", "says",
+}
+
+
+def _answer_tokens(text: str) -> list[str]:
+    tokens: list[str] = []
+    source = str(text or "")
+    for match in re.finditer(r"(?<![A-Za-z0-9])[A-Z][A-Za-z0-9'-]{1,}", source):
+        before = source[: match.start()].rstrip()
+        # Sentence-initial capitals may be ordinary words ("New", "Yes"), so
+        # only mid-sentence proper nouns are treated as required claims.
+        if not before or before[-1] in ".!?:\n":
+            continue
+        token = match.group(0).lower().strip("'-")
+        token = re.sub(r"['’]s$", "", token)
+        if len(token) > 1 and token not in _PROPER_TOKEN_STOP:
+            tokens.append(token)
+    for match in re.finditer(r"\d+(?:[.,]\d+)*", str(text or "")):
+        token = match.group(0).replace(",", "")
+        tokens.append(token)
+    return tokens
+
+
+def _text_tokens(text: str) -> set[str]:
+    raw = re.findall(r"[a-z0-9]+(?:['’][a-z0-9]+)?", str(text or "").lower())
+    out = set(raw)
+    out.update(re.sub(r"['’]s$", "", token) for token in raw)
+    return out
+
+
+def _web_answer_grounded(answer: str, question: str, observation: str) -> bool:
+    """Reject named claims/numbers that do not occur in the web observation."""
+    combined = f"{question}\n{observation}"
+    low_combined = combined.lower()
+    tokens = _text_tokens(combined)
+    for token in _answer_tokens(answer):
+        if re.fullmatch(r"\d+(?:\.\d+)?", token):
+            if not re.search(rf"(?<![\w]){re.escape(token)}(?![\w])", low_combined):
+                return False
+        elif token not in tokens:
+            return False
+    return True
+
+
+def _grounded_web_fallback(observation: str) -> str:
+    for line in str(observation or "").splitlines():
+        stripped = line.strip()
+        if stripped.startswith("- "):
+            first = stripped[2:].strip()
+            if first:
+                return (
+                    "I'm not sure — the web results don't clearly answer that. "
+                    f"The top result says: {first[:420]}"
+                )
+    return UNKNOWN_WEB_ANSWER
+
+
+
 
 _REFUSAL_PHRASES = (
     "no live", "no internet", "no real-time", "no real time",
@@ -225,13 +314,42 @@ def _is_generic_answer(text: str) -> bool:
     return False
 
 
-def _finalize_answer(raw: str, trace: list[dict[str, Any]]) -> str:
-    """Sanitise final text and guard against ignoring a successful tool result."""
+def _finalize_answer(
+    raw: str,
+    trace: list[dict[str, Any]],
+    user_message: str = "",
+) -> str:
+    """Sanitise final text and guard against ignoring/faking tool results."""
     text = strip_tool_markup(raw)
-    success = [
-        t for t in trace
-        if t.get("type") == "tool" and not str(t.get("result", "")).startswith("Error:")
+    tool_traces = [t for t in trace if t.get("type") == "tool"]
+    failed_web = [
+        t for t in tool_traces
+        if t.get("name") == "web_search"
+        and is_web_search_failure(str(t.get("result", "")))
     ]
+    successful_web = [
+        t for t in tool_traces
+        if t.get("name") == "web_search"
+        and not is_web_search_failure(str(t.get("result", "")))
+        and not str(t.get("result", "")).startswith("Error:")
+    ]
+    success = [
+        t for t in tool_traces
+        if not str(t.get("result", "")).startswith("Error:")
+        and not (t.get("name") == "web_search"
+                 and is_web_search_failure(str(t.get("result", ""))))
+    ]
+
+    # A failed lookup must never become a confident made-up answer.
+    if failed_web and not successful_web:
+        other_success = [t for t in success if t.get("name") != "web_search"]
+        if other_success:
+            return "\n\n".join(
+                _tool_result_answer(str(t.get("name", "")), str(t.get("result", "")))
+                for t in other_success
+            ) + "\n\n" + UNKNOWN_WEB_ANSWER
+        return UNKNOWN_WEB_ANSWER
+
     lower = text.lower()
     refusal = (
         not text
@@ -255,6 +373,12 @@ def _finalize_answer(raw: str, trace: list[dict[str, Any]]) -> str:
             if len(success) <= 1 or not text:
                 return calc_answer
             return text + "\n\n" + calc_answer
+
+    web_success = [t for t in success if t.get("name") == "web_search"]
+    if web_success and text:
+        observation = "\n".join(str(t.get("result", "")) for t in web_success)
+        if not _web_answer_grounded(text, user_message, observation):
+            return _grounded_web_fallback(observation)
     return text
 
 
@@ -303,6 +427,26 @@ class IlyanAgent:
             max_tokens=int(max_tokens or self.max_tokens),
             repeat_penalty=self.repeat_penalty,
         )
+
+    def _complete_without_tools(
+        self,
+        history: list[dict[str, Any]] | None,
+        user_message: str,
+    ) -> str:
+        """Last-resort direct reply if a small model keeps calling tools."""
+        chat: list[dict[str, str]] = [{"role": "system", "content": IDENTITY}]
+        for item in (history or [])[-self.max_history_messages :]:
+            if not isinstance(item, dict):
+                continue
+            role = item.get("role")
+            content = str(item.get("content") or "").strip()
+            if role in ("user", "assistant") and content:
+                chat.append({"role": role, "content": content[:2000]})
+        chat.append({"role": "user", "content": user_message})
+        try:
+            return strip_tool_markup(self._complete(chat, temperature=0.2))
+        except Exception:
+            return ""
 
     def _run_html_generation(self, messages: list[dict[str, str]]) -> str:
         """Generate, validate and (if needed) repair a complete HTML document."""
@@ -383,6 +527,8 @@ class IlyanAgent:
         trace: list[dict[str, Any]] = []
         tool_calls = 0
         parse_failures = 0
+        unnecessary_failures = 0
+        fallback_used = False
 
         # Web-app / UI generation is a direct-output task, not a tool task.
         if is_html_generation_request(user_message):
@@ -444,7 +590,7 @@ class IlyanAgent:
                 # Ask the model once to answer directly, then stop.
                 parse_failures += 1
                 if parse_failures >= 2:
-                    final = _finalize_answer(reply, trace)
+                    final = _finalize_answer(reply, trace, user_message)
                     return (
                         final
                         or "Sorry, I could not select a valid tool. Please try rephrasing your request."
@@ -463,6 +609,27 @@ class IlyanAgent:
                 continue
 
             if call is not None:
+                if planned or fallback_used:
+                    # The interface already ran the required tool(s); never
+                    # loop on echoed/extra model calls.
+                    final = _finalize_answer(reply, trace, user_message)
+                    return final or "Sorry, I could not complete that request.", trace
+
+                if not is_tool_call_justified(user_message, call[0], call[1]):
+                    # Casual statements like "I have a pet" must never trigger
+                    # python/calculator/web tools the small model invents.
+                    unnecessary_failures += 1
+                    if unnecessary_failures >= 2:
+                        direct = self._complete_without_tools(history, user_message)
+                        final = _finalize_answer(direct, trace, user_message)
+                        return (
+                            final
+                            or "I'm here to chat. What would you like help with?"
+                        ), trace
+                    messages.append({"role": "assistant", "content": reply})
+                    messages.append({"role": "user", "content": _UNNECESSARY_TOOL_REPLY})
+                    continue
+
                 if tool_calls >= self.max_tool_rounds:
                     messages.append({"role": "assistant", "content": reply})
                     messages.append(
@@ -474,7 +641,9 @@ class IlyanAgent:
                             ),
                         }
                     )
-                    final = _finalize_answer(self._complete(messages, temperature=0.0), trace)
+                    final = _finalize_answer(
+                        self._complete(messages, temperature=0.0), trace, user_message
+                    )
                     return final or "I could not complete the request.", trace
 
                 tool_calls += 1
@@ -523,7 +692,7 @@ class IlyanAgent:
                     }
                 )
                 if parse_failures >= 2:
-                    final = _finalize_answer(reply, trace)
+                    final = _finalize_answer(reply, trace, user_message)
                     return final or "Sorry, I could not format that tool call correctly.", trace
                 messages.append({"role": "assistant", "content": reply})
                 messages.append(
@@ -538,5 +707,49 @@ class IlyanAgent:
                 )
                 continue
 
-            answer = _finalize_answer(reply, trace)
+            answer = _finalize_answer(reply, trace, user_message)
+
+            # Automatic web fallback when a factual answer admits uncertainty.
+            if (
+                not fallback_used
+                and not planned
+                and self.max_tool_rounds > 0
+                and self.allow_web
+                and should_search_after_answer(user_message, answer)
+            ):
+                fallback_used = True
+                tool_calls += 1
+                query = clean_search_query(user_message)
+                result = execute_tool(
+                    "web_search",
+                    {"query": query},
+                    allow_python=self.allow_python,
+                    allow_web=self.allow_web,
+                    memory_path=self.memory_path,
+                )
+                trace.append(
+                    {
+                        "type": "tool",
+                        "round": tool_calls,
+                        "name": "web_search",
+                        "arguments": {"query": query},
+                        "result": result,
+                        "fallback": True,
+                    }
+                )
+                observation = result[: self.max_observation_chars]
+                if len(result) > self.max_observation_chars:
+                    observation += "\n[truncated]"
+                messages.append({"role": "assistant", "content": reply})
+                messages.append(
+                    {
+                        "role": "user",
+                        "content": (
+                            f"OBSERVATION (web_search):\n{observation}\n\n"
+                            f"{_SEARCH_FALLBACK_SUFFIX}"
+                        ),
+                    }
+                )
+                continue
+
             return answer or "Sorry, I could not generate an answer.", trace

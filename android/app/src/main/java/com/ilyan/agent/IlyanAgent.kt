@@ -2,6 +2,7 @@ package com.ilyan.agent
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import java.util.Locale
 import kotlin.math.max
 
@@ -59,6 +60,8 @@ class IlyanAgent(
         val successfulTools = ArrayList<Pair<String, String>>()
         var toolCalls = 0
         var parseFailures = 0
+        var unnecessaryFailures = 0
+        var fallbackUsed = false
         var temperatureOverride: Float? = null
         var guard = 0
 
@@ -108,7 +111,7 @@ class IlyanAgent(
 
             val call = AgentParser.parse(reply)
             if (call != null) {
-                if (planned.isNotEmpty()) {
+                if (planned.isNotEmpty() || fallbackUsed) {
                     // The deterministic planner already ran the required tools.
                     // Small models often echo example tool calls or repeat the
                     // search; finalize from the real observations instead of
@@ -116,7 +119,8 @@ class IlyanAgent(
                     val answer = finalizeAnswer(
                         AgentParser.cleanFinalText(reply),
                         successfulTools,
-                        traces
+                        traces,
+                        message
                     )
                     return RunResult(
                         answer.ifBlank { "Sorry, I could not complete that request." },
@@ -131,7 +135,8 @@ class IlyanAgent(
                         val answer = finalizeAnswer(
                             AgentParser.cleanFinalText(reply),
                             successfulTools,
-                            traces
+                            traces,
+                            message
                         )
                         return RunResult(
                             answer.ifBlank {
@@ -142,6 +147,25 @@ class IlyanAgent(
                     }
                     messages.add(ChatTurn("assistant", reply))
                     messages.add(ChatTurn("user", AgentPrompt.unknownToolReply(call.name)))
+                    temperatureOverride = 0f
+                    onUpdate("", traces.toList())
+                    continue
+                }
+
+                if (!AgentPlanner.isToolCallJustified(message, call.name, call.arguments)) {
+                    // Casual statements like "I have a pet" must never trigger
+                    // python/calculator/web tools the small model invents.
+                    unnecessaryFailures++
+                    if (unnecessaryFailures >= 2) {
+                        val direct = completeWithoutTools(cleanHistory, message, settings)
+                        val answer = finalizeAnswer(direct, successfulTools, traces, message)
+                        return RunResult(
+                            answer.ifBlank { "I'm here to chat. What would you like help with?" },
+                            traces.toList()
+                        )
+                    }
+                    messages.add(ChatTurn("assistant", reply))
+                    messages.add(ChatTurn("user", AgentPrompt.UNNECESSARY_TOOL_REPLY))
                     temperatureOverride = 0f
                     onUpdate("", traces.toList())
                     continue
@@ -159,7 +183,8 @@ class IlyanAgent(
                     val answer = finalizeAnswer(
                         AgentParser.cleanFinalText(finalReply),
                         successfulTools,
-                        traces
+                        traces,
+                        message
                     )
                     return RunResult(
                         answer.ifBlank { "I could not complete that request." },
@@ -198,7 +223,8 @@ class IlyanAgent(
                     val answer = finalizeAnswer(
                         AgentParser.cleanFinalText(reply),
                         successfulTools,
-                        traces
+                        traces,
+                        message
                     )
                     return RunResult(
                         answer.ifBlank { "Sorry, I could not complete that request." },
@@ -217,7 +243,7 @@ class IlyanAgent(
                 )
                 if (parseFailures >= 2) {
                     val finalText = AgentParser.cleanFinalText(reply)
-                    val answer = finalizeAnswer(finalText, successfulTools, traces)
+                    val answer = finalizeAnswer(finalText, successfulTools, traces, message)
                     return RunResult(
                         answer.ifBlank { "Sorry, I could not format that tool call correctly." },
                         traces.toList()
@@ -233,19 +259,83 @@ class IlyanAgent(
             val answer = finalizeAnswer(
                 AgentParser.cleanFinalText(reply),
                 successfulTools,
-                traces
+                traces,
+                message
             )
+
+            // Automatic web fallback when a factual answer admits uncertainty.
+            if (!fallbackUsed && planned.isEmpty() && settings.webSearchEnabled &&
+                AgentPlanner.shouldSearchAfterAnswer(message, answer)
+            ) {
+                fallbackUsed = true
+                toolCalls++
+                val query = AgentPlanner.cleanSearchQuery(message)
+                val result = withContext(Dispatchers.IO) {
+                    Tools.execute(
+                        "web_search",
+                        JSONObject().put("query", query),
+                        settings.webSearchEnabled,
+                        memoryPath
+                    )
+                }
+                val observed = truncateObservation(result.output)
+                traces.add(
+                    ToolTrace(
+                        name = "web_search",
+                        argumentsJson = JSONObject().put("query", query).toString(),
+                        result = observed,
+                        isError = result.isError
+                    )
+                )
+                if (!result.isError) successfulTools.add("web_search" to observed)
+                messages.add(ChatTurn("assistant", reply))
+                messages.add(
+                    ChatTurn(
+                        "user",
+                        "OBSERVATION (web_search):\n$observed\n\n" +
+                            AgentPrompt.SEARCH_FALLBACK_SUFFIX
+                    )
+                )
+                temperatureOverride = 0f
+                onUpdate("", traces.toList())
+                continue
+            }
+
             return RunResult(
                 answer.ifBlank { "Sorry, I could not generate an answer." },
                 traces.toList()
             )
         }
 
-        val fallback = finalizeAnswer("", successfulTools, traces)
+        val fallback = finalizeAnswer("", successfulTools, traces, message)
         return RunResult(
             fallback.ifBlank { "Sorry, I could not finish that request. Please try again." },
             traces.toList()
         )
+    }
+
+    private suspend fun completeWithoutTools(
+        history: List<ChatTurn>,
+        userMessage: String,
+        settings: AppSettings
+    ): String {
+        val chat = ArrayList<ChatTurn>()
+        chat.add(ChatTurn("system", AgentPrompt.IDENTITY))
+        for (turn in history.takeLast(LlamaEngine.MAX_HISTORY_MESSAGES)) {
+            if (turn.role == "user" || turn.role == "assistant") {
+                chat.add(ChatTurn(turn.role, turn.content.take(2000)))
+            }
+        }
+        chat.add(ChatTurn("user", userMessage))
+        return try {
+            AgentParser.cleanFinalText(
+                engine.generate(chat, settings, temperatureOverride = 0.2f) { }
+            )
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            ""
+        }
     }
 
     /** Generate a complete HTML document with a generous budget and one repair pass. */
@@ -353,35 +443,127 @@ class IlyanAgent(
     private fun finalizeAnswer(
         raw: String,
         successfulTools: List<Pair<String, String>>,
-        traces: List<ToolTrace>
+        traces: List<ToolTrace>,
+        userMessage: String = ""
     ): String {
         val text = raw.trim()
+        val toolTraces = traces.filter { it.name != "parse_error" }
+        val failedWeb = toolTraces.filter {
+            it.name == "web_search" &&
+                (it.isError || Tools.isWebSearchFailure(it.result))
+        }
+        val successfulWeb = successfulTools.filter {
+            it.first == "web_search" && !Tools.isWebSearchFailure(it.second)
+        }
+        val success = successfulTools.filter {
+            !(it.first == "web_search" && Tools.isWebSearchFailure(it.second))
+        }
+
+        // A failed lookup must never become a confident made-up answer.
+        if (failedWeb.isNotEmpty() && successfulWeb.isEmpty()) {
+            val otherSuccess = success.filter { it.first != "web_search" }
+            if (otherSuccess.isNotEmpty()) {
+                val partial = otherSuccess.joinToString("\n\n") {
+                    toolResultAnswer(it.first, it.second)
+                }
+                return "$partial\n\n$UNKNOWN_WEB_ANSWER"
+            }
+            return UNKNOWN_WEB_ANSWER
+        }
+
         val normalized = text.lowercase(Locale.US).replace(Regex("""\s+"""), " ")
             .trim(' ', '.', '!', '?', ',', ':', ';', '-')
         val refusal = text.isEmpty() ||
             REFUSAL_PHRASES.any { normalized.contains(it) } ||
             isGenericAnswer(normalized)
 
-        if (refusal && successfulTools.isNotEmpty()) {
-            if (successfulTools.size == 1) {
-                val last = successfulTools[0]
+        if (refusal && success.isNotEmpty()) {
+            if (success.size == 1) {
+                val last = success[0]
                 return toolResultAnswer(last.first, last.second)
             }
-            return successfulTools.joinToString("\n\n") {
+            return success.joinToString("\n\n") {
                 toolResultAnswer(it.first, it.second)
             }
         }
 
-        val lastCalc = successfulTools.lastOrNull { it.first == "calculator" }
+        val lastCalc = success.lastOrNull { it.first == "calculator" }
         if (lastCalc != null) {
             val value = lastCalc.second.trim()
             if (value.isNotEmpty() && value.length <= 80 && !answerMentions(text, value)) {
                 val calcAnswer = "The answer is $value."
-                if (successfulTools.size <= 1 || text.isEmpty()) return calcAnswer
+                if (success.size <= 1 || text.isEmpty()) return calcAnswer
                 return text + "\n\n" + calcAnswer
             }
         }
+
+        if (successfulWeb.isNotEmpty() && text.isNotEmpty()) {
+            val observation = successfulWeb.joinToString("\n") { it.second }
+            if (!webAnswerGrounded(text, userMessage, observation)) {
+                return groundedWebFallback(observation)
+            }
+        }
         return text
+    }
+
+    private fun answerTokens(text: String): List<String> {
+        val tokens = ArrayList<String>()
+        val proper = Regex("""(?<![A-Za-z0-9])[A-Z][A-Za-z0-9'-]{1,}""")
+        for (m in proper.findAll(text)) {
+            val before = text.substring(0, m.range.first).trimEnd()
+            // Sentence-initial capitals may be ordinary words ("New", "Yes"),
+            // so only mid-sentence proper nouns are treated as required claims.
+            if (before.isEmpty() || before.last() in ".!?:\n") continue
+            var token = m.value.lowercase(Locale.US).trim('\'', '-')
+            token = token.replace(Regex("""['’]s$"""), "")
+            if (token.length > 1 && token !in PROPER_TOKEN_STOP) tokens.add(token)
+        }
+        for (m in Regex("""\d+(?:[.,]\d+)*""").findAll(text)) {
+            tokens.add(m.value.replace(",", ""))
+        }
+        return tokens
+    }
+
+    private fun textTokens(text: String): Set<String> {
+        val raw = Regex("""[a-z0-9]+(?:['’][a-z0-9]+)?""")
+            .findAll(text.lowercase(Locale.US))
+            .map { it.value }
+            .toMutableSet()
+        for (token in raw.toList()) {
+            raw.add(token.replace(Regex("""['’]s$"""), ""))
+        }
+        return raw
+    }
+
+    private fun webAnswerGrounded(answer: String, question: String, observation: String): Boolean {
+        val combined = "$question\n$observation"
+        val lowCombined = combined.lowercase(Locale.US)
+        val tokens = textTokens(combined)
+        for (token in answerTokens(answer)) {
+            if (Regex("""\d+(?:\.\d+)?""").matches(token)) {
+                val escaped = Regex.escape(token)
+                if (!Regex("(?<![\\w])$escaped(?![\\w])").containsMatchIn(lowCombined)) {
+                    return false
+                }
+            } else if (token !in tokens) {
+                return false
+            }
+        }
+        return true
+    }
+
+    private fun groundedWebFallback(observation: String): String {
+        for (line in observation.lines()) {
+            val stripped = line.trim()
+            if (stripped.startsWith("- ")) {
+                val first = stripped.removePrefix("- ").trim()
+                if (first.isNotEmpty()) {
+                    return "I'm not sure — the web results don't clearly answer that. " +
+                        "The top result says: ${first.take(420)}"
+                }
+            }
+        }
+        return UNKNOWN_WEB_ANSWER
     }
 
     private fun isGenericAnswer(normalized: String): Boolean {
@@ -413,6 +595,24 @@ class IlyanAgent(
     companion object {
         const val MAX_TOOL_ROUNDS = 4
         const val MAX_HTML_TOKENS = 1280
+
+        private const val UNKNOWN_WEB_ANSWER =
+            "I'm not sure about that — I couldn't find reliable web results to verify it, " +
+                "so I don't want to guess."
+
+        private val PROPER_TOKEN_STOP = setOf(
+            "the", "this", "that", "these", "those", "here", "there", "according", "based",
+            "from", "in", "on", "at", "as", "it", "he", "she", "they", "we", "you", "i",
+            "a", "an", "but", "and", "however", "unfortunately", "yes", "no", "maybe",
+            "answer", "source", "sources", "note", "overall", "also", "so", "if", "when",
+            "while", "for", "to", "of", "is", "are", "was", "were", "be", "been", "being",
+            "has", "have", "had", "do", "does", "did", "can", "could", "should", "would",
+            "will", "may", "might", "must", "not", "only", "just", "very", "more", "most",
+            "many", "much", "some", "any", "all", "each", "every", "other", "such", "than",
+            "then", "their", "its", "his", "her", "our", "your", "my", "me", "him", "them",
+            "us", "dont", "im", "ive", "thats", "whats", "whos", "theres", "using", "use",
+            "result", "results", "web", "search", "found", "question", "user", "says"
+        )
 
         private val REFUSAL_PHRASES = listOf(
             "no live", "no internet", "no real-time", "no real time",

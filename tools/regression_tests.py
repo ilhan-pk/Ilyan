@@ -260,7 +260,10 @@ for row in agent_rows:
     check("tool_name" not in final.lower(), "agent lesson final answer leaks placeholder tool_name")
 
 try:
-    from agent.planner import plan_tool_calls
+    from agent.planner import (
+        clean_search_query, is_tool_call_justified, plan_tool_calls,
+        should_search_after_answer,
+    )
     from agent.tools import parse_tool_call, strip_tool_markup
 
     planner_cases = [
@@ -295,6 +298,45 @@ try:
           "planner should not trigger tools for identity questions")
     check(plan_tool_calls("What is a good way to remember new words?") == [],
           "planner should not trigger memory tools for ordinary questions")
+
+    # Screenshot 155640: casual statements must never trigger tools.
+    for q in ["I have a pet", "I have 2 cats", "My dog is 5 years old"]:
+        check(plan_tool_calls(q) == [],
+              f"planner wrongly routed casual statement {q!r}: {plan_tool_calls(q)!r}")
+        for tool_name, args in [
+            ("python", {"code": "from math import sqrt; print(sqrt(12))"}),
+            ("calculator", {"expression": "2 + 3 * 2"}),
+            ("web_search", {"query": "pet"}),
+        ]:
+            check(not is_tool_call_justified(q, tool_name, args),
+                  f"model-initiated {tool_name} must be rejected for {q!r}")
+    check(is_tool_call_justified(
+              "Write Python code to print 1+2", "python", {"code": "print(3)"}),
+          "explicit Python request should allow a python call")
+    check(is_tool_call_justified(
+              "A pen costs 18 rupees. What do 7 pens cost?", "calculator",
+              {"expression": "18 * 7"}),
+          "word problem should allow a calculator call")
+
+    # Screenshot 155338/160111: current/factual lookups must search.
+    for q in [
+        "Which mobile phone is newly released on 2026",
+        "Who is the richest man in India",
+        "Who is the best cricketer in India",
+        "Search about who is the biggest richest man in India",
+    ]:
+        plans = plan_tool_calls(q)
+        check([p[0] for p in plans] == ["web_search"],
+              f"planner failed factual lookup {q!r}: {plans!r}")
+    check(plan_tool_calls("Who are you?") == [],
+          "planner should not trigger tools for identity question")
+    # Screenshot 155449: search prefixes must be removed from the query.
+    cleaned = clean_search_query("Search in online which is the best chemobile phone in 2026")
+    check("online" not in cleaned.lower() and "search" not in cleaned.lower()
+          and "2026" in cleaned,
+          f"search query cleaning failed: {cleaned!r}")
+    check("richest" in clean_search_query("Search about who is the biggest richest man in India").lower(),
+          "search query cleaning dropped the key term")
     multi_plan = plan_tool_calls("Fetch https://example.com and also calculate 12 * 3.")
     check([p[0] for p in multi_plan] == ["fetch_url", "calculator"],
           f"planner failed multi-tool plan: {multi_plan!r}")
@@ -381,6 +423,65 @@ try:
 
     check(_is_generic_answer("Do you need further assistance?"),
           "generic filler answer not detected")
+
+    # A failed web lookup must never become a confident made-up answer.
+    failed_search_trace = [{
+        "type": "tool", "name": "web_search", "arguments": {},
+        "result": "No web results found for 'x' (web search may be offline).", "round": 1,
+    }]
+    invented = _finalize_answer(
+        "The Pixel 5 is the newly released phone in 2026.",
+        failed_search_trace,
+        "Which mobile phone is newly released on 2026",
+    )
+    check("Pixel 5" not in invented and ("not sure" in invented.lower() or "don't" in invented.lower()),
+          f"failed search was not replaced with an honest unknown: {invented!r}")
+    # Names/numbers absent from the observation must not be asserted.
+    grounded = _finalize_answer(
+        "Muhammed Salih is the richest man in India.",
+        [{"type": "tool", "name": "web_search", "arguments": {},
+          "result": "- Top 10 richest person in India: Mukesh Ambani, Gautam Adani lead.",
+          "round": 1}],
+        "Who is the richest man in India",
+    )
+    check("Muhammed Salih" not in grounded,
+          f"ungrounded web answer was not rejected: {grounded!r}")
+    check(_finalize_answer(
+              "Mukesh Ambani is the richest man in India.",
+              [{"type": "tool", "name": "web_search", "arguments": {},
+                "result": "- Top 10 richest person in India: Mukesh Ambani, Gautam Adani lead.",
+                "round": 1}],
+              "Who is the richest man in India",
+          ).startswith("Mukesh Ambani"),
+          "grounded web answer was wrongly rejected")
+
+    # Uncertainty on a factual question triggers an automatic web fallback.
+    check(should_search_after_answer("Who is the president of France?", "I'm not sure."),
+          "uncertain factual answer should trigger web fallback")
+    check(not should_search_after_answer("I have a pet", "I'm not sure."),
+          "casual statement must not trigger the uncertainty fallback")
+
+    fallback_queries = []
+    import agent.core as agent_core
+    original_execute = agent_core.execute_tool
+    def fake_execute(name, args, **kwargs):
+        fallback_queries.append((name, args))
+        return "- Emmanuel Macron is the President of France."
+    fallback_replies = iter([
+        "I am not sure who the president of France is.",
+        "Emmanuel Macron is the president of France.",
+    ])
+    agent_core.execute_tool = fake_execute
+    try:
+        fallback_answer, fallback_trace = IlyanAgent(
+            lambda messages, **kwargs: next(fallback_replies)
+        ).run("Who is the president of France?")
+    finally:
+        agent_core.execute_tool = original_execute
+    check(fallback_queries and fallback_queries[0][0] == "web_search",
+          f"uncertain answer did not run web_search: {fallback_queries!r}")
+    check("Macron" in fallback_answer and any(t.get("fallback") for t in fallback_trace),
+          f"web fallback answer/trace wrong: {fallback_answer!r}, {fallback_trace!r}")
     tool_trace = [{"type": "tool", "name": "web_search", "arguments": {},
                    "result": "- Narendra Modi is the Prime Minister of India.", "round": 1}]
     filled = _finalize_answer("Do you need further assistance?", tool_trace)
@@ -473,16 +574,19 @@ android_dir = os.path.join("android", "app", "src", "main", "java", "com", "ilya
 for filename, needles in {
     "AgentPlanner.kt": ["object AgentPlanner", "get_datetime", "web_search", "calculator",
                         "weather", "fetch_url", "remember", "recall", "forget",
-                        "isCapabilityOrMeta", "isHtmlGenerationRequest"],
+                        "isCapabilityOrMeta", "isHtmlGenerationRequest",
+                        "isToolCallJustified", "shouldSearchAfterAnswer", "FACT_LOOKUP"],
     "AgentParser.kt": ["fun cleanFinalText", "JSONArray", "canonicalToolName", "web_search",
                        "fetch_url", "weather", "remember", "recall", "forget",
                        "KNOWN_TOOLS", "isKnownTool"],
     "IlyanAgent.kt": ["AgentPlanner.plan", "cleanFinalText", "finalizeAnswer", "memoryPath",
                       "isKnownTool", "unknownToolReply", "HTML_SYSTEM", "autoFix",
+                      "isToolCallJustified", "shouldSearchAfterAnswer",
+                      "UNKNOWN_WEB_ANSWER", "SEARCH_FALLBACK_SUFFIX",
                       "onUpdate(firstHtml", "onUpdate(text, emptyList())", "MAX_HTML_TOKENS = 1280",
                       "isGenericAnswer"],
     "Tools.kt": ["fetchUrl", "getWeather", "remember", "recall", "forget", "memoryPath",
-                 "PythonBridge.run"],
+                 "PythonBridge.run", "isWebSearchFailure", "duckduckgoLiteSearch"],
     "AgentPrompt.kt": ["weather", "fetch_url", "remember", "recall", "forget",
                        "HTML_RULES", "HTML_SYSTEM", "unknownToolReply"],
     "HtmlQuality.kt": ["isHtmlGenerationRequest", "isHtmlDocument", "validate", "extractHtml",

@@ -251,69 +251,179 @@ def _http_json(url: str, timeout: float = 8.0) -> Any:
         return json.loads(resp.read().decode("utf-8", "ignore"))
 
 
+_WEB_FAILURE_PREFIXES = (
+    "Error:",
+    "No web results found",
+    "No relevant web results",
+)
+_WEB_QUERY_STOPWORDS = {
+    "who", "what", "which", "when", "where", "why", "how", "is", "are", "was",
+    "were", "the", "a", "an", "of", "in", "on", "for", "to", "and", "or", "about",
+    "does", "do", "did", "can", "could", "please", "tell", "me", "current", "biggest",
+    "most", "that", "this", "with", "from", "by", "at", "as", "be", "has", "have",
+}
+_DDG_LITE_LINK_RE = re.compile(
+    r"""<a[^>]+class=["']result-link["'][^>]*>(.*?)</a>""",
+    re.S | re.I,
+)
+_DDG_LITE_SNIPPET_RE = re.compile(
+    r"""<td[^>]+class=["']result-snippet["'][^>]*>(.*?)</td>""",
+    re.S | re.I,
+)
+
+
+def is_web_search_failure(result: str) -> bool:
+    """True when a web_search observation contains no usable results."""
+    text = str(result or "").strip()
+    if not text:
+        return True
+    if text.startswith(_WEB_FAILURE_PREFIXES):
+        return True
+    return "web search may be offline" in text.lower()
+
+
+def _strip_html_fragment(fragment: str) -> str:
+    text = re.sub(r"(?is)<[^>]+>", " ", str(fragment or ""))
+    text = html.unescape(text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _duckduckgo_lite_search(query: str, max_results: int = 4) -> list[str]:
+    """Search DuckDuckGo's lightweight HTML endpoint and return title/snippets."""
+    url = "https://lite.duckduckgo.com/lite/?" + urllib.parse.urlencode({"q": query})
+    try:
+        raw = _http_text(url, timeout=8.0, max_bytes=260000)
+    except Exception:
+        return []
+    titles = [_strip_html_fragment(m.group(1)) for m in _DDG_LITE_LINK_RE.finditer(raw)]
+    snippets = [_strip_html_fragment(m.group(1)) for m in _DDG_LITE_SNIPPET_RE.finditer(raw)]
+    results: list[str] = []
+    seen: set[str] = set()
+    for idx, title in enumerate(titles):
+        snippet = snippets[idx] if idx < len(snippets) else ""
+        if not title and not snippet:
+            continue
+        line = f"{title}: {snippet}".strip(": ").strip()
+        if not line:
+            continue
+        key = line.lower()[:120]
+        if key in seen:
+            continue
+        seen.add(key)
+        results.append(line)
+        if len(results) >= max_results:
+            break
+    return results
+
+
+def _query_terms(query: str) -> list[str]:
+    terms: list[str] = []
+    for token in re.findall(r"[a-z0-9]+", query.lower()):
+        if len(token) <= 1 or token in _WEB_QUERY_STOPWORDS:
+            continue
+        if token.endswith("s") and len(token) > 3:
+            token = token[:-1]
+        if token not in terms:
+            terms.append(token)
+    return terms
+
+
+def _rank_results(query: str, lines: list[str], limit: int) -> list[str]:
+    terms = _query_terms(query)
+
+    def score(line: str) -> int:
+        low = line.lower()
+        return sum(2 if term in low else 0 for term in terms)
+
+    ranked = sorted(enumerate(lines), key=lambda pair: (-score(pair[1]), pair[0]))
+    out: list[str] = []
+    seen: set[str] = set()
+    for _, line in ranked:
+        key = line.lower()[:120]
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(line)
+        if len(out) >= limit:
+            break
+    return out
+
+
 def web_search(query: str, max_results: int = 4) -> str:
-    """Small no-key web lookup: DuckDuckGo instant answer + Wikipedia extracts."""
+    """Small no-key web lookup: DuckDuckGo Lite, instant answers + Wikipedia."""
     query = str(query or "").strip()
     if not query:
         raise ToolError("empty query")
-    lines: list[str] = []
-
-    # 1) DuckDuckGo Instant Answer API (answers/abstracts, no HTML scraping).
     try:
-        params = urllib.parse.urlencode(
-            {"q": query, "format": "json", "no_html": "1", "skip_disambig": "1"}
-        )
-        data = _http_json("https://api.duckduckgo.com/?" + params)
-        if data.get("Answer"):
-            lines.append(str(data["Answer"]).strip())
-        if data.get("AbstractText"):
-            heading = str(data.get("Heading") or "").strip()
-            abstract = str(data["AbstractText"]).strip()
-            lines.append(f"{heading}: {abstract}" if heading else abstract)
-        for item in data.get("RelatedTopics") or []:
-            if len(lines) >= max_results:
-                break
-            if isinstance(item, dict) and item.get("Text"):
-                lines.append(str(item["Text"]).strip())
-            elif isinstance(item, dict) and item.get("Topics"):
-                for sub in item["Topics"]:
-                    if len(lines) >= max_results:
-                        break
-                    if isinstance(sub, dict) and sub.get("Text"):
-                        lines.append(str(sub["Text"]).strip())
+        wanted = max(1, min(8, int(max_results)))
     except Exception:
-        pass
+        wanted = 4
+    lines = _duckduckgo_lite_search(query, wanted)
 
-    # 2) Wikipedia search extracts as a reliable fallback / supplement.
-    if len(lines) < max_results:
+    # Fallback / supplement: DuckDuckGo Instant Answer API + Wikipedia extracts
+    # when the HTML endpoint is unavailable or very sparse.
+    if len(lines) < 2:
+        fallback: list[str] = []
         try:
             params = urllib.parse.urlencode(
-                {
-                    "action": "query",
-                    "generator": "search",
-                    "gsrsearch": query,
-                    "gsrlimit": max_results,
-                    "prop": "extracts",
-                    "exintro": 1,
-                    "explaintext": 1,
-                    "format": "json",
-                }
+                {"q": query, "format": "json", "no_html": "1", "skip_disambig": "1"}
             )
-            data = _http_json("https://en.wikipedia.org/w/api.php?" + params)
-            pages = ((data.get("query") or {}).get("pages") or {}).values()
-            for page in sorted(pages, key=lambda p: int(p.get("index") or 999)):
-                if len(lines) >= max_results:
+            data = _http_json("https://api.duckduckgo.com/?" + params)
+            if data.get("Answer"):
+                fallback.append(str(data["Answer"]).strip())
+            if data.get("AbstractText"):
+                heading = str(data.get("Heading") or "").strip()
+                abstract = str(data["AbstractText"]).strip()
+                fallback.append(f"{heading}: {abstract}" if heading else abstract)
+            for item in data.get("RelatedTopics") or []:
+                if len(fallback) + len(lines) >= wanted:
                     break
-                extract = re.sub(r"\s+", " ", str(page.get("extract") or "")).strip()
-                if extract:
-                    lines.append(f"{page.get('title', '')}: {extract[:700]}")
+                if isinstance(item, dict) and item.get("Text"):
+                    fallback.append(str(item["Text"]).strip())
+                elif isinstance(item, dict) and item.get("Topics"):
+                    for sub in item["Topics"]:
+                        if len(fallback) + len(lines) >= wanted:
+                            break
+                        if isinstance(sub, dict) and sub.get("Text"):
+                            fallback.append(str(sub["Text"]).strip())
         except Exception:
             pass
+
+        if len(fallback) + len(lines) < wanted:
+            try:
+                params = urllib.parse.urlencode(
+                    {
+                        "action": "query",
+                        "generator": "search",
+                        "gsrsearch": query,
+                        "gsrlimit": wanted,
+                        "prop": "extracts",
+                        "exintro": 1,
+                        "explaintext": 1,
+                        "format": "json",
+                    }
+                )
+                data = _http_json("https://en.wikipedia.org/w/api.php?" + params)
+                pages = ((data.get("query") or {}).get("pages") or {}).values()
+                for page in sorted(pages, key=lambda p: int(p.get("index") or 999)):
+                    if len(fallback) + len(lines) >= wanted:
+                        break
+                    extract = re.sub(r"\s+", " ", str(page.get("extract") or "")).strip()
+                    if extract:
+                        fallback.append(f"{page.get('title', '')}: {extract[:700]}")
+            except Exception:
+                pass
+
+        if fallback:
+            fallback = _rank_results(query, fallback, wanted - len(lines))
+            lines.extend(fallback)
 
     if not lines:
         return f"No web results found for {query!r} (web search may be offline)."
     cleaned = [html.unescape(re.sub(r"\s+", " ", line)).strip() for line in lines if line.strip()]
-    return "\n".join(f"- {line}" for line in cleaned[:max_results + 1])[:2500]
+    if not cleaned:
+        return f"No web results found for {query!r} (web search may be offline)."
+    return "\n".join(f"- {line}" for line in cleaned[: wanted + 1])[:2500]
 
 
 # ------------------------------------------------------------------ fetch url

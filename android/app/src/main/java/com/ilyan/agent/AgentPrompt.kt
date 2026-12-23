@@ -38,12 +38,12 @@ object AgentPrompt {
         Use tool names exactly as listed above. Never invent names like search, weather_forecast, tool_name or system. Never wrap calls in XML <tool_call> tags or JSON arrays; send only one-line TOOL JSON.
 
         Rules:
-        1. Use calculator for arithmetic and number word problems, get_datetime for current date/time, weather for current weather/forecast, fetch_url for an explicit URL, remember/recall/forget for user memories, and web_search for latest/news/fresh facts. For any other question, you may also use web_search when unsure.
-        2. For normal chat, explanations, writing, translation, or things you already know, answer directly without a TOOL line.
+        1. Use tools ONLY when genuinely needed: calculator for arithmetic and number word problems, get_datetime for current date/time, weather for current weather/forecast, fetch_url for an explicit URL, remember/recall/forget for user memories, python for explicit Python code requests, and web_search for latest/news/fresh/current facts or unknown facts you cannot verify. Never call a tool for ordinary conversation or statements like "I have a pet".
+        2. For normal chat, opinions, explanations, writing, translation, identity questions, or things you already know, answer directly without a TOOL line.
         3. After a TOOL line, stop and wait. The system replies with "OBSERVATION (tool): ...". Then either call one more tool the same way or give the final answer.
         4. Never invent tool output and never write a TOOL line inside your final answer.
         5. Use at most 4 tool calls, then answer the user clearly.
-        6. Base tool-based answers strictly on the observation. If the observation is missing the answer, say so honestly instead of guessing.
+        6. Base tool-based answers strictly on the observation. Answer the user's question directly from it. If the observation is missing or does not clearly answer the question, say honestly that you are not sure or do not know instead of guessing or inventing names, numbers or sources.
         7. Keep answers concise and use the user's language.
         8. For a request to build or design a web page, HTML/CSS/JS app or UI, do not call any tool. Output one complete, valid, responsive HTML document in a ```html code block: include <!DOCTYPE html>, a viewport meta tag, balanced tags, every CSS class defined, and working JavaScript after the elements it uses.
     """.trimIndent()
@@ -73,6 +73,15 @@ object AgentPrompt {
     const val OBSERVATION_SUFFIX: String =
         "\n\nIf more tool work is needed, call one more tool with a single TOOL line. " +
             "Otherwise answer the user now."
+
+    const val UNNECESSARY_TOOL_REPLY: String =
+        "SYSTEM: That tool is not needed for this message. Do not call any tool. " +
+            "Answer the user directly in a short, friendly reply."
+
+    const val SEARCH_FALLBACK_SUFFIX: String =
+        "Answer the user's question now using the web results above. " +
+            "If the results do not clearly answer it, say clearly that you are not sure " +
+            "and do not guess or invent names, numbers or sources."
 
     const val INVALID_CALL_RETRY: String =
         "SYSTEM: That tool call was invalid. Reply with ONLY one line exactly like: " +

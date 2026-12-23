@@ -60,7 +60,7 @@ object Tools {
                             ToolResult("Error: empty query", true)
                         } else {
                             val result = webSearch(query)
-                            ToolResult(result, result.startsWith("Error:"))
+                            ToolResult(result, result.startsWith("Error:") || isWebSearchFailure(result))
                         }
                     }
                 }
@@ -162,78 +162,183 @@ object Tools {
         return now.format(formatter)
     }
 
+    private val WEB_QUERY_STOPWORDS = setOf(
+        "who", "what", "which", "when", "where", "why", "how", "is", "are", "was",
+        "were", "the", "a", "an", "of", "in", "on", "for", "to", "and", "or", "about",
+        "does", "do", "did", "can", "could", "please", "tell", "me", "current", "biggest",
+        "most", "that", "this", "with", "from", "by", "at", "as", "be", "has", "have"
+    )
+    private val DDG_LITE_LINK = Regex(
+        """<a[^>]+class=["']result-link["'][^>]*>(.*?)</a>""",
+        setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
+    )
+    private val DDG_LITE_SNIPPET = Regex(
+        """<td[^>]+class=["']result-snippet["'][^>]*>(.*?)</td>""",
+        setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
+    )
+
+    /** True when a web_search observation contains no usable results. */
+    fun isWebSearchFailure(result: String): Boolean {
+        val text = result.trim()
+        if (text.isEmpty()) return true
+        if (text.startsWith("Error:") || text.startsWith("No web results") ||
+            text.startsWith("No relevant web results")
+        ) return true
+        return text.lowercase(Locale.US).contains("web search may be offline")
+    }
+
+    private fun stripHtmlFragment(fragment: String): String {
+        val text = Html.fromHtml(fragment, Html.FROM_HTML_MODE_LEGACY).toString()
+        return text.replace(Regex("""\s+"""), " ").trim()
+    }
+
+    private fun duckduckgoLiteSearch(query: String, limit: Int): List<String> {
+        val url = "https://lite.duckduckgo.com/lite/?q=" + enc(query)
+        val raw = try {
+            httpGetText(url, timeoutMs = 8000, maxBytes = 260000)
+        } catch (_: Exception) {
+            return emptyList()
+        }
+        val titles = DDG_LITE_LINK.findAll(raw).map { stripHtmlFragment(it.groupValues[1]) }.toList()
+        val snippets = DDG_LITE_SNIPPET.findAll(raw).map { stripHtmlFragment(it.groupValues[1]) }.toList()
+        val results = ArrayList<String>()
+        val seen = HashSet<String>()
+        for (idx in titles.indices) {
+            val title = titles[idx]
+            val snippet = if (idx < snippets.size) snippets[idx] else ""
+            if (title.isEmpty() && snippet.isEmpty()) continue
+            val line = if (title.isNotEmpty() && snippet.isNotEmpty()) "$title: $snippet"
+                else if (title.isNotEmpty()) title else snippet
+            if (line.isEmpty()) continue
+            val key = line.lowercase(Locale.US).take(120)
+            if (!seen.add(key)) continue
+            results.add(line)
+            if (results.size >= limit) break
+        }
+        return results
+    }
+
+    private fun queryTerms(query: String): List<String> {
+        val terms = ArrayList<String>()
+        val matches = Regex("""[a-z0-9]+""").findAll(query.lowercase(Locale.US))
+        for (m in matches) {
+            var token = m.value
+            if (token.length <= 1 || token in WEB_QUERY_STOPWORDS) continue
+            if (token.endsWith("s") && token.length > 3) token = token.dropLast(1)
+            if (token !in terms) terms.add(token)
+        }
+        return terms
+    }
+
+    private fun rankResults(query: String, lines: List<String>, limit: Int): List<String> {
+        val terms = queryTerms(query)
+        fun score(line: String): Int {
+            val low = line.lowercase(Locale.US)
+            return terms.count { low.contains(it) } * 2
+        }
+        val ranked = lines.withIndex().sortedWith(
+            compareByDescending<IndexedValue<String>> { score(it.value) }.thenBy { it.index }
+        )
+        val out = ArrayList<String>()
+        val seen = HashSet<String>()
+        for ((_, line) in ranked) {
+            val key = line.lowercase(Locale.US).take(120)
+            if (!seen.add(key)) continue
+            out.add(line)
+            if (out.size >= limit) break
+        }
+        return out
+    }
+
     fun webSearch(query: String): String {
         val q = query.trim()
         if (q.isEmpty()) return "Error: empty query"
         val lines = ArrayList<String>()
-        try {
-            val params = "q=" + enc(q) + "&format=json&no_html=1&skip_disambig=1"
-            val data = httpGetJson("https://api.duckduckgo.com/?$params")
-            val answer = data.optString("Answer", "").trim()
-            if (answer.isNotEmpty()) lines.add(answer)
-            val abstractText = data.optString("AbstractText", "").trim()
-            if (abstractText.isNotEmpty()) {
-                val heading = data.optString("Heading", "").trim()
-                lines.add(if (heading.isNotEmpty()) "$heading: $abstractText" else abstractText)
-            }
-            val related = data.optJSONArray("RelatedTopics")
-            if (related != null) {
-                for (i in 0 until related.length()) {
-                    if (lines.size >= MAX_RESULTS) break
-                    val item = related.optJSONObject(i) ?: continue
-                    val text = item.optString("Text", "").trim()
-                    if (text.isNotEmpty()) {
-                        lines.add(text)
-                    } else {
-                        val topics = item.optJSONArray("Topics") ?: continue
-                        for (j in 0 until topics.length()) {
-                            if (lines.size >= MAX_RESULTS) break
-                            val sub = topics.optJSONObject(j) ?: continue
-                            val subText = sub.optString("Text", "").trim()
-                            if (subText.isNotEmpty()) lines.add(subText)
-                        }
-                    }
-                }
-            }
-        } catch (_: Exception) {
-            // Fall through to Wikipedia, matching the Python tool.
-        }
+        lines.addAll(duckduckgoLiteSearch(q, MAX_RESULTS))
 
-        if (lines.size < MAX_RESULTS) {
+        // Fallback / supplement: DuckDuckGo Instant Answer API + Wikipedia
+        // extracts when the HTML endpoint is unavailable or very sparse.
+        if (lines.size < 2) {
+            val fallback = ArrayList<String>()
             try {
-                val params = "action=query&generator=search&gsrsearch=" + enc(q) +
-                    "&gsrlimit=$MAX_RESULTS&prop=extracts&exintro=1&explaintext=1&format=json"
-                val data = httpGetJson("https://en.wikipedia.org/w/api.php?$params")
-                val pages = data.optJSONObject("query")?.optJSONObject("pages")
-                if (pages != null) {
-                    val list = ArrayList<JSONObject>()
-                    val keys = pages.keys()
-                    while (keys.hasNext()) {
-                        val page = pages.optJSONObject(keys.next()) ?: continue
-                        list.add(page)
-                    }
-                    list.sortBy { it.optInt("index", 999) }
-                    for (page in list) {
-                        if (lines.size >= MAX_RESULTS) break
-                        val extract = page.optString("extract", "")
-                            .replace(Regex("\\s+"), " ").trim()
-                        if (extract.isNotEmpty()) {
-                            val title = page.optString("title", "").trim()
-                            lines.add((if (title.isNotEmpty()) "$title: " else "") + extract.take(700))
+                val params = "q=" + enc(q) + "&format=json&no_html=1&skip_disambig=1"
+                val data = httpGetJson("https://api.duckduckgo.com/?$params")
+                val answer = data.optString("Answer", "").trim()
+                if (answer.isNotEmpty()) fallback.add(answer)
+                val abstractText = data.optString("AbstractText", "").trim()
+                if (abstractText.isNotEmpty()) {
+                    val heading = data.optString("Heading", "").trim()
+                    fallback.add(if (heading.isNotEmpty()) "$heading: $abstractText" else abstractText)
+                }
+                val related = data.optJSONArray("RelatedTopics")
+                if (related != null) {
+                    for (i in 0 until related.length()) {
+                        if (fallback.size + lines.size >= MAX_RESULTS) break
+                        val item = related.optJSONObject(i) ?: continue
+                        val text = item.optString("Text", "").trim()
+                        if (text.isNotEmpty()) {
+                            fallback.add(text)
+                        } else {
+                            val topics = item.optJSONArray("Topics") ?: continue
+                            for (j in 0 until topics.length()) {
+                                if (fallback.size + lines.size >= MAX_RESULTS) break
+                                val sub = topics.optJSONObject(j) ?: continue
+                                val subText = sub.optString("Text", "").trim()
+                                if (subText.isNotEmpty()) fallback.add(subText)
+                            }
                         }
                     }
                 }
             } catch (_: Exception) {
-                // Return whatever DuckDuckGo gave us, or the offline message below.
+                // Continue to Wikipedia below.
+            }
+
+            if (fallback.size + lines.size < MAX_RESULTS) {
+                try {
+                    val params = "action=query&generator=search&gsrsearch=" + enc(q) +
+                        "&gsrlimit=$MAX_RESULTS&prop=extracts&exintro=1&explaintext=1&format=json"
+                    val data = httpGetJson("https://en.wikipedia.org/w/api.php?$params")
+                    val pages = data.optJSONObject("query")?.optJSONObject("pages")
+                    if (pages != null) {
+                        val list = ArrayList<JSONObject>()
+                        val keys = pages.keys()
+                        while (keys.hasNext()) {
+                            val page = pages.optJSONObject(keys.next()) ?: continue
+                            list.add(page)
+                        }
+                        list.sortBy { it.optInt("index", 999) }
+                        for (page in list) {
+                            if (fallback.size + lines.size >= MAX_RESULTS) break
+                            val extract = page.optString("extract", "")
+                                .replace(Regex("\\s+"), " ").trim()
+                            if (extract.isNotEmpty()) {
+                                val title = page.optString("title", "").trim()
+                                fallback.add(
+                                    (if (title.isNotEmpty()) "$title: " else "") + extract.take(700)
+                                )
+                            }
+                        }
+                    }
+                } catch (_: Exception) {
+                    // Return whatever DuckDuckGo gave us, or the offline message below.
+                }
+            }
+
+            if (fallback.isNotEmpty()) {
+                lines.addAll(rankResults(q, fallback, MAX_RESULTS - lines.size))
             }
         }
 
         if (lines.isEmpty()) {
             return "No web results found for \"$q\" (web search may be offline)."
         }
-        val cleaned = lines.map { it.replace(Regex("\\s+"), " ").trim() }
+        val cleaned = rankResults(q, lines, MAX_RESULTS + 1)
+            .map { it.replace(Regex("\\s+"), " ").trim() }
             .filter { it.isNotEmpty() }
             .take(MAX_RESULTS + 1)
+        if (cleaned.isEmpty()) {
+            return "No web results found for \"$q\" (web search may be offline)."
+        }
         return cleaned.joinToString("\n") { "- $it" }.take(2500)
     }
 
@@ -450,6 +555,41 @@ object Tools {
 
     private fun enc(value: String): String =
         URLEncoder.encode(value, "UTF-8").replace("+", "%20")
+
+    private fun httpGetText(
+        url: String,
+        timeoutMs: Int = 8000,
+        maxBytes: Int = 260000
+    ): String {
+        val conn = URL(url).openConnection() as HttpURLConnection
+        conn.requestMethod = "GET"
+        conn.connectTimeout = timeoutMs
+        conn.readTimeout = timeoutMs
+        conn.setRequestProperty(
+            "User-Agent",
+            "Mozilla/5.0 (Linux; Android 14) ilyan-agent/1.0"
+        )
+        conn.setRequestProperty("Accept", "text/html,application/xhtml+xml,text/plain,*/*")
+        try {
+            val code = conn.responseCode
+            if (code !in 200..299) throw IOException("HTTP $code")
+            val out = ByteArrayOutputStream()
+            conn.inputStream.use { input ->
+                val chunk = ByteArray(8192)
+                var total = 0
+                while (total < maxBytes) {
+                    val read = input.read(chunk)
+                    if (read < 0) break
+                    val allowed = minOf(read, maxBytes - total)
+                    out.write(chunk, 0, allowed)
+                    total += allowed
+                }
+            }
+            return out.toString("UTF-8")
+        } finally {
+            conn.disconnect()
+        }
+    }
 
     private fun httpGetJson(url: String, timeoutMs: Int = 8000): JSONObject {
         val conn = URL(url).openConnection() as HttpURLConnection

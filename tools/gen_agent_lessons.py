@@ -625,6 +625,64 @@ document.getElementById("addBtn").addEventListener("click",()=>{
 ```"""
 )
 
+# ------------------------------------- no-tool chat, honest unknowns, grounding
+# Casual statements must be answered directly: never run python/calculator/web.
+direct("I have a pet", "That's lovely! Pets make great companions. What kind of pet do you have?")
+direct("I have 2 cats", "Two cats sound like a lot of fun. What are their names?")
+direct("My dog is 5 years old", "A five-year-old dog is a great companion. Is there anything you'd like to know about caring for it?")
+
+# Current/factual lookups are searched, then answered strictly from the results.
+tool(
+    "Who is the richest man in India",
+    "web_search",
+    {"query": "Who is the richest man in India"},
+    "- Mukesh Ambani: Mukesh Dhirubhai Ambani is an Indian businessman and the chairman of Reliance Industries. As of 2026, he is the richest person in Asia and the richest man in India, with a net worth of about US$91.8 billion.",
+    "According to the web results, **Mukesh Ambani** is the richest man in India, with a net worth of about US$91.8 billion.",
+)
+tool(
+    "Which mobile phone is newly released on 2026",
+    "web_search",
+    {"query": "Which mobile phone is newly released in 2026"},
+    "- New Smartphones Released in 2026: Complete List and Launch Dates: New smartphones released in 2026 include flagship upgrades from Samsung and Google, foldables, budget devices and a few concept phones. Upcoming lists from 91mobiles and MySmartPrice track launch dates and prices in India.",
+    "Several phones were released in 2026. Web listings such as 91mobiles and MySmartPrice track the new launches, including Samsung and Google flagships, foldables and budget models. I can check a specific brand if you like.",
+)
+tool(
+    "Search about who is the biggest richest man in India",
+    "web_search",
+    {"query": "who is the richest man in India"},
+    "- Richest Billionaires in India (2026): Meet the billionaires in India, worth a combined US$1.09 trillion. See who's #1 (Mukesh Ambani), top industries, and full net worth rankings.",
+    "According to the web results, **Mukesh Ambani** is ranked #1 among India's richest billionaires.",
+)
+tool(
+    "Search in online which is the best chemobile phone in 2026",
+    "web_search",
+    {"query": "which is the best mobile phone in 2026"},
+    "- Best smartphones of 2026 - buyer's guide - GSMArena.com: The best smartphones you can buy in 2026, with top picks by category from hands-on testing. Best Android Phone 2026: top picks range from the iPhone 18 Pro to foldables like the Galaxy Z Fold 8.",
+    "According to the web results, the best phones of 2026 include the iPhone 18 Pro and foldables like the Galaxy Z Fold 8. The right pick depends on your budget: GSMArena's buyer's guide compares them by category.",
+)
+# A failed lookup ends with an honest unknown, never an invented answer.
+tool(
+    "Search the web for the winner of the 2031 Moon Cup.",
+    "web_search",
+    {"query": "winner of the 2031 Moon Cup"},
+    "No web results found for \"winner of the 2031 Moon Cup\" (web search may be offline).",
+    "I'm not sure about that - I couldn't find reliable web results to verify it, so I don't want to guess.",
+)
+direct(
+    "Who is the president of France?",
+    "I'm not sure about the current president of France, so I'd rather not guess. I can search the web if you want the latest information.",
+)
+
+
+# ------------------------------------------- general assistant quality (no tools)
+direct("What can you do?", "I can chat and explain things, do math, run short Python code, tell the date and time, check the weather, search the web for current facts, read a web page, and remember facts you ask me to keep. What would you like help with?")
+direct("Explain what an API is.", "An API (Application Programming Interface) is a defined way for one program to talk to another. It exposes functions, endpoints or data formats so software can request work without knowing the internals. For example, a weather API lets an app ask for a forecast and get structured data back.")
+direct("I'm feeling sad today.", "I'm sorry you're feeling that way. It can help to talk about it, take a short break, or reach out to someone you trust. I'm here if you want to tell me what's going on.")
+direct("Tell me a joke.", "Why did the developer go broke? Because he used up all his cache.")
+direct("Write a short poem about rain.", "Soft rain on the roof,\nquiet rivers in the street -\nthe world drinks it in.")
+direct("Who is Ilhan PK?", "Ilhan PK (Ilhan Payyanakkadavan) is a student developer from Malappuram, Kerala, India, who created and owns me, Ilyan.")
+direct("How do I stay focused while studying?", "Try short focused blocks (25 minutes of work, then a 5 minute break), remove phone distractions, write down one clear goal per block, and review what you learned at the end. Sleep and regular breaks matter more than long marathons.")
+
 # ---------------------------------------------------------------- validation
 assert len(ROWS) >= 250, len(ROWS)
 for row in ROWS:

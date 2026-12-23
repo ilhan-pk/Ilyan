@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from .tools import calculator
+from .tools import calculator, normalize_tool_name
 from .webgen import is_html_generation_request
 
 DATETIME_INTENT = re.compile(
@@ -33,12 +33,13 @@ DATETIME_INTENT = re.compile(
 # must never trigger a live lookup.
 EXPLICIT_SEARCH = re.compile(
     r"(?ix)\b(?:"
-    r"search\s+(?:the\s+)?(?:web|internet|online)\b|"
+    r"search\s+(?:(?:in|on|through)\s+)?(?:the\s+)?(?:web|internet|online)\b|"
     r"search\s+(?:for|about)\b|"
     r"look\s+up\b|"
     r"google\b|"
     r"browse\s+(?:the\s+)?(?:web|internet)\b|"
-    r"find\s+out\s+online\b"
+    r"find\s+out\s+online\b|"
+    r"find\s+(?:[^?.!]{1,80}?)\s+online\b"
     r")"
 )
 EXPLICIT_SEARCH_CMD = re.compile(
@@ -93,10 +94,30 @@ def _has_explicit_search(text: str) -> bool:
     return bool(EXPLICIT_SEARCH.search(text) or EXPLICIT_SEARCH_CMD.search(text))
 FRESH_SEARCH = re.compile(
     r"\b(?:latest|breaking|most\s+recent|recent\s+news|news\s+about|today'?s\s+news|"
-    r"current\s+(?:price|news|score|temperature|weather)|"
+    r"current\s+(?:price|news|score|temperature|weather|president|prime\s+minister|"
+    r"richest|wealthiest|champion|winner)|"
+    r"newly\s+(?:released|launched|announced|introduced)|just\s+(?:released|launched)|"
+    r"recently\s+(?:released|launched)|upcoming\s+(?:phone|mobile|release|launch|game|movie)|"
+    r"(?:released|launched)\s+(?:in|on|for)\s+(?:this\s+year|next\s+year|20[2-9]\d)|"
     r"weather(?:\s+(?:today|tomorrow|forecast|in))?|forecast|who\s+won|winner\s+of|"
     r"live\s+score|stock\s+price)\b",
     re.I,
+)
+
+# Factual/current lookups that a small offline model cannot safely answer from
+# memory.  Ordinary chat, explanations and stable school facts do not match.
+FACT_LOOKUP = re.compile(
+    r"(?ix)\b(?:"
+    r"who\s+(?:is|was|are|were)\s+(?:the\s+)?(?:current\s+)?(?:richest|wealthiest|"
+    r"poorest|tallest|shortest|youngest|oldest|best|biggest|largest|greatest|"
+    r"most\s+\w+)\b|"
+    r"which\s+(?:is\s+|are\s+)?(?:the\s+)?(?:best|top|newest|latest|cheapest|"
+    r"fastest|richest|wealthiest|biggest|largest|most\s+\w+)\b|"
+    r"(?:best|top|richest|wealthiest|biggest|largest|newest|latest)\b"
+    r"[^?.!]{0,60}\b(?:in|of|for)\s+20[2-9]\d\b|"
+    r"released\s+(?:in|on|during)\s+20[2-9]\d\b|"
+    r"launched\s+(?:in|on|during)\s+20[2-9]\d\b"
+    r")"
 )
 
 URL_RE = re.compile(r"https?://[^\s<>()\"']+", re.I)
@@ -126,17 +147,22 @@ REMEMBER_INTENT = re.compile(
 )
 
 SEARCH_PREFIX = re.compile(
-    r"^(?:(?:please|can\s+you|could\s+you|would\s+you)\s+)*"
-    r"(?:search(?:\s+(?:the\s+)?(?:web|internet|online))?|look\s+up|google|"
-    r"browse(?:\s+(?:the\s+)?(?:web|internet))?|find\s+out|find)\s+"
-    r"(?:(?:for|about)\s+)?(?:the\s+)?",
+    r"(?is)^\s*(?:(?:please|can\s+you|could\s+you|would\s+you|will\s+you)\s+)*"
+    r"(?:(?:search|google|look\s+up|browse|find\s+out|find)\b"
+    r"(?:\s+(?:(?:in|on|through)\s+)?(?:the\s+)?(?:web|internet|online))?"
+    r"|(?:search|browse)\s+(?:the\s+)?(?:web|internet|online)\b)"
+    r"(?:\s+(?:for|about))?\s*(?:the\s+)?",
     re.I,
 )
 SEARCH_TRAILING = re.compile(
-    r"(?i)\s*\b(?:please\s+)?(?:search(?:\s+(?:the\s+)?(?:web|online))?|look\s+it\s+up)\s*[.!?]*$"
+    r"(?i)\s*\b(?:please\s+)?(?:"
+    r"search(?:\s+(?:(?:in|on|through)\s+)?(?:the\s+)?(?:web|internet|online))?|"
+    r"look\s+it\s+up|google\s+it|(?:on|in)\s+(?:the\s+)?(?:web|internet|online)|"
+    r"for\s+me|please"
+    r")\s*[.!?]*$"
 )
 SEARCH_ONLINE_SUFFIX = re.compile(
-    r"(?i)\s*\b(?:on\s+the\s+web|on\s+the\s+internet|online|for\s+me)\s*[.!?]*$"
+    r"(?i)\s*\b(?:on\s+the\s+web|on\s+the\s+internet|in\s+online|online|for\s+me)\s*[.!?]*$"
 )
 
 TIMEZONES = [
@@ -193,6 +219,10 @@ def clean_search_query(text: str) -> str:
     q = SEARCH_TRAILING.sub("", q).strip()
     q = SEARCH_ONLINE_SUFFIX.sub("", q).strip()
     q = q.strip().strip("\"'").rstrip("?.!, ").strip()
+    q = re.sub(r"(?i)\b(?:biggest|largest)\s+(richest|wealthiest)\b", r"\1", q)
+    q = re.sub(r"(?i)\b(richest|wealthiest)\s+(?:biggest|largest)\b", r"\1", q)
+    q = re.sub(r"(?i)\bchemobile\b", "mobile", q)
+    q = re.sub(r"(?i)\b(released|launched)\s+on\s+(20\d\d)\b", r"\1 in \2", q)
     q = re.sub(r"\s+", " ", q)
     if not q:
         q = re.sub(r"\s+", " ", text).strip().rstrip("?.!, ")
@@ -314,6 +344,8 @@ def extract_weather_location(text: str) -> str:
 
 
 def _weather_only_query(text: str) -> bool:
+    if not WEATHER_INTENT.search(text):
+        return False
     query = clean_search_query(text).lower()
     loc = extract_weather_location(text).lower()
     if loc:
@@ -336,9 +368,16 @@ def _needs_web_search(text: str) -> bool:
             continue
         if _is_capability_or_meta(clause):
             continue
-        if _has_explicit_search(clause) or FRESH_SEARCH.search(clause):
+        if _has_explicit_search(clause) or FRESH_SEARCH.search(clause) or FACT_LOOKUP.search(clause):
             return True
     return False
+
+
+_EMPTY_QUERY_WORDS = {
+    "search", "search the web", "search web", "search online", "search internet",
+    "search in online", "search on online", "look up", "look it up", "google",
+    "web", "online", "internet", "please", "for me",
+}
 
 
 def search_query_source(text: str) -> str:
@@ -350,9 +389,9 @@ def search_query_source(text: str) -> str:
                 continue
             if _is_capability_or_meta(clause):
                 continue
-            if _has_explicit_search(clause) or FRESH_SEARCH.search(clause):
+            if _has_explicit_search(clause) or FRESH_SEARCH.search(clause) or FACT_LOOKUP.search(clause):
                 q = clean_search_query(clause)
-                if q and q.lower() not in ("search the web", "search online", "web", "search"):
+                if q and q.lower() not in _EMPTY_QUERY_WORDS:
                     return clause
         return None
 
@@ -454,3 +493,157 @@ def plan_tool_calls(message: str) -> list[tuple[str, dict[str, Any]]]:
             seen.add(key)
             unique.append((name, args))
     return unique[:4]
+
+# ----------------------------------------------------------------- interaction
+_REQUESTS_PYTHON = re.compile(
+    r"(?ix)\b(?:"
+    r"(?:run|execute|debug|test|write|create|make|show|give|fix|complete|edit|"
+    r"generate|print|implement)\b[^.!?]{0,80}\bpython\b|"
+    r"\bpython\b[^.!?]{0,80}\b(?:code|script|program|function|snippet|"
+    r"solution|repl|shell|output)\b|"
+    r"(?:run|execute|test|debug)\s+(?:this\s+|the\s+|following\s+)?"
+    r"(?:python\s+)?(?:code|script|program|snippet)\b|"
+    r"^\s*(?:python|py)\s*[:\n]"
+    r")"
+)
+_MATH_INTENT_WORD = re.compile(
+    r"(?ix)\b(?:calculate|compute|evaluate|solve|multiply|divide|add|subtract|"
+    r"sum|average|percent(?:age)?|square\s+root|squared|cubed|times|plus|minus|"
+    r"to\s+the\s+power|how\s+much\s+is)\b"
+)
+_QUESTION_START = re.compile(
+    r"(?is)^\s*(?:please\s+|kindly\s+)?(?:(?:can|could|would|will)\s+you\s+)?"
+    r"(?:who|what|which|when|where|why|how|is|are|was|were|do|does|did|"
+    r"will|should|tell\s+me\s+(?:about|who|what|which|when|where|why|how)|"
+    r"find\s+out|look\s+up|search|google)\b"
+)
+_SOCIAL_OR_PERSONAL = re.compile(
+    r"(?is)^\s*(?:hi|hello|hey|good\s+(?:morning|evening|afternoon)|"
+    r"how\s+are\s+you|how(?:'s|\s+is)\s+it\s+going|what(?:'s|\s+is)\s+up|"
+    r"thanks?(?:\s+you)?|bye|goodbye|i\s+(?:have|like|love|feel|am|'m|want|need)|"
+    r"my\s+|we\s+|let(?:'s|\s+us)|please\s+(?:write|make|give|show)|"
+    r"write\s+(?:me\s+)?(?:a|an|the)\b|tell\s+me\s+a\s+joke|"
+    r"what\s+should\s+i\b|what\s+can\s+i\b|how\s+(?:do|can|should)\s+i\b)"
+)
+_IDENTITY_OR_KNOWN = re.compile(
+    r"(?ix)^\s*(?:who|what)\s+(?:are|is)\s+you\b|"
+    r"\b(?:who\s+(?:created|made|trained|owns?|built)|your\s+(?:name|creator|owner)|"
+    r"who\s+is\s+ilhan|who\s+is\s+(?:muhammed|muhammad)\s+salih|"
+    r"jacinto|diakos|jdc\s+community\s+clinic|do\s+you\s+know\s+ilhan)\b"
+)
+_HOWTO_OR_OPINION = re.compile(
+    r"(?is)^\s*(?:how\s+(?:do|can|could|should|would)\s+(?:i|you|we)\b|"
+    r"what\s+(?:should|would|could|can)\s+(?:i|you|we)\b|"
+    r"write\s+|translate\s+|summari[sz]e\s+|fix\s+this\s+|explain\s+|"
+    r"give\s+me\s+(?:a|an|some|three|two|tips)\b|tell\s+me\s+a\s+joke\b)"
+)
+_UNCERTAIN_ANSWER = re.compile(
+    r"(?ix)\b(?:i\s*(?:'m|am)?\s*not\s+sure|i\s+do\s+not\s+know|"
+    r"i\s+don'?t\s+know|i\s+(?:can'?t|cannot|couldn'?t|could\s+not)\s+"
+    r"(?:find|answer|say|verify|confirm|tell)|not\s+certain|uncertain|unknown|"
+    r"no\s+(?:reliable\s+)?(?:information|results)|"
+    r"i\s+have\s+no\s+(?:information|idea)|i\s+lack\s+(?:information|knowledge)|"
+    r"i\s+don'?t\s+have\s+(?:enough\s+)?(?:information|knowledge)|"
+    r"(?:i\s+think|probably|possibly|i\s+believe))\b"
+)
+_WEB_LOOKUP_START = re.compile(
+    r"(?is)^\s*(?:please\s+|kindly\s+)?(?:(?:can|could|would|will)\s+you\s+)?"
+    r"(?:who|what|which|when|where|tell\s+me\s+(?:about|who|what|which|when|where)|"
+    r"find\s+out|look\s+up|search|google)\b"
+)
+
+
+def _requests_python(text: str) -> bool:
+    return bool(_REQUESTS_PYTHON.search(text))
+
+
+def _has_math_intent(text: str) -> bool:
+    if not re.search(r"\d", text):
+        return False
+    if re.search(r"\d\s*[+\-*/^%×÷=]|[+\-*/^%×÷=]\s*\d", text):
+        return True
+    return bool(_MATH_INTENT_WORD.search(text))
+
+
+def _is_web_lookup_question(text: str) -> bool:
+    if _is_capability_or_meta(text) or is_html_generation_request(text):
+        return False
+    if _IDENTITY_OR_KNOWN.search(text) or _HOWTO_OR_OPINION.match(text):
+        return False
+    if _SOCIAL_OR_PERSONAL.match(text):
+        return False
+    if not _QUESTION_START.search(text):
+        return False
+    # Facts/time/weather/memory/math have their own deterministic routes.
+    if DATETIME_INTENT.search(text) or WEATHER_INTENT.search(text):
+        return False
+    if RECALL_INTENT.search(text) or FORGET_INTENT.match(text) or REMEMBER_INTENT.match(text):
+        return False
+    if _extract_math_any(text) or _requests_python(text):
+        return False
+    return True
+
+
+def is_tool_call_justified(
+    message: str,
+    name: str,
+    arguments: dict[str, Any] | None = None,
+) -> bool:
+    """Guard model-initiated calls so casual chat never triggers tools."""
+    text = str(message or "").strip()
+    if not text:
+        return False
+    tool = normalize_tool_name(name)
+    args = arguments if isinstance(arguments, dict) else {}
+    if _is_capability_or_meta(text) or is_html_generation_request(text):
+        return False
+    planned = {call_name for call_name, _ in plan_tool_calls(text)}
+
+    if tool == "python":
+        code = args.get("code") or args.get("input") or ""
+        return _requests_python(text) and bool(str(code).strip())
+    if tool == "calculator":
+        expr = args.get("expression") or args.get("expr") or args.get("input") or ""
+        return ("calculator" in planned or _has_math_intent(text)) and bool(str(expr).strip())
+    if tool == "web_search":
+        query = args.get("query") or args.get("q") or args.get("input") or ""
+        if not str(query).strip():
+            return False
+        if "web_search" in planned:
+            return True
+        if planned:
+            return False
+        return _is_web_lookup_question(text)
+    if tool == "get_datetime":
+        return "get_datetime" in planned
+    if tool == "weather":
+        return "weather" in planned
+    if tool == "remember":
+        return "remember" in planned
+    if tool == "recall":
+        return "recall" in planned
+    if tool == "forget":
+        return "forget" in planned
+    if tool == "fetch_url":
+        url = str(args.get("url") or args.get("link") or args.get("input") or "").strip()
+        return "fetch_url" in planned and bool(URL_RE.search(text)) and bool(url)
+    return False
+
+
+def should_search_after_answer(message: str, answer: str) -> bool:
+    """True when an answer admits uncertainty on a factual question."""
+    text = str(message or "").strip()
+    reply = str(answer or "").strip()
+    if not text or not reply:
+        return False
+    if _is_capability_or_meta(text) or is_html_generation_request(text):
+        return False
+    if _IDENTITY_OR_KNOWN.search(text) or _SOCIAL_OR_PERSONAL.match(text):
+        return False
+    if _HOWTO_OR_OPINION.match(text):
+        return False
+    if not _is_web_lookup_question(text) and not (
+        _WEB_LOOKUP_START.search(text) and ("?" in text or _QUESTION_START.search(text))
+    ):
+        return False
+    return bool(_UNCERTAIN_ANSWER.search(reply))
