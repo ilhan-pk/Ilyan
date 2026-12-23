@@ -52,7 +52,7 @@ class IlyanAgent(
         // Web-app / HTML generation is a direct-output task, not a tool task.
         // It gets the full output budget and one repair pass when needed.
         if (HtmlQuality.isHtmlGenerationRequest(message)) {
-            return runHtmlGeneration(messages, settings, onUpdate)
+            return runHtmlGeneration(cleanHistory, message, settings, onUpdate)
         }
 
         val traces = ArrayList<ToolTrace>()
@@ -86,7 +86,9 @@ class IlyanAgent(
             messages.add(
                 ChatTurn(
                     "user",
-                    "OBSERVATION (${call.name}):\n$observed${AgentPrompt.OBSERVATION_SUFFIX}"
+                    "OBSERVATION (${call.name}):\n$observed" +
+                        if (planned.isNotEmpty()) AgentPrompt.ANSWER_NOW_SUFFIX
+                        else AgentPrompt.OBSERVATION_SUFFIX
                 )
             )
         }
@@ -106,6 +108,21 @@ class IlyanAgent(
 
             val call = AgentParser.parse(reply)
             if (call != null) {
+                if (planned.isNotEmpty()) {
+                    // The deterministic planner already ran the required tools.
+                    // Small models often echo example tool calls or repeat the
+                    // search; finalize from the real observations instead of
+                    // running extra slow tool/LLM rounds.
+                    val answer = finalizeAnswer(
+                        AgentParser.cleanFinalText(reply),
+                        successfulTools,
+                        traces
+                    )
+                    return RunResult(
+                        answer.ifBlank { "Sorry, I could not complete that request." },
+                        traces.toList()
+                    )
+                }
                 if (!AgentParser.isKnownTool(call.name)) {
                     // Never execute invented tools or show error-loop cards. Ask the
                     // model once to answer directly, then stop with a clean answer.
@@ -177,6 +194,17 @@ class IlyanAgent(
             }
 
             if (AgentParser.looksLikeToolCall(reply)) {
+                if (planned.isNotEmpty()) {
+                    val answer = finalizeAnswer(
+                        AgentParser.cleanFinalText(reply),
+                        successfulTools,
+                        traces
+                    )
+                    return RunResult(
+                        answer.ifBlank { "Sorry, I could not complete that request." },
+                        traces.toList()
+                    )
+                }
                 parseFailures++
                 traces.add(
                     ToolTrace(
@@ -222,62 +250,97 @@ class IlyanAgent(
 
     /** Generate a complete HTML document with a generous budget and one repair pass. */
     private suspend fun runHtmlGeneration(
-        messages: List<ChatTurn>,
+        history: List<ChatTurn>,
+        userMessage: String,
         settings: AppSettings,
         onUpdate: (String, List<ToolTrace>) -> Unit
     ): RunResult {
-        val context = ArrayList<ChatTurn>()
-        for ((index, turn) in messages.withIndex()) {
-            if (index == 0) {
-                context.add(
-                    ChatTurn(
-                        "system",
-                        turn.content + "\n\n" + AgentPrompt.HTML_RULES
-                    )
-                )
-            } else {
-                context.add(turn)
-            }
-        }
+        // Use a compact HTML-only system prompt (no long tool instructions) so
+        // the full output budget fits inside the 2048-token context window.
+        val recentHistory = history
+            .filterNot { it.role == "assistant" && HtmlQuality.isHtmlDocument(it.content) }
+            .takeLast(2)
+            .map { ChatTurn(it.role, it.content.take(400)) }
+        val system = AgentPrompt.HTML_SYSTEM
         val budget = max(settings.maxTokens, MAX_HTML_TOKENS)
-        var best = ""
-        for (attempt in 0..1) {
-            val reply = engine.generate(
-                messages = context,
-                settings = settings,
-                temperatureOverride = if (attempt == 0) 0.2f else 0f,
-                maxTokensOverride = budget,
-                onText = { text ->
-                    onUpdate(AgentParser.cleanFinalText(text), emptyList())
-                }
-            )
-            val cleaned = AgentParser.cleanFinalText(reply)
-            val html = (HtmlQuality.extractHtml(cleaned) ?: cleaned).trim()
-            best = html
-            val errors = if (html.isBlank()) {
-                listOf("no HTML document was returned")
-            } else {
-                HtmlQuality.validate(html)
+
+        val context = ArrayList<ChatTurn>()
+        context.add(ChatTurn("system", system))
+        context.addAll(recentHistory)
+        context.add(ChatTurn("user", userMessage.take(1000)))
+
+        val firstReply = engine.generate(
+            messages = context,
+            settings = settings,
+            temperatureOverride = 0.2f,
+            maxTokensOverride = budget,
+            onText = { text ->
+                // Stream the raw HTML while building; AgentParser's tool-cleanup
+                // regexes are not safe for HTML/CSS/JS (they can remove code
+                // containing TOOL: or JSON-looking objects).
+                onUpdate(text, emptyList())
             }
-            if (errors.isEmpty()) return RunResult(html, emptyList())
-            if (attempt == 0) {
-                context.add(ChatTurn("assistant", reply))
-                context.add(
-                    ChatTurn(
-                        "user",
-                        AgentPrompt.HTML_REPAIR_PREFIX +
-                            errors.joinToString("; ") +
-                            ". Return the complete corrected HTML document only.\n" +
-                            AgentPrompt.HTML_RULES
-                    )
-                )
-                onUpdate("", emptyList())
-            }
-        }
-        return RunResult(
-            best.ifBlank { "Sorry, I could not generate valid HTML. Please try again." },
-            emptyList()
         )
+        val firstClean = firstReply.trim()
+        val firstHtml = HtmlQuality.autoFix(HtmlQuality.extractHtml(firstClean) ?: firstClean)
+        val firstErrors = if (firstHtml.isBlank()) {
+            listOf("no HTML document was returned")
+        } else {
+            HtmlQuality.validate(firstHtml)
+        }
+        if (firstErrors.isEmpty()) return RunResult(firstHtml, emptyList())
+
+        // Keep the first page visible while repairing. Never clear the message
+        // to an empty streaming state (which looked like an endless "Thinking...").
+        var bestHtml = firstHtml
+        var bestErrors = firstErrors
+        // Replace any raw/fenced partial stream with the cleaned first page
+        // while keeping it visible during repair. Never clear to an empty
+        // streaming state (which looked like an endless "Thinking...").
+        if (firstHtml.isNotBlank()) {
+            onUpdate(firstHtml, emptyList())
+        }
+        val repairContext = ArrayList<ChatTurn>()
+        repairContext.add(ChatTurn("system", system))
+        repairContext.addAll(recentHistory)
+        repairContext.add(
+            ChatTurn(
+                "user",
+                "The previous attempt had these problems: " +
+                    firstErrors.joinToString("; ") +
+                    ". Write the corrected complete HTML page from scratch, compact, " +
+                    "with every CSS class defined, ending with </html>.\n\n" +
+                    "User request: " + userMessage.take(550)
+            )
+        )
+        try {
+            val secondReply = engine.generate(
+                messages = repairContext,
+                settings = settings,
+                temperatureOverride = 0f,
+                maxTokensOverride = budget,
+                // Suppress token streaming during the repair pass so the already
+                // generated page stays on screen until the corrected one is ready.
+                onText = { }
+            )
+            val secondClean = secondReply.trim()
+            val secondHtml = HtmlQuality.autoFix(HtmlQuality.extractHtml(secondClean) ?: secondClean)
+            if (secondHtml.isNotBlank()) {
+                val secondErrors = HtmlQuality.validate(secondHtml)
+                if (secondErrors.isEmpty() || secondErrors.size < bestErrors.size) {
+                    bestHtml = secondHtml
+                    bestErrors = secondErrors
+                }
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            // Keep the first HTML attempt if the repair pass fails.
+        }
+        if (bestErrors.isNotEmpty() && bestHtml.isBlank()) {
+            return RunResult("Sorry, I could not generate valid HTML. Please try again.", emptyList())
+        }
+        return RunResult(bestHtml, emptyList())
     }
 
     private fun truncateObservation(output: String): String =
@@ -349,7 +412,7 @@ class IlyanAgent(
 
     companion object {
         const val MAX_TOOL_ROUNDS = 4
-        const val MAX_HTML_TOKENS = 1024
+        const val MAX_HTML_TOKENS = 1280
 
         private val REFUSAL_PHRASES = listOf(
             "no live", "no internet", "no real-time", "no real time",

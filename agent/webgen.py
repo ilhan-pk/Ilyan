@@ -30,6 +30,10 @@ REPAIR_PREFIX = (
     "SYSTEM: The previous HTML document had problems: "
 )
 
+# Compact HTML-only system prompt (no long tool instructions) so a full page
+# plus the output tokens fit inside a small 2048-token context window.
+HTML_SYSTEM = "You are Ilyan, a helpful AI assistant. " + HTML_RULES
+
 _CREATE_VERB = re.compile(
     r"(?i)\b(?:build|create|make|design|develop|code|write|generate|craft|prototype|clone|draw)\b"
 )
@@ -110,6 +114,34 @@ def extract_html(text: str) -> str | None:
         if re.match(r"(?is)^<!doctype\s+html>", cand) or re.match(r"(?is)^<html\b", cand):
             return cand.strip()
     return None
+
+
+def auto_fix_html(text: str | None) -> str:
+    """Repair small, safe HTML omissions locally before validation.
+
+    Mirrors HtmlQuality.autoFix in the Android agent so a nearly complete page
+    does not always need a slow second model pass.
+    """
+    raw = str(text or "").strip()
+    if not raw:
+        return ""
+    html = (extract_html(raw) or raw).strip()
+    if not re.match(r"(?is)^\s*<!doctype\s+html>", html) and re.match(r"(?is)^\s*<html\b", html):
+        html = "<!DOCTYPE html>\n" + html
+    viewport = re.compile(r"""(?is)<meta[^>]+name=["']viewport["'][^>]*>""")
+    if not viewport.search(html):
+        meta = '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        head = re.search(r"(?is)<head\b[^>]*>", html)
+        if head:
+            html = html[: head.end()] + meta + html[head.end() :]
+        else:
+            root = re.search(r"(?is)<html\b[^>]*>", html)
+            if root:
+                html = html[: root.end()] + f"<head>{meta}</head>" + html[root.end() :]
+    trimmed = html.rstrip()
+    if not re.search(r"(?is)</html>\s*$", trimmed) and re.search(r"(?is)</body>\s*$", trimmed):
+        html = trimmed + "\n</html>"
+    return html.strip()
 
 
 def validate_html(html: str) -> list[str]:

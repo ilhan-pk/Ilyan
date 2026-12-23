@@ -53,6 +53,12 @@ object HtmlQuality {
     private val ID_ATTR = Regex("""\bid\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
     private val GET_BY_ID = Regex("""getElementById\(\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
     private val DOLLAR_BY_ID = Regex("\\$\\(\\s*[\"']([^\"']+)[\"']")
+    private val HEAD_OPEN = Regex("""<head\b[^>]*>""", RegexOption.IGNORE_CASE)
+    private val HTML_OPEN = Regex("""<html\b[^>]*>""", RegexOption.IGNORE_CASE)
+    private val HTML_AT_START = Regex("""^\s*<html\b""", RegexOption.IGNORE_CASE)
+    private val BODY_CLOSE = Regex("""</body>\s*$""", RegexOption.IGNORE_CASE)
+    private const val VIEWPORT_META =
+        """<meta name="viewport" content="width=device-width,initial-scale=1">"""
 
     private val CREATE_VERB = Regex(
         """\b(?:build|create|make|design|develop|code|write|generate|craft|prototype|clone|draw)\b""",
@@ -107,6 +113,36 @@ object HtmlQuality {
             }
         }
         return null
+    }
+
+    /**
+     * Fix small, safe omissions locally so a nearly complete page doesn't need a
+     * slow second model pass. Returns the original candidate when nothing changes.
+     */
+    fun autoFix(raw: String?): String {
+        var text = (extractHtml(raw) ?: raw ?: "").trim()
+        if (text.isEmpty()) return ""
+        if (!DOCTYPE.containsMatchIn(text) && HTML_AT_START.containsMatchIn(text)) {
+            text = "<!DOCTYPE html>\n$text"
+        }
+        if (!VIEWPORT.containsMatchIn(text)) {
+            val head = HEAD_OPEN.find(text)
+            if (head != null) {
+                val end = head.range.last + 1
+                text = text.substring(0, end) + VIEWPORT_META + text.substring(end)
+            } else {
+                val htmlOpen = HTML_OPEN.find(text)
+                if (htmlOpen != null) {
+                    val end = htmlOpen.range.last + 1
+                    text = text.substring(0, end) + "<head>$VIEWPORT_META</head>" + text.substring(end)
+                }
+            }
+        }
+        val trimmed = text.trim()
+        if (!CLOSING_HTML.containsMatchIn(trimmed) && BODY_CLOSE.containsMatchIn(trimmed)) {
+            text = "$trimmed\n</html>"
+        }
+        return text.trim()
     }
 
     fun validate(html: String?): List<String> {

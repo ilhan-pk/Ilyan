@@ -2,6 +2,8 @@ package com.ilyan.agent
 
 import android.app.Application
 import android.net.Uri
+import android.os.SystemClock
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
@@ -15,6 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+@Immutable
 data class UiState(
     val ready: Boolean = false,
     val models: List<ModelInfo> = emptyList(),
@@ -309,10 +312,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
         val settings = _ui.value.settings
         generationJob = viewModelScope.launch {
+            var lastPublish = 0L
+            var lastTraces: List<ToolTrace> = emptyList()
             try {
                 val result = agent.run(content, history, settings) { partial, traces ->
-                    updateAssistant(assistantId) {
-                        it.copy(content = partial, traces = traces, streaming = true)
+                    // Batch streaming updates so fast token loops don't force a
+                    // full list copy + Compose recomposition for every token.
+                    val now = SystemClock.uptimeMillis()
+                    if (traces != lastTraces || partial.isBlank() ||
+                        now - lastPublish >= STREAM_UPDATE_INTERVAL_MS
+                    ) {
+                        lastPublish = now
+                        lastTraces = traces
+                        updateAssistant(assistantId) {
+                            it.copy(content = partial, traces = traces, streaming = true)
+                        }
                     }
                 }
                 updateAssistant(assistantId) {
@@ -391,5 +405,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         generationJob?.cancel()
         engine.cancel()
         cleanupScope.launch { engine.unload() }
+    }
+
+    companion object {
+        private const val STREAM_UPDATE_INTERVAL_MS = 80L
     }
 }

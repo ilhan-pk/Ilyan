@@ -3,6 +3,22 @@
 
     <!-- Only needed by the optional web_search tool. The model runs fully offline. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Hands-free voice mode uses the microphone for speech recognition. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+
+    <!-- Android 11+ package visibility for speech recognition and TTS engines. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
 
     <application
         android:name=".IlyanApplication"

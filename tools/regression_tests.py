@@ -350,7 +350,8 @@ try:
     from agent.core import _finalize_answer, _is_generic_answer, IlyanAgent
     from agent.tools import is_known_tool, TOOL_NAMES
     from agent.webgen import (
-        HTML_RULES, extract_html, is_html_generation_request, validate_html,
+        HTML_RULES, HTML_SYSTEM, auto_fix_html, extract_html,
+        is_html_generation_request, validate_html,
     )
 
     # Capability/meta questions and web-app generation must never trigger a tool.
@@ -401,19 +402,47 @@ try:
     check(validate_html(good_html) == [], f"valid HTML reported errors: {validate_html(good_html)!r}")
     check(extract_html("Here you go:\n```html\n" + good_html + "\n```\nDone.") == good_html,
           "extract_html failed on fenced HTML document")
+    fixed_html = auto_fix_html("<html><head><title>Hi</title></head><body><p>Hi</p></body>")
+    check(fixed_html.startswith("<!DOCTYPE html>") and "viewport" in fixed_html
+          and fixed_html.endswith("</html>") and validate_html(fixed_html) == [],
+          f"HTML auto-fix did not repair minor omissions: {fixed_html[:120]!r}")
 
-    # HTML generation uses a generous budget and one repair pass.
+    # HTML generation uses a compact system prompt, a generous budget and one repair pass.
     html_calls = []
+    html_systems = []
     html_replies = iter(["<html><body>broken", good_html])
     def fake_html_chat(messages, **kwargs):
         html_calls.append(kwargs)
+        html_systems.append(str(messages[0].get("content") or ""))
         return next(html_replies)
     html_agent = IlyanAgent(fake_html_chat)
     html_answer, html_trace = html_agent.run("Build a phone design in HTML.")
     check(html_answer == good_html and html_trace == [],
           f"HTML generation/repair returned wrong result: {html_answer[:80]!r}")
-    check(len(html_calls) == 2 and html_calls[0].get("max_tokens", 0) >= 1024,
-          f"HTML generation should use >=1024 tokens and one repair pass: {html_calls!r}")
+    check(len(html_calls) == 2 and html_calls[0].get("max_tokens", 0) >= 1280,
+          f"HTML generation should use >=1280 tokens and one repair pass: {html_calls!r}")
+    check(all(0 < len(s) < 1500 for s in html_systems) and len(HTML_SYSTEM) < 1500,
+          f"HTML generation should use the compact HTML system prompt: {[len(s) for s in html_systems]!r}")
+
+    # Tool-markup cleanup must not corrupt page text/JS containing TOOL: or JSON-like objects.
+    toolish_html = good_html.replace("Hi</div>", "TOOL: {\"name\": \"x\", \"arguments\": {}} Hi</div>")
+    toolish_answer, toolish_trace = IlyanAgent(
+        lambda messages, **kwargs: toolish_html
+    ).run("Build a phone design in HTML.")
+    check(toolish_answer == toolish_html and toolish_trace == [],
+          f"HTML generation corrupted page text during tool cleanup: {toolish_answer[:120]!r}")
+
+    # Trimming an over-long system prompt must terminate and leave a valid turn.
+    from agent.core import LlamaChat
+    fake_llama = object.__new__(LlamaChat)
+    fake_llama.n_ctx = 2048
+    fitted = fake_llama._fit_messages(
+        [{"role": "system", "content": "S" * 5000}, {"role": "user", "content": "U" * 3000}],
+        512,
+    )
+    check(fitted and fitted[0]["role"] == "system"
+          and len(fitted[-1]["content"]) < 3000,
+          "over-long prompt trimming did not shrink the user turn safely")
 
     # Invented tools must never be executed and never loop error cards.
     unknown_calls = []
@@ -449,12 +478,22 @@ for filename, needles in {
                        "fetch_url", "weather", "remember", "recall", "forget",
                        "KNOWN_TOOLS", "isKnownTool"],
     "IlyanAgent.kt": ["AgentPlanner.plan", "cleanFinalText", "finalizeAnswer", "memoryPath",
-                      "isKnownTool", "unknownToolReply", "HTML_RULES", "isGenericAnswer"],
+                      "isKnownTool", "unknownToolReply", "HTML_SYSTEM", "autoFix",
+                      "onUpdate(firstHtml", "onUpdate(text, emptyList())", "MAX_HTML_TOKENS = 1280",
+                      "isGenericAnswer"],
     "Tools.kt": ["fetchUrl", "getWeather", "remember", "recall", "forget", "memoryPath",
                  "PythonBridge.run"],
     "AgentPrompt.kt": ["weather", "fetch_url", "remember", "recall", "forget",
-                       "HTML_RULES", "unknownToolReply"],
-    "HtmlQuality.kt": ["isHtmlGenerationRequest", "isHtmlDocument", "validate", "extractHtml"],
+                       "HTML_RULES", "HTML_SYSTEM", "unknownToolReply"],
+    "HtmlQuality.kt": ["isHtmlGenerationRequest", "isHtmlDocument", "validate", "extractHtml",
+                       "autoFix"],
+    "LlamaEngine.kt": ["withCachePrompt(true)", "withSlotId(0)", "STREAM_EMIT_INTERVAL_NS",
+                       "TRUNCATION_MARKER", "fitMessages", "defaultThreads"],
+    "MainViewModel.kt": ["@Immutable", "data class UiState", "STREAM_UPDATE_INTERVAL_MS",
+                         "SystemClock.uptimeMillis", "updateAssistant", "freeBytes",
+                         "cancelImport", "importJob"],
+    "ChatModels.kt": ["@Immutable", "data class ChatMessage", "data class ToolTrace",
+                      "data class AppSettings"],
     "PythonBridge.kt": ["run_code", "chaquo"],
     "IlyanApplication.kt": ["class IlyanApplication", "instance"],
 }.items():
@@ -476,13 +515,22 @@ for path, needles in {
     "android/app/build.gradle.kts": ['id("com.chaquo.python")', 'version = "3.12"',
                                      'buildPython("python3")', "arm64-v8a", "x86_64"],
     "android/build.gradle.kts": ['id("com.chaquo.python") version "17.2.0"'],
-    "android/app/src/main/AndroidManifest.xml": ['android:name=".IlyanApplication"'],
+    "android/app/src/main/AndroidManifest.xml": [
+        'android:name=".IlyanApplication"', 'android.permission.RECORD_AUDIO',
+        "android.speech.RecognitionService", "android.intent.action.TTS_SERVICE",
+    ],
     "android/app/src/main/java/com/ilyan/agent/ui/IlyanApp.kt": [
         "HtmlQuality", "HtmlPreviewView", "AssistantContent", "CopyButton", "onCancelImport",
-        "splitContentBlocks", "WebView",
+        "splitContentBlocks", "WebView", "VoiceModeDialog", "HtmlBuildingCard",
+        "isHtmlStreamingContent", "remember(message.content)",
+    ],
+    "android/app/src/main/java/com/ilyan/agent/ui/VoiceMode.kt": [
+        "SpeechRecognizer", "TextToSpeech", "RECORD_AUDIO", "EXTRA_PREFER_OFFLINE",
+        "VoiceModeDialog", "UtteranceProgressListener", "createOnDeviceSpeechRecognizer",
+        "forSpeech",
     ],
     "android/app/src/main/java/com/ilyan/agent/MainViewModel.kt": [
-        "freeBytes", "cancelImport", "importJob",
+        "freeBytes", "cancelImport", "importJob", "STREAM_UPDATE_INTERVAL_MS",
     ],
 }.items():
     check(os.path.exists(path), f"missing Android wiring file: {path}")

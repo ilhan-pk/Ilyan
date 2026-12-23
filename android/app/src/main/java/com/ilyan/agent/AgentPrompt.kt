@@ -59,6 +59,12 @@ object AgentPrompt {
 
     const val HTML_REPAIR_PREFIX = "SYSTEM: The previous HTML document had problems: "
 
+    val HTML_SYSTEM: String =
+        "You are Ilyan, a helpful AI assistant. $HTML_RULES"
+
+    const val ANSWER_NOW_SUFFIX: String =
+        "\n\nAnswer the user's question now using the observation above. Do not call any tool."
+
     fun unknownToolReply(name: String): String =
         "SYSTEM: The tool \"$name\" does not exist. Use only these tools: calculator, python, " +
             "get_datetime, web_search, fetch_url, weather, remember, recall, forget — or answer " +

@@ -21,7 +21,9 @@ from .tools import (
 )
 from .webgen import (
     HTML_RULES,
+    HTML_SYSTEM,
     REPAIR_PREFIX,
+    auto_fix_html,
     extract_html,
     is_html_generation_request,
     validate_html,
@@ -76,10 +78,17 @@ class LlamaChat:
     def _fit_messages(
         self, messages: list[dict[str, str]], max_tokens: int
     ) -> list[dict[str, str]]:
-        """Drop oldest non-system messages (and shrink huge ones) to fit n_ctx."""
+        """Drop oldest non-system messages (and shrink huge ones) to fit n_ctx.
+
+        Truncation keeps both the start and the end of a long turn and always
+        makes strict progress, so an over-long system prompt can never cause
+        the trimming loop to spin forever.
+        """
         msgs = [dict(m) for m in messages]
-        # ~2.5 chars/token is conservative for code/markdown-heavy answers.
-        budget = max(1200, int(max(256, self.n_ctx - max_tokens) * 2.5))
+        chars_per_token = 2.3
+        marker = "\n...[truncated]"
+        min_keep = 200
+        budget = max(512, int(max(192, self.n_ctx - max_tokens - 32) * chars_per_token))
 
         def total_chars() -> int:
             return len(format_chatml(msgs))
@@ -92,7 +101,7 @@ class LlamaChat:
                 break
             msgs.pop(drop_idx)
 
-        # If the remaining single turn is still too big, trim its content.
+        # If the remaining turn is still too big, trim its content.
         while total_chars() > budget:
             candidates = [
                 (len(str(m.get("content") or "")), i)
@@ -102,10 +111,18 @@ class LlamaChat:
             if not candidates:
                 break
             length, idx = max(candidates)
-            if length <= 200:
+            if length <= min_keep + len(marker):
                 break
             content = str(msgs[idx].get("content") or "")
-            msgs[idx]["content"] = content[: max(200, length // 2)] + "\n...[truncated]"
+            target = max(min_keep, length // 2)
+            if target >= length:
+                break
+            head = (target * 2) // 3
+            tail = target - head
+            truncated = content[:head] + marker + (content[-tail:] if tail > 0 else "")
+            if len(truncated) >= length:
+                break
+            msgs[idx]["content"] = truncated
         return msgs
 
     def __call__(
@@ -118,6 +135,13 @@ class LlamaChat:
         repeat_penalty: float = 1.1,
         stop: list[str] | None = None,
     ) -> str:
+        system_chars = sum(
+            len(str(m.get("content") or ""))
+            for m in messages
+            if m.get("role") == "system"
+        )
+        reserve = int((system_chars + 1) / 2.3) + 160
+        max_tokens = min(int(max_tokens), max(128, min(1536, self.n_ctx - reserve)))
         msgs = self._fit_messages(messages, max_tokens)
         prompt = format_chatml(msgs)
         out = self.llm(
@@ -282,36 +306,58 @@ class IlyanAgent:
 
     def _run_html_generation(self, messages: list[dict[str, str]]) -> str:
         """Generate, validate and (if needed) repair a complete HTML document."""
-        ctx = [dict(m) for m in messages]
-        ctx[0]["content"] = str(ctx[0].get("content") or "") + "\n\n" + HTML_RULES
-        max_tokens = max(self.max_tokens, 1024)
-        last = ""
-        for attempt in range(2):
-            reply = self._complete(
-                ctx,
-                temperature=0.2 if attempt == 0 else 0.0,
-                max_tokens=max_tokens,
-            )
-            cleaned = strip_tool_markup(reply)
-            html = extract_html(cleaned) or cleaned
-            errors = validate_html(html) if html.strip() else ["no HTML document was returned"]
-            last = html
-            if not errors:
-                return html.strip()
-            if attempt == 0:
-                ctx.append({"role": "assistant", "content": reply})
-                ctx.append(
-                    {
-                        "role": "user",
-                        "content": (
-                            REPAIR_PREFIX
-                            + "; ".join(errors)
-                            + ". Return the complete corrected HTML document only.\n"
-                            + HTML_RULES
-                        ),
-                    }
-                )
-        return last.strip() or "Sorry, I could not generate valid HTML. Please try again."
+        user_message = str(messages[-1].get("content") or "") if messages else ""
+        recent: list[dict[str, str]] = []
+        for item in messages[:-1]:
+            role = item.get("role")
+            content = str(item.get("content") or "").strip()
+            if role not in ("user", "assistant") or not content:
+                continue
+            if role == "assistant" and extract_html(content):
+                continue
+            recent.append({"role": role, "content": content[:400]})
+        recent = recent[-2:]
+        max_tokens = max(self.max_tokens, 1280)
+        base = [{"role": "system", "content": HTML_SYSTEM}] + recent
+
+        first_ctx = base + [{"role": "user", "content": user_message[:1000]}]
+        first_reply = self._complete(first_ctx, temperature=0.2, max_tokens=max_tokens)
+        # Do not run tool-markup cleanup on HTML output: regexes intended for
+        # tool calls can corrupt page text or JavaScript objects.
+        first_clean = str(first_reply or "").strip()
+        first_html = auto_fix_html(extract_html(first_clean) or first_clean)
+        first_errors = (
+            validate_html(first_html) if first_html.strip() else ["no HTML document was returned"]
+        )
+        if not first_errors:
+            return first_html
+
+        best_html, best_errors = first_html, first_errors
+        repair_ctx = base + [
+            {
+                "role": "user",
+                "content": (
+                    "The previous attempt had these problems: "
+                    + "; ".join(first_errors)
+                    + ". Write the corrected complete HTML page from scratch, compact, "
+                    + "with every CSS class defined, ending with </html>.\n\n"
+                    + "User request: "
+                    + user_message[:550]
+                ),
+            }
+        ]
+        try:
+            second_reply = self._complete(repair_ctx, temperature=0.0, max_tokens=max_tokens)
+            second_clean = str(second_reply or "").strip()
+            second_html = auto_fix_html(extract_html(second_clean) or second_clean)
+            if second_html.strip():
+                second_errors = validate_html(second_html)
+                if not second_errors or len(second_errors) < len(best_errors):
+                    best_html, best_errors = second_html, second_errors
+        except Exception:
+            # Keep the first attempt if the repair pass fails.
+            pass
+        return best_html.strip() or "Sorry, I could not generate valid HTML. Please try again."
 
     def run(
         self, user_message: str, history: list[dict[str, Any]] | None = None

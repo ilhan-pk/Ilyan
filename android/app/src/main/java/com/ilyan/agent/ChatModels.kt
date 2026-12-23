@@ -1,9 +1,12 @@
 package com.ilyan.agent
 
+import androidx.compose.runtime.Immutable
+
 /** A single user/assistant chat turn (internal prompt format). */
 data class ChatTurn(val role: String, val content: String)
 
 /** One tool call plus its observation, shown under an assistant message. */
+@Immutable
 data class ToolTrace(
     val name: String,
     val argumentsJson: String,
@@ -12,6 +15,7 @@ data class ToolTrace(
     val isParseError: Boolean = false
 )
 
+@Immutable
 data class ChatMessage(
     val id: String,
     val role: String,
@@ -20,6 +24,7 @@ data class ChatMessage(
     val streaming: Boolean = false
 )
 
+@Immutable
 data class ChatSession(
     val id: String,
     val title: String,
@@ -28,6 +33,7 @@ data class ChatSession(
     val messages: List<ChatMessage>
 )
 
+@Immutable
 data class ModelInfo(
     val path: String,
     val name: String,
@@ -37,6 +43,7 @@ data class ModelInfo(
     val contextLength: Int? = null
 )
 
+@Immutable
 data class AppSettings(
     val agentEnabled: Boolean = true,
     val webSearchEnabled: Boolean = true,

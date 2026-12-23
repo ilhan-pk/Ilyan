@@ -49,6 +49,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stop
@@ -211,6 +212,7 @@ private fun OnboardingScreen(
                 FeatureRow("1 · Enroll a model", "Choose a .gguf file. Ilyan checks the GGUF header and copies it into private app storage.")
                 FeatureRow("2 · Load once", "The model loads on-device and is remembered for your next launch.")
                 FeatureRow("3 · Chat offline", "Nine tools work inside the app: calculator, Python, date/time, weather, search, page reader and memory.")
+                FeatureRow("Voice mode", "Tap the mic for a Gemini Live-style hands-free chat with spoken replies.")
                 FeatureRow("Normal LLM too", "The same GGUF file remains a general chat model for any other app.")
             }
         }
@@ -539,14 +541,31 @@ private fun ChatScreen(
     onStop: () -> Unit
 ) {
     var input by rememberSaveable { mutableStateOf("") }
+    var showVoice by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val focusManager = LocalFocusManager.current
     val lastMessage = state.messages.lastOrNull()
     val lastLength = lastMessage?.content?.length ?: 0
     val lastTraceCount = lastMessage?.traces?.size ?: 0
+    val lastScrollAt = remember { longArrayOf(0L) }
 
-    LaunchedEffect(state.messages.size, lastLength, lastTraceCount) {
+    LaunchedEffect(state.messages.size) {
         if (state.messages.isNotEmpty()) {
+            listState.scrollToItem(state.messages.size)
+        }
+    }
+
+    // Follow streaming text at a bounded rate and only while the user is at the
+    // bottom, so token updates don't trigger scroll/layout work on every token.
+    LaunchedEffect(lastLength, lastTraceCount, lastMessage?.streaming) {
+        if (state.messages.isEmpty()) return@LaunchedEffect
+        val streaming = lastMessage?.streaming == true
+        val now = System.currentTimeMillis()
+        if (streaming && now - lastScrollAt[0] < 120L) return@LaunchedEffect
+        lastScrollAt[0] = now
+        val lastIndex = state.messages.lastIndex
+        val visibleLast = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
+        if (visibleLast < 0 || visibleLast >= lastIndex - 1) {
             listState.scrollToItem(state.messages.size)
         }
     }
@@ -646,6 +665,27 @@ private fun ChatScreen(
                     shape = RoundedCornerShape(24.dp)
                 )
                 Spacer(Modifier.width(8.dp))
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    IconButton(
+                        onClick = { showVoice = true },
+                        enabled = !state.generating && state.activeModel != null
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Mic,
+                            contentDescription = "Voice mode",
+                            tint = if (!state.generating && state.activeModel != null) {
+                                MaterialTheme.colorScheme.onBackground
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                            }
+                        )
+                    }
+                }
+                Spacer(Modifier.width(6.dp))
                 val canSend = input.isNotBlank() && !state.generating
                 val active = canSend || state.generating
                 Surface(
@@ -675,6 +715,15 @@ private fun ChatScreen(
                 }
             }
         }
+    }
+
+    if (showVoice) {
+        VoiceModeDialog(
+            state = state,
+            onSend = onSend,
+            onStop = onStop,
+            onDismiss = { showVoice = false }
+        )
     }
 }
 
@@ -796,11 +845,19 @@ private fun MessageItem(message: ChatMessage) {
                 }
             } else if (message.streaming) {
                 Spacer(Modifier.height(6.dp))
-                Text(
-                    "Thinking...",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(14.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        "Thinking\u2026",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
@@ -812,6 +869,10 @@ private sealed interface ContentBlock {
 }
 
 private fun splitContentBlocks(content: String): List<ContentBlock> {
+    if (!content.contains("```")) {
+        val trimmed = content.trim()
+        return if (trimmed.isEmpty()) emptyList() else listOf(ContentBlock.Prose(trimmed))
+    }
     val blocks = ArrayList<ContentBlock>()
     val prose = StringBuilder()
     val code = StringBuilder()
@@ -893,12 +954,16 @@ private fun CopyButton(
 
 @Composable
 private fun AssistantContent(message: ChatMessage) {
+    if (message.streaming && isHtmlStreamingContent(message.content)) {
+        HtmlBuildingCard(message.content)
+        return
+    }
     val html = HtmlQuality.isHtmlDocument(message.content)
-    if (html && !message.streaming) {
+    if (html) {
         HtmlDocumentCard(message)
         return
     }
-    val blocks = splitContentBlocks(message.content)
+    val blocks = remember(message.content) { splitContentBlocks(message.content) }
     if (blocks.isEmpty()) {
         SelectionContainer {
             Text(
@@ -920,6 +985,57 @@ private fun AssistantContent(message: ChatMessage) {
                     )
                 }
                 is ContentBlock.Code -> CodeBlockView(block.lang, block.code)
+            }
+        }
+    }
+}
+
+private fun isHtmlStreamingContent(content: String): Boolean {
+    val trimmed = content.trimStart()
+    if (trimmed.isEmpty()) return false
+    if (HtmlQuality.isHtmlDocument(trimmed)) return true
+    if (trimmed.startsWith("```")) {
+        val body = trimmed.removePrefix("```").trimStart()
+        return body.startsWith("html", ignoreCase = true) ||
+            body.startsWith("<", ignoreCase = true)
+    }
+    val head = trimmed.take(160)
+    return head.contains("<!doctype html", ignoreCase = true) ||
+        head.contains("<html", ignoreCase = true)
+}
+
+@Composable
+private fun HtmlBuildingCard(content: String) {
+    val complete = content.trimEnd().endsWith("</html>", ignoreCase = true)
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(20.dp),
+                strokeWidth = 2.dp,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    if (complete) "Checking HTML page\u2026" else "Building HTML page\u2026",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    "${content.length} characters written \u00b7 preview appears when done",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

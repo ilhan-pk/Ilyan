@@ -107,7 +107,14 @@ class LlamaEngine {
         withContext(Dispatchers.IO) {
             val current = model ?: throw IllegalStateException("No model is loaded.")
             val contextSize = loadedContextSize
-            val maxTokens = (maxTokensOverride ?: settings.maxTokens).coerceIn(32, 1024)
+            val requestedMax = (maxTokensOverride ?: settings.maxTokens).coerceIn(32, 1536)
+            // Keep room for the system prompt and ChatML markers inside n_ctx.
+            // Long agent prompt -> smaller output cap; short HTML prompt -> full budget.
+            val systemChars = messages.filter { it.role == "system" }.sumOf { it.content.length }
+            val reserveTokens = ((systemChars + 1) / 2.3).toInt() + 160
+            val maxTokens = requestedMax.coerceAtMost(
+                (contextSize - reserveTokens).coerceIn(128, 1536)
+            )
             val fitted = fitMessages(messages, contextSize, maxTokens)
             val prompt = formatChatML(fitted)
             val params = InferenceParameters.of(prompt)
@@ -118,16 +125,28 @@ class LlamaEngine {
                 .withRepeatPenalty(1.1f)
                 .withRepeatLastN(64)
                 .withStopStrings("<|im_end|>", "<|endoftext|>")
+                // Reuse the KV cache for the shared system/history prefix between
+                // agent steps, follow-up turns and HTML repair attempts. This
+                // avoids re-processing the whole prompt on every request.
+                .withCachePrompt(true)
+                .withSlotId(0)
 
             val buffer = StringBuilder()
             val iterable = current.generate(params)
+            var lastEmitNs = 0L
             try {
                 activeIterable = iterable
                 for (output in iterable) {
                     val piece = output.text
                     if (!piece.isNullOrEmpty()) {
                         buffer.append(piece)
-                        onText(buffer.toString())
+                        // Throttle engine -> UI callbacks too; the ViewModel
+                        // also batches Compose updates.
+                        val nowNs = System.nanoTime()
+                        if (nowNs - lastEmitNs >= STREAM_EMIT_INTERVAL_NS) {
+                            lastEmitNs = nowNs
+                            onText(buffer.toString())
+                        }
                     }
                 }
             } finally {
@@ -142,6 +161,10 @@ class LlamaEngine {
         const val DEFAULT_CONTEXT = 2048
         const val MAX_HISTORY_MESSAGES = 6
         const val MAX_OBSERVATION_CHARS = 1600
+        private const val STREAM_EMIT_INTERVAL_NS = 45_000_000L
+        private const val CHARS_PER_TOKEN = 2.3
+        private const val MIN_KEEP_CHARS = 200
+        private const val TRUNCATION_MARKER = "\n...[truncated]"
         private const val BASE_SYSTEM =
             "You are Ilyan, a small helpful AI assistant created by Ilhan. " +
                 "Be friendly, honest and clear. If you are not sure about something, say so."
@@ -149,7 +172,37 @@ class LlamaEngine {
 
         fun defaultThreads(): Int {
             val cores = Runtime.getRuntime().availableProcessors()
-            return cores.coerceIn(2, 4)
+            // Phones mix fast big cores with slow little cores. Using every core
+            // can make llama.cpp slower because it waits for the little cores, so
+            // prefer the fast cluster (detected from cpufreq) capped at 6 threads.
+            return try {
+                val cpuDir = java.io.File("/sys/devices/system/cpu")
+                val freqs = cpuDir.listFiles { file -> file.name.matches(Regex("cpu[0-9]+")) }
+                    ?.mapNotNull { cpu ->
+                        try {
+                            java.io.File(cpu, "cpufreq/cpuinfo_max_freq")
+                                .readText()
+                                .trim()
+                                .toLongOrNull()
+                        } catch (_: Throwable) {
+                            null
+                        }
+                    }
+                    .orEmpty()
+                if (freqs.size >= 2) {
+                    val maxFreq = freqs.maxOrNull() ?: 0L
+                    val fast = if (maxFreq > 0L) {
+                        freqs.count { it * 10 >= maxFreq * 7 }
+                    } else {
+                        0
+                    }
+                    if (fast >= 2) fast.coerceAtMost(6) else cores.coerceIn(2, 4)
+                } else {
+                    cores.coerceIn(2, 4)
+                }
+            } catch (_: Throwable) {
+                cores.coerceIn(2, 4)
+            }
         }
 
         fun formatChatML(messages: List<ChatTurn>): String {
@@ -166,13 +219,19 @@ class LlamaEngine {
         /**
          * Drop oldest non-system turns (and shrink huge ones) so the ChatML prompt
          * fits inside the model's context window. Mirrors agent/core.py.
+         *
+         * Safe against over-long system prompts: truncation always makes strict
+         * progress, so a nearly-full prompt can never spin forever.
          */
         fun fitMessages(messages: List<ChatTurn>, contextSize: Int, maxTokens: Int): List<ChatTurn> {
             val msgs = messages.map { ChatTurn(it.role, it.content) }.toMutableList()
             if (msgs.isEmpty()) {
                 return listOf(ChatTurn("system", BASE_SYSTEM))
             }
-            val budget = max(1200, ((max(256, contextSize - maxTokens)) * 2.5).toInt())
+            val budget = max(
+                512,
+                ((max(192, contextSize - maxTokens - 32)) * CHARS_PER_TOKEN).toInt()
+            )
 
             fun totalChars(): Int = formatChatML(msgs).length
 
@@ -193,12 +252,18 @@ class LlamaEngine {
                         bestIndex = i
                     }
                 }
-                if (bestIndex < 0 || bestLength <= 200) break
+                if (bestIndex < 0 || bestLength <= MIN_KEEP_CHARS + TRUNCATION_MARKER.length) break
                 val content = msgs[bestIndex].content
-                msgs[bestIndex] = ChatTurn(
-                    msgs[bestIndex].role,
-                    content.take(max(200, content.length / 2)) + "\n...[truncated]"
-                )
+                val target = max(MIN_KEEP_CHARS, content.length / 2)
+                if (target >= content.length) break
+                // Keep the head and the end of the message (useful for a long
+                // request whose final lines contain the actual instruction).
+                val headLength = (target * 2) / 3
+                val tailLength = target - headLength
+                val truncated = content.take(headLength) + TRUNCATION_MARKER +
+                    if (tailLength > 0) content.takeLast(tailLength) else ""
+                if (truncated.length >= content.length) break
+                msgs[bestIndex] = ChatTurn(msgs[bestIndex].role, truncated)
             }
             return msgs
         }
