@@ -17,7 +17,7 @@ from .planner import (
     plan_tool_calls,
     should_search_after_answer,
 )
-from .prompt import IDENTITY, SYSTEM_PROMPT
+from .prompt import IDENTITY, SYSTEM_PROMPT, ask_anything_system
 from .tools import (
     TOOL_NAMES,
     execute_tool,
@@ -400,6 +400,7 @@ class IlyanAgent:
         allow_python: bool = True,
         allow_web: bool = True,
         memory_path: str | None = None,
+        ask_anything: bool = False,
     ) -> None:
         self.chat_fn = chat_fn
         self.system_prompt = system_prompt
@@ -413,6 +414,7 @@ class IlyanAgent:
         self.allow_python = bool(allow_python)
         self.allow_web = bool(allow_web)
         self.memory_path = memory_path
+        self.ask_anything = bool(ask_anything)
 
     def _complete(
         self,
@@ -512,7 +514,10 @@ class IlyanAgent:
             return "Please type a message.", []
 
         messages: list[dict[str, str]] = [
-            {"role": "system", "content": self.system_prompt}
+            {
+                "role": "system",
+                "content": ask_anything_system() if self.ask_anything else self.system_prompt,
+            }
         ]
         history_items = (history or [])[-self.max_history_messages :] if self.max_history_messages else []
         for item in history_items:

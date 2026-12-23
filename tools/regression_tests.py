@@ -446,6 +446,19 @@ try:
     )
     check("Muhammed Salih" not in grounded,
           f"ungrounded web answer was not rejected: {grounded!r}")
+    from agent.prompt import ASK_ANYTHING_RULES, ask_anything_system
+    check("Ask Anything mode" in ASK_ANYTHING_RULES,
+          "agent/prompt.py missing Ask Anything rules")
+    ask_systems = []
+    def fake_ask_chat(messages, **kwargs):
+        ask_systems.append(str(messages[0].get("content") or ""))
+        return "What topic would you like?"
+    ask_answer, _ = IlyanAgent(fake_ask_chat, ask_anything=True).run("Explain something")
+    check(ask_answer == "What topic would you like?"
+          and ask_systems and "Ask Anything mode" in ask_systems[0]
+          and ask_systems[0] == ask_anything_system(),
+          f"Ask Anything mode did not use its permissive prompt: {ask_systems[:1]!r}")
+
     check(_finalize_answer(
               "Mukesh Ambani is the richest man in India.",
               [{"type": "tool", "name": "web_search", "arguments": {},
@@ -583,12 +596,15 @@ for filename, needles in {
                       "isKnownTool", "unknownToolReply", "HTML_SYSTEM", "autoFix",
                       "isToolCallJustified", "shouldSearchAfterAnswer",
                       "UNKNOWN_WEB_ANSWER", "SEARCH_FALLBACK_SUFFIX",
+                      "askAnythingEnabled",
                       "onUpdate(firstHtml", "onUpdate(text, emptyList())", "MAX_HTML_TOKENS = 1280",
                       "isGenericAnswer"],
     "Tools.kt": ["fetchUrl", "getWeather", "remember", "recall", "forget", "memoryPath",
                  "PythonBridge.run", "isWebSearchFailure", "duckduckgoLiteSearch"],
     "AgentPrompt.kt": ["weather", "fetch_url", "remember", "recall", "forget",
-                       "HTML_RULES", "HTML_SYSTEM", "unknownToolReply"],
+                       "HTML_RULES", "HTML_SYSTEM", "unknownToolReply",
+                       "ASK_ANYTHING_RULES", "askAnythingSystem"],
+    "Persistence.kt": ["ask_anything_enabled"],
     "HtmlQuality.kt": ["isHtmlGenerationRequest", "isHtmlDocument", "validate", "extractHtml",
                        "autoFix"],
     "LlamaEngine.kt": ["withCachePrompt(true)", "withSlotId(0)", "STREAM_EMIT_INTERVAL_NS",
@@ -597,7 +613,7 @@ for filename, needles in {
                          "SystemClock.uptimeMillis", "updateAssistant", "freeBytes",
                          "cancelImport", "importJob"],
     "ChatModels.kt": ["@Immutable", "data class ChatMessage", "data class ToolTrace",
-                      "data class AppSettings"],
+                      "data class AppSettings", "askAnythingEnabled"],
     "PythonBridge.kt": ["run_code", "chaquo"],
     "IlyanApplication.kt": ["class IlyanApplication", "instance"],
 }.items():
@@ -627,6 +643,7 @@ for path, needles in {
         "HtmlQuality", "HtmlPreviewView", "AssistantContent", "CopyButton", "onCancelImport",
         "splitContentBlocks", "WebView", "VoiceModeDialog", "HtmlBuildingCard",
         "isHtmlStreamingContent", "remember(message.content)",
+        "Ask Anything", "onToggleAskAnything", "contentType",
     ],
     "android/app/src/main/java/com/ilyan/agent/ui/VoiceMode.kt": [
         "SpeechRecognizer", "TextToSpeech", "RECORD_AUDIO", "EXTRA_PREFER_OFFLINE",

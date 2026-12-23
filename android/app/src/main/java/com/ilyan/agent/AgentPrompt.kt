@@ -48,7 +48,21 @@ object AgentPrompt {
         8. For a request to build or design a web page, HTML/CSS/JS app or UI, do not call any tool. Output one complete, valid, responsive HTML document in a ```html code block: include <!DOCTYPE html>, a viewport meta tag, balanced tags, every CSS class defined, and working JavaScript after the elements it uses.
     """.trimIndent()
 
+    val ASK_ANYTHING_RULES: String = """
+        Ask Anything mode is on: have an open, natural conversation with no strict format.
+        - Answer any question fully and helpfully, and share ideas or opinions when asked.
+        - You may ask the user short clarifying questions, and end a reply with a question when you need more detail.
+        - Never force a tool. Use one only when it genuinely helps (math, time, weather, a web lookup, a URL, memory) and then answer from the observation.
+        - If you do not know something, say so honestly instead of guessing.
+        - Keep replies concise, friendly and in the user's language.
+        Optional tool use, only when it genuinely helps: reply with exactly one line
+        TOOL: {"name": "web_search", "arguments": {"query": "..."}}
+        Tools: calculator, python, get_datetime, web_search, fetch_url, weather, remember, recall, forget.
+    """.trimIndent()
+
     val SYSTEM_PROMPT: String = IDENTITY + "\n\n" + AGENT_RULES
+
+    fun askAnythingSystem(): String = IDENTITY + "\n\n" + ASK_ANYTHING_RULES
 
     const val HTML_RULES: String =
         "This request is for a web page or HTML/CSS/JavaScript app. Do not call any tool. " +

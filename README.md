@@ -197,3 +197,12 @@ developer from Malappuram, Kerala, India — he created and trained Ilyan. His s
 of JDC Community Clinic in Wayanad, Kerala — he did not create Ilyan.
 `train_llm.py` also blocks scraped text mentioning the invented name
 "Jacinto Diakos"/"Diakos" so the model never learns it again.
+
+## Android app
+
+`android/` is a Jetpack Compose app (black-and-white UI) that runs the GGUF on the phone:
+
+- first launch: pick or import a `.gguf` model, then manage models from the sidebar
+- streaming chat, HTML preview and voice mode
+- **Ask Anything** in the sidebar: an open-ended chat mode with no strict rules, where Ilyan can also ask you clarifying questions
+- agent tools (calculator, Python, date/time, weather, page reading, memory, web search) run only when the message genuinely needs them

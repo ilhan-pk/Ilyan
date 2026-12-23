@@ -50,6 +50,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stop
@@ -362,6 +363,9 @@ private fun MainApp(state: com.ilyan.agent.UiState, vm: MainViewModel) {
                     onSettings = {
                         vm.setScreen(Screen.SETTINGS)
                         scope.launch { drawerState.close() }
+                    },
+                    onToggleAskAnything = { enabled ->
+                        vm.updateSettings(state.settings.copy(askAnythingEnabled = enabled))
                     }
                 )
             }
@@ -404,7 +408,8 @@ private fun DrawerContent(
     onSelect: (String) -> Unit,
     onDelete: (String) -> Unit,
     onModels: () -> Unit,
-    onSettings: () -> Unit
+    onSettings: () -> Unit,
+    onToggleAskAnything: (Boolean) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -431,6 +436,11 @@ private fun DrawerContent(
             Spacer(Modifier.width(8.dp))
             Text("New chat", color = MaterialTheme.colorScheme.onBackground)
         }
+        Spacer(Modifier.height(10.dp))
+        AskAnythingRow(
+            enabled = state.settings.askAnythingEnabled,
+            onToggle = onToggleAskAnything
+        )
         Spacer(Modifier.height(14.dp))
         Text(
             "Chats",
@@ -488,6 +498,49 @@ private fun DrawerContent(
 }
 
 @Composable
+private fun AskAnythingRow(enabled: Boolean, onToggle: (Boolean) -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    Surface(
+        shape = shape,
+        color = if (enabled) {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+        } else {
+            MaterialTheme.colorScheme.surface
+        },
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .clickable { onToggle(!enabled) }
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                Icons.Filled.Search,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    "Ask Anything",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    "Open chat · ask questions freely",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Switch(checked = enabled, onCheckedChange = onToggle)
+        }
+    }
+}
+
+@Composable
 private fun DrawerSessionRow(
     session: ChatSession,
     selected: Boolean,
@@ -512,8 +565,11 @@ private fun DrawerSessionRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            val dateFormat = remember {
+                DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+            }
             Text(
-                DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(session.updatedAt)),
+                dateFormat.format(Date(session.updatedAt)),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -589,7 +645,11 @@ private fun ChatScreen(
                     Column {
                         Text("Ilyan", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(
-                            state.activeModel?.name ?: "On-device",
+                            if (state.settings.askAnythingEnabled) {
+                                "Ask Anything · ${state.activeModel?.name ?: "On-device"}"
+                            } else {
+                                state.activeModel?.name ?: "On-device"
+                            },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -625,6 +685,7 @@ private fun ChatScreen(
                 if (state.messages.isEmpty()) {
                     EmptyChat(
                         enabled = !state.generating && state.activeModel != null,
+                        askAnything = state.settings.askAnythingEnabled,
                         onSuggestion = onSend
                     )
                 } else {
@@ -634,7 +695,11 @@ private fun ChatScreen(
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        items(state.messages, key = { it.id }) { message ->
+                        items(
+                            state.messages,
+                            key = { it.id },
+                            contentType = { if (it.role == "user") 0 else 1 }
+                        ) { message ->
                             MessageItem(message)
                         }
                         item { Spacer(Modifier.height(4.dp)) }
@@ -660,7 +725,12 @@ private fun ChatScreen(
                     value = input,
                     onValueChange = { input = it },
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text("Message Ilyan") },
+                    placeholder = {
+                        Text(
+                            if (state.settings.askAnythingEnabled) "Ask anything"
+                            else "Message Ilyan"
+                        )
+                    },
                     maxLines = 5,
                     shape = RoundedCornerShape(24.dp)
                 )
@@ -728,7 +798,11 @@ private fun ChatScreen(
 }
 
 @Composable
-private fun EmptyChat(enabled: Boolean, onSuggestion: (String) -> Unit) {
+private fun EmptyChat(
+    enabled: Boolean,
+    askAnything: Boolean = false,
+    onSuggestion: (String) -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -737,23 +811,36 @@ private fun EmptyChat(enabled: Boolean, onSuggestion: (String) -> Unit) {
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            "How can I help today?",
+            if (askAnything) "Ask Anything" else "How can I help today?",
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Ask anything, or let Ilyan use tools for maths, code, time and fresh facts.",
+            if (askAnything) {
+                "Ask freely, and Ilyan can ask you questions too when it needs details."
+            } else {
+                "Ask anything, or let Ilyan use tools for maths, code, time and fresh facts."
+            },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(24.dp))
-        val suggestions = listOf(
-            "What is 17 times 6?",
-            "Build a notes app in HTML",
-            "What time is it in Kerala?",
-            "Search the web for ISRO's latest news."
-        )
+        val suggestions = if (askAnything) {
+            listOf(
+                "Explain something I'm curious about",
+                "Help me plan my week",
+                "Ask me questions about my project",
+                "What can you do?"
+            )
+        } else {
+            listOf(
+                "What is 17 times 6?",
+                "Build a notes app in HTML",
+                "What time is it in Kerala?",
+                "Search the web for ISRO's latest news."
+            )
+        }
         suggestions.forEach { suggestion ->
             Surface(
                 shape = RoundedCornerShape(16.dp),

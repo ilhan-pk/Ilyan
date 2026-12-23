@@ -47,6 +47,7 @@ data class ModelInfo(
 data class AppSettings(
     val agentEnabled: Boolean = true,
     val webSearchEnabled: Boolean = true,
+    val askAnythingEnabled: Boolean = false,
     val temperature: Float = 0.7f,
     val maxTokens: Int = 512
 )

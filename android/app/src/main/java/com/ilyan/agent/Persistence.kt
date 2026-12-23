@@ -111,6 +111,7 @@ class Persistence(context: Context) {
     fun loadSettings(): AppSettings = AppSettings(
         agentEnabled = prefs.getBoolean("agent_enabled", true),
         webSearchEnabled = prefs.getBoolean("web_search_enabled", true),
+        askAnythingEnabled = prefs.getBoolean("ask_anything_enabled", false),
         temperature = prefs.getFloat("temperature", 0.7f).coerceIn(0f, 1.5f),
         maxTokens = prefs.getInt("max_tokens", 512).coerceIn(128, 1024)
     )
@@ -119,6 +120,7 @@ class Persistence(context: Context) {
         prefs.edit()
             .putBoolean("agent_enabled", settings.agentEnabled)
             .putBoolean("web_search_enabled", settings.webSearchEnabled)
+            .putBoolean("ask_anything_enabled", settings.askAnythingEnabled)
             .putFloat("temperature", settings.temperature)
             .putInt("max_tokens", settings.maxTokens)
             .apply()

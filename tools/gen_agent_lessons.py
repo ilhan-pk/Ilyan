@@ -683,6 +683,15 @@ direct("Write a short poem about rain.", "Soft rain on the roof,\nquiet rivers i
 direct("Who is Ilhan PK?", "Ilhan PK (Ilhan Payyanakkadavan) is a student developer from Malappuram, Kerala, India, who created and owns me, Ilyan.")
 direct("How do I stay focused while studying?", "Try short focused blocks (25 minutes of work, then a 5 minute break), remove phone distractions, write down one clear goal per block, and review what you learned at the end. Sleep and regular breaks matter more than long marathons.")
 
+# ----------------------------------------------- Ask Anything: open conversation
+# In Ask Anything mode the assistant may ask the user clarifying questions.
+direct("Help me plan a trip", "Happy to help! Where are you going, how many days will you stay, and what is your budget? With those I can suggest a day-by-day plan.")
+direct("I want to learn Python", "Great choice! Do you already know any programming language, and how much time can you study each day? I can then suggest a simple week-by-week plan.")
+direct("Can you ask me questions to understand my project?", "Yes. What are you building, who is it for, and what is your deadline? Tell me those and I'll ask anything else I need.")
+direct("Explain gravity simply", "Gravity is the attraction between things with mass. Earth pulls you and everything around it toward its centre, which is why things fall down and why planets orbit the Sun. Heavier objects pull more strongly, but the effect also depends on distance.")
+direct("What is the meaning of life?", "That is a question people have answered in many ways: enjoying relationships, learning, helping others, or creating something meaningful. There is no single proven answer - what gives your life meaning is partly up to you.")
+direct("What's the population of Atlantis?", "Atlantis is a legend rather than a real place, so there is no real population I can give. I don't want to invent a number.")
+
 # ---------------------------------------------------------------- validation
 assert len(ROWS) >= 250, len(ROWS)
 for row in ROWS:
