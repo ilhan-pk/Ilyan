@@ -16,7 +16,7 @@ os.chdir(ROOT)
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from agent.tools import calculator, run_python  # noqa: E402
+from agent.tools import TOOL_NAMES, calculator, run_python  # noqa: E402
 
 OBS_SUFFIX = (
     "\n\nIf more tool work is needed, call one more tool with a single "
@@ -174,6 +174,14 @@ calc("Calculate the volume of a cube with side 5 cm.", "5 ** 3", "The volume is 
 calc("What is 45% of 60?", "45 / 100 * 60", "45% of 60 is {result}.")
 calc("What is 13 squared?", "13 ** 2", "13 squared is {result}.")
 
+calc("A pen costs 18 rupees. What do 7 pens cost?", "18 * 7", "7 pens cost {result} rupees.")
+calc("A notebook costs 45 rupees. What do 6 notebooks cost?", "45 * 6", "6 notebooks cost {result} rupees.")
+calc("A toy costs 120 rupees. What do 4 toys cost?", "120 * 4", "4 toys cost {result} rupees.")
+calc("A pencil costs 7 rupees. What do 9 pencils cost?", "7 * 9", "9 pencils cost {result} rupees.")
+calc("What is 1/4 as a decimal?", "1 / 4", "1/4 as a decimal is {result}.")
+calc("What is 3/5 as a decimal?", "3 / 5", "3/5 as a decimal is {result}.")
+calc("Calculate 12 times 3, then divide the result by 4.", "(12 * 3) / 4", "12 × 3 = 36, and 36 divided by 4 is {result}.")
+
 # Calculator error followed by a corrected call.
 turns = [
     {"role": "user", "content": "What is 18 divided by 4?"},
@@ -259,6 +267,11 @@ DT_CASES = [
 for question, tz, result, final in DT_CASES:
     tool(question, "get_datetime", {"timezone": tz}, result, final)
 
+tool("What is the current date and time?", "get_datetime", {"timezone": "Asia/Kolkata"}, "2026-12-23 09:15:00 IST (Wednesday) [Asia/Kolkata]", "The current date and time is Wednesday, 23 December 2026, 09:15:00 IST.")
+tool("What is today's date?", "get_datetime", {"timezone": "Asia/Kolkata"}, "2026-12-23 09:15:00 IST (Wednesday) [Asia/Kolkata]", "Today is Wednesday, 23 December 2026.")
+tool("What date is it today?", "get_datetime", {"timezone": "Asia/Kolkata"}, "2026-12-23 09:15:00 IST (Wednesday) [Asia/Kolkata]", "Today's date is 23 December 2026.")
+tool("What time is it right now?", "get_datetime", {"timezone": "Asia/Kolkata"}, "2026-12-23 09:15:00 IST (Wednesday) [Asia/Kolkata]", "It is 09:15:00 IST on Wednesday, 23 December 2026.")
+
 # ---------------------------------------------------------------- web_search
 WEB_CASES = [
     ("Search the web for the state bird of Kerala.", "state bird of Kerala", "- Great hornbill: The great hornbill is the state bird of Kerala and the state bird of Arunachal Pradesh. It is a large, colorful bird found in the forests of the Western Ghats.", "The state bird of Kerala is the **Great Hornbill**."),
@@ -280,6 +293,86 @@ WEB_CASES = [
 ]
 for question, query, result, final in WEB_CASES:
     tool(question, "web_search", {"query": query}, result, final)
+
+# Current-events / weather queries that previously produced invented tool names.
+tool(
+    "Search the web for the latest news about ISRO.",
+    "web_search",
+    {"query": "latest news about ISRO"},
+    "- ISRO: The Indian Space Research Organisation is the national space agency of India, headquartered in Bengaluru.",
+    "According to the web results, ISRO is India's national space agency, headquartered in Bengaluru.",
+)
+tool(
+    "Who won the most recent Formula 1 race?",
+    "web_search",
+    {"query": "Who won the most recent Formula 1 race"},
+    "- Formula One: Formula One is the highest class of international racing for open-wheel single-seater racing cars.",
+    "The web results describe Formula One, but they do not include the name of the most recent race winner. Please check a live sports source for the latest result.",
+)
+# ------------------------------------------------ weather, URLs and memory
+tool(
+    "Search the web for tomorrow's weather in Malappuram.",
+    "weather",
+    {"location": "Malappuram"},
+    "Malappuram now: 30°C, feels like 34°C, Partly cloudy, humidity 70%, wind 12 km/h\n2026-12-23: 24°C to 31°C, Partly cloudy\n2026-12-24: 23°C to 30°C, Light rain",
+    "Tomorrow in Malappuram, the forecast is 23°C to 30°C with light rain.",
+)
+tool(
+    "What is the weather in Kerala today?",
+    "weather",
+    {"location": "Kerala"},
+    "Kerala now: 29°C, feels like 33°C, Humid, humidity 78%, wind 14 km/h\n2026-12-23: 24°C to 31°C, Humid",
+    "It is currently 29°C in Kerala and feels like 33°C. Today's temperature ranges from 24°C to 31°C.",
+)
+tool(
+    "What's the weather like in Malappuram?",
+    "weather",
+    {"location": "Malappuram"},
+    "Malappuram now: 30°C, feels like 34°C, Partly cloudy, humidity 70%, wind 12 km/h\n2026-12-23: 24°C to 31°C, Partly cloudy",
+    "It is 30°C in Malappuram right now, partly cloudy with a high of 31°C today.",
+)
+tool(
+    "Summarize https://example.com",
+    "fetch_url",
+    {"url": "https://example.com"},
+    "Title: Example Domain\nURL: https://example.com\nExample Domain This domain is for use in illustrative examples in documents.",
+    "The page at https://example.com is the Example Domain, a placeholder page used in documentation examples.",
+)
+tool(
+    "Fetch https://example.com and tell me what it is.",
+    "fetch_url",
+    {"url": "https://example.com"},
+    "Title: Example Domain\nURL: https://example.com\nExample Domain This domain is for use in illustrative examples in documents.",
+    "That URL is the Example Domain, a simple placeholder page used in documentation examples.",
+)
+tool(
+    "Remember that my favourite colour is blue.",
+    "remember",
+    {"text": "my favourite colour is blue"},
+    "Remembered: my favourite colour is blue",
+    "Got it — I'll remember that your favourite colour is blue.",
+)
+tool(
+    "What do you remember about my favourite colour?",
+    "recall",
+    {"query": "my favourite colour"},
+    "Memories matching 'my favourite colour':\n- my favourite colour is blue",
+    "Your favourite colour is blue.",
+)
+tool(
+    "Forget my favourite colour.",
+    "forget",
+    {"text": "my favourite colour"},
+    "Forgot 1 memory item(s) matching 'my favourite colour'.",
+    "Done — I forgot your favourite colour.",
+)
+tool(
+    "What do you remember?",
+    "recall",
+    {"query": ""},
+    "Stored memories:\n- my name is Ilhan\n- I live in Malappuram",
+    "You told me your name is Ilhan and that you live in Malappuram.",
+)
 
 # ---------------------------------------------------------------- multi-tool
 multi_tool(
@@ -321,6 +414,14 @@ multi_tool(
         ("calculator", {"expression": "15 / 100 * 2400"}, calculator("15 / 100 * 2400")),
     ],
     "2²⁰ is 1,048,576, and 15% of 2400 is 360.",
+)
+multi_tool(
+    "What is the weather in Malappuram and what is 18 * 7?",
+    [
+        ("weather", {"location": "Malappuram"}, "Malappuram now: 30°C, feels like 34°C, Partly cloudy, humidity 70%, wind 12 km/h\n2026-12-23: 24°C to 31°C, Partly cloudy"),
+        ("calculator", {"expression": "18 * 7"}, calculator("18 * 7")),
+    ],
+    "It is 30°C in Malappuram right now, and 18 × 7 = 126.",
 )
 multi_tool(
     "What is 3600 times 24? If the result is over 80,000, divide it by 2.",
@@ -409,6 +510,8 @@ DIRECT_QA = [
     ("What is a boolean?", "A boolean is a value that is either true or false."),
     ("What is an algorithm?", "An algorithm is a clear step-by-step set of instructions for solving a problem."),
     ("What is the difference between weather and climate?", "Weather is the short-term state of the atmosphere, like today's rain. Climate is the average weather pattern over many years."),
+    ("What is the weather?", "Tell me the city or place, and I can check the current weather for you."),
+    ("What's the weather like?", "Tell me the city or place, and I can check the current weather for you."),
 ]
 for user, answer in DIRECT_QA:
     direct(user, answer)
@@ -472,7 +575,7 @@ for row in ROWS:
     for msg in row["turns"]:
         if msg["role"] == "assistant" and msg["content"].startswith("TOOL:"):
             call = json.loads(msg["content"][5:].strip())
-            assert call["name"] in ("calculator", "python", "get_datetime", "web_search")
+            assert call["name"] in TOOL_NAMES
             assert isinstance(call["arguments"], dict)
     if row["kind"] == "direct":
         assert all(not m["content"].startswith("TOOL:") for m in row["turns"] if m["role"] == "assistant")

@@ -13,6 +13,8 @@ from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
 
 ERRORS = []
 
@@ -179,7 +181,7 @@ check(any("localStorage" in r["user"] and ("refresh" in r["user"] or "disappear"
 
 # ------------------------------------------------------------ agent lessons
 agent_rows = load_jsonl("agent_lessons.jsonl")
-agent_tools = {"calculator", "python", "get_datetime", "web_search"}
+agent_tools = {"calculator", "python", "get_datetime", "web_search", "fetch_url", "weather", "remember", "recall", "forget"}
 agent_kinds = {}
 agent_tool_calls = 0
 agent_direct = 0
@@ -225,6 +227,145 @@ check(all("OBSERVATION (" in str(m.get("content", ""))
       "malformed observation turns")
 check(any("17 * 6" in str(m.get("content", "")) for r in agent_rows for m in (r.get("turns") or [])),
       "agent lessons missing basic calculator example")
+
+# Screenshot-driven agent regressions: deterministic routing, aliases and
+# markup cleanup must keep tools working even when the small model flails.
+lesson_by_user = {str(r.get("user", "")): r for r in agent_rows}
+for user, expected_name in [
+    ("A pen costs 18 rupees. What do 7 pens cost?", "calculator"),
+    ("What is the current date and time?", "get_datetime"),
+    ("Search the web for the latest news about ISRO.", "web_search"),
+    ("Search the web for tomorrow's weather in Malappuram.", "weather"),
+    ("Who won the most recent Formula 1 race?", "web_search"),
+]:
+    row = lesson_by_user.get(user)
+    check(row is not None, f"agent_lessons.jsonl missing screenshot regression lesson: {user!r}")
+    if row:
+        tool_contents = [
+            str(m.get("content", ""))
+            for m in (row.get("turns") or [])
+            if m.get("role") == "assistant" and str(m.get("content", "")).startswith("TOOL:")
+        ]
+        check(tool_contents, f"agent lesson for {user!r} has no tool call")
+        if tool_contents:
+            try:
+                call = json.loads(tool_contents[0][5:].strip())
+                check(call.get("name") == expected_name,
+                      f"agent lesson for {user!r} calls {call.get('name')!r}, expected {expected_name!r}")
+            except Exception as exc:
+                check(False, f"agent lesson for {user!r} has invalid TOOL JSON ({exc})")
+for row in agent_rows:
+    final = str(row.get("assistant", ""))
+    check("<tool_call" not in final.lower(), "agent lesson final answer leaks <tool_call> markup")
+    check("tool_name" not in final.lower(), "agent lesson final answer leaks placeholder tool_name")
+
+try:
+    from agent.planner import plan_tool_calls
+    from agent.tools import parse_tool_call, strip_tool_markup
+
+    planner_cases = [
+        ("Who won the most recent Formula 1 race?", "web_search", "query", "Formula 1"),
+        ("Search the web for the latest news about ISRO.", "web_search", "query", "latest news about ISRO"),
+        ("Search the web for tomorrow's weather in Malappuram.", "weather", "location", "Malappuram"),
+        ("What is the weather in Kerala today?", "weather", "location", "Kerala"),
+        ("Tell me the weather in Malappuram tomorrow.", "weather", "location", "Malappuram"),
+        ("What will the weather be like in Kerala tomorrow?", "weather", "location", "Kerala"),
+        ("How hot is it in Kerala?", "weather", "location", "Kerala"),
+        ("A pen costs 18 rupees. What do 7 pens cost?", "calculator", "expression", "18 * 7"),
+        ("What is the current date and time?", "get_datetime", "timezone", ""),
+        ("What time is it in Kerala right now?", "get_datetime", "timezone", "Asia/Kolkata"),
+        ("Calculate 12 × 3, then divide the result by 4.", "calculator", "expression", "(12 * 3) / 4"),
+        ("Remember that my favourite colour is blue.", "remember", "text", "favourite colour is blue"),
+        ("What do you remember about my favourite colour?", "recall", "query", "favourite colour"),
+        ("Forget my favourite colour.", "forget", "text", "favourite colour"),
+        ("Summarize https://example.com/page", "fetch_url", "url", "https://example.com/page"),
+    ]
+    for question, tool_name, key, value in planner_cases:
+        plans = plan_tool_calls(question)
+        check(len(plans) == 1 and plans[0][0] == tool_name,
+              f"planner failed for {question!r}: {plans!r}")
+        if len(plans) == 1:
+            check(value.lower() in str(plans[0][1].get(key, "")).lower(),
+                  f"planner arg mismatch for {question!r}: {plans!r}")
+    check(plan_tool_calls("What is the capital of Kerala?") == [],
+          "planner should not trigger a tool for a direct known question")
+    check(plan_tool_calls("What is the time complexity of quicksort?") == [],
+          "planner should not mistake time complexity for get_datetime")
+    check(plan_tool_calls("Who created you?") == [],
+          "planner should not trigger tools for identity questions")
+    check(plan_tool_calls("What is a good way to remember new words?") == [],
+          "planner should not trigger memory tools for ordinary questions")
+    multi_plan = plan_tool_calls("Fetch https://example.com and also calculate 12 * 3.")
+    check([p[0] for p in multi_plan] == ["fetch_url", "calculator"],
+          f"planner failed multi-tool plan: {multi_plan!r}")
+
+    array_call = parse_tool_call('<tool_call>[{"name": "search", "arguments": {"query": "ISRO"}}]</tool_call>')
+    check(array_call == ("web_search", {"query": "ISRO"}),
+          f"parser failed array/alias tool call: {array_call!r}")
+    weather_call = parse_tool_call('{"name": "weather", "arguments": {"state": "Kerala"}}')
+    check(weather_call is not None and weather_call[0] == "weather",
+          f"parser failed weather alias: {weather_call!r}")
+    check(parse_tool_call('TOOL: {"name": "fetch", "arguments": {"url": "https://example.com"}}') ==
+          ("fetch_url", {"url": "https://example.com"}), "parser failed fetch_url alias")
+    check(parse_tool_call('TOOL: {"name": "remember", "arguments": {"text": "my name is Ilhan"}}') ==
+          ("remember", {"text": "my name is Ilhan"}), "parser failed remember alias")
+    check(parse_tool_call('TOOL: {"name": "recall", "arguments": {"query": "name"}}') ==
+          ("recall", {"query": "name"}), "parser failed recall alias")
+    check(parse_tool_call('TOOL: {"name": "forget", "arguments": {"query": "name"}}') ==
+          ("forget", {"query": "name"}), "parser failed forget alias")
+    check(parse_tool_call('TOOL: {"name": "tool_name", "arguments": {"tool": "system"}}') is None,
+          "placeholder tool_name must be rejected as a parse error")
+    cleaned = strip_tool_markup('Hello\n<tool_call>[{"name": "calculator", "arguments": {}}]</tool_call>\nTOOL: {"bad": 1}')
+    check(cleaned == "Hello", f"strip_tool_markup leaked markup: {cleaned!r}")
+
+    import tempfile
+    from agent.tools import execute_tool
+    check(execute_tool("calculator", {"expression": "17 * 6"}) == "102",
+          "calculator tool failed")
+    check(execute_tool("weather", {}, allow_web=False).startswith("Error:"),
+          "weather tool should return an error without a location or web access")
+    check(execute_tool("fetch_url", {"url": "not-a-url"}, allow_web=False).startswith("Error:"),
+          "fetch_url should reject invalid URLs")
+    with tempfile.TemporaryDirectory() as tmp:
+        mem = os.path.join(tmp, "memory.json")
+        check(execute_tool("remember", {"text": "my name is Ilhan"}, memory_path=mem).startswith("Remembered:"),
+              "remember tool failed")
+        recalled = execute_tool("recall", {"query": "name"}, memory_path=mem)
+        check("my name is Ilhan" in recalled, f"recall tool failed: {recalled!r}")
+        forgot = execute_tool("forget", {"text": "name"}, memory_path=mem)
+        check("Forgot" in forgot, f"forget tool failed: {forgot!r}")
+        check("No memories" in execute_tool("recall", {"query": ""}, memory_path=mem),
+              "forget did not remove the memory")
+        execute_tool("remember", {"text": "fact one"}, memory_path=mem)
+        execute_tool("remember", {"text": "fact two"}, memory_path=mem)
+        execute_tool("forget", {"text": "everything"}, memory_path=mem)
+        check("No memories" in execute_tool("recall", {"query": ""}, memory_path=mem),
+              "forget everything did not clear all memories")
+    for name in ("weather", "fetch_url", "remember", "recall", "forget"):
+        check(name in open("agent/prompt.py", encoding="utf-8").read(),
+              f"agent/prompt.py missing new tool {name!r}")
+    kerala_time = execute_tool("get_datetime", {"timezone": "Kerala"})
+    check(not kerala_time.startswith("Error:") and "IST" in kerala_time,
+          f"get_datetime should accept friendly timezone names like Kerala: {kerala_time!r}")
+except Exception as exc:
+    check(False, f"python agent planner/parser self-test crashed: {type(exc).__name__}: {exc}")
+
+android_dir = os.path.join("android", "app", "src", "main", "java", "com", "ilyan", "agent")
+for filename, needles in {
+    "AgentPlanner.kt": ["object AgentPlanner", "get_datetime", "web_search", "calculator",
+                        "weather", "fetch_url", "remember", "recall", "forget"],
+    "AgentParser.kt": ["fun cleanFinalText", "JSONArray", "canonicalToolName", "web_search",
+                       "fetch_url", "weather", "remember", "recall", "forget"],
+    "IlyanAgent.kt": ["AgentPlanner.plan", "cleanFinalText", "finalizeAnswer", "memoryPath"],
+    "Tools.kt": ["fetchUrl", "getWeather", "remember", "recall", "forget", "memoryPath"],
+    "AgentPrompt.kt": ["weather", "fetch_url", "remember", "recall", "forget"],
+}.items():
+    path = os.path.join(android_dir, filename)
+    check(os.path.exists(path), f"missing Android agent fix file: {filename}")
+    if os.path.exists(path):
+        text = open(path, encoding="utf-8").read()
+        for needle in needles:
+            check(needle in text, f"{filename} missing expected fix token: {needle!r}")
 
 # ------------------------------------------------------- pipeline safeguards
 src = open("train_llm.py", encoding="utf-8").read()

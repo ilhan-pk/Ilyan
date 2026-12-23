@@ -1,7 +1,10 @@
 package com.ilyan.agent
 
+import android.text.Html
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -17,9 +20,16 @@ data class ToolResult(val output: String, val isError: Boolean)
 /** Android implementations of Ilyan's agent tools. */
 object Tools {
     private const val MAX_RESULTS = 4
+    private const val TOOL_LIST =
+        "calculator, python, get_datetime, web_search, fetch_url, weather, remember, recall, forget"
 
-    fun execute(name: String, arguments: JSONObject, networkAllowed: Boolean = true): ToolResult {
-        val tool = name.trim().lowercase(Locale.US).replace('-', '_')
+    fun execute(
+        name: String,
+        arguments: JSONObject,
+        networkAllowed: Boolean = true,
+        memoryPath: String? = null
+    ): ToolResult {
+        val tool = AgentParser.canonicalToolName(name)
         return try {
             when (tool) {
                 "calculator" -> {
@@ -39,7 +49,9 @@ object Tools {
                     if (!networkAllowed) {
                         ToolResult("Error: Web search is disabled in this UI", true)
                     } else {
-                        val query = stringArg(arguments, "query", "q", "input")
+                        val query = stringArg(
+                            arguments, "query", "q", "input", "location", "state", "city", "place"
+                        )
                         if (query.isBlank()) {
                             ToolResult("Error: empty query", true)
                         } else {
@@ -48,8 +60,47 @@ object Tools {
                         }
                     }
                 }
+                "fetch_url" -> {
+                    if (!networkAllowed) {
+                        ToolResult("Error: Web access is disabled in this UI", true)
+                    } else {
+                        val url = stringArg(arguments, "url", "link", "input", "query")
+                        if (url.isBlank()) {
+                            ToolResult("Error: url must start with http:// or https://", true)
+                        } else {
+                            ToolResult(fetchUrl(url), false)
+                        }
+                    }
+                }
+                "weather" -> {
+                    if (!networkAllowed) {
+                        ToolResult("Error: Web access is disabled in this UI", true)
+                    } else {
+                        val location = stringArg(
+                            arguments, "location", "city", "place", "state", "query", "input"
+                        )
+                        if (location.isBlank()) {
+                            ToolResult("Error: location required", true)
+                        } else {
+                            ToolResult(getWeather(location), false)
+                        }
+                    }
+                }
+                "remember" -> {
+                    val text = stringArg(arguments, "text", "fact", "content", "memory", "input")
+                    ToolResult(remember(text, memoryPath), false)
+                }
+                "recall" -> {
+                    val query = stringArg(arguments, "query", "about", "topic", "input")
+                    val limit = arguments.optInt("limit", 5)
+                    ToolResult(recall(query, limit, memoryPath), false)
+                }
+                "forget" -> {
+                    val query = stringArg(arguments, "query", "text", "fact", "input")
+                    ToolResult(forget(query, memoryPath), false)
+                }
                 else -> ToolResult(
-                    "Error: unknown tool '$name'; available: calculator, python, get_datetime, web_search",
+                    "Error: unknown tool '$name'; available: $TOOL_LIST",
                     true
                 )
             }
@@ -68,8 +119,30 @@ object Tools {
         return ""
     }
 
+    private val TIMEZONE_ALIASES = mapOf(
+        "kerala" to "Asia/Kolkata",
+        "malappuram" to "Asia/Kolkata",
+        "kolkata" to "Asia/Kolkata",
+        "delhi" to "Asia/Kolkata",
+        "mumbai" to "Asia/Kolkata",
+        "india" to "Asia/Kolkata",
+        "ist" to "Asia/Kolkata",
+        "tokyo" to "Asia/Tokyo",
+        "japan" to "Asia/Tokyo",
+        "london" to "Europe/London",
+        "uk" to "Europe/London",
+        "new york" to "America/New_York",
+        "newyork" to "America/New_York",
+        "dubai" to "Asia/Dubai",
+        "singapore" to "Asia/Singapore",
+        "sydney" to "Australia/Sydney",
+        "utc" to "UTC",
+        "gmt" to "UTC"
+    )
+
     fun getDateTime(timezoneName: String): String {
-        val label = timezoneName.trim()
+        val rawLabel = timezoneName.trim()
+        val label = TIMEZONE_ALIASES[rawLabel.lowercase(Locale.US).replace("_", " ")] ?: rawLabel
         val zone = try {
             if (label.isEmpty() || label.equals("local", ignoreCase = true)) {
                 ZoneId.systemDefault()
@@ -160,13 +233,225 @@ object Tools {
         return cleaned.joinToString("\n") { "- $it" }.take(2500)
     }
 
-    private fun enc(value: String): String = URLEncoder.encode(value, "UTF-8")
-
-    private fun httpGetJson(url: String): JSONObject {
-        val conn = URL(url).openConnection() as HttpURLConnection
+    fun fetchUrl(rawUrl: String, maxChars: Int = 2200): String {
+        var u = rawUrl.trim().trim('<', '>', '"', '\'')
+        if (!Regex("""^https?://""", RegexOption.IGNORE_CASE).containsMatchIn(u)) {
+            if (Regex("""^[\w.-]+\.[A-Za-z]{2,}(?:/.*)?\z""").matches(u)) {
+                u = "https://$u"
+            } else {
+                throw IllegalArgumentException("url must start with http:// or https://")
+            }
+        }
+        val conn = URL(u).openConnection() as HttpURLConnection
         conn.requestMethod = "GET"
         conn.connectTimeout = 8000
         conn.readTimeout = 8000
+        conn.setRequestProperty(
+            "User-Agent",
+            "Mozilla/5.0 (Linux; Android 14) ilyan-agent/1.0"
+        )
+        conn.setRequestProperty("Accept", "text/html,application/xhtml+xml,text/plain,*/*")
+        val raw = try {
+            val code = conn.responseCode
+            if (code !in 200..299) throw IOException("could not fetch URL: HTTP $code")
+            val buffer = ByteArrayOutputStream()
+            conn.inputStream.use { input ->
+                val chunk = ByteArray(8192)
+                var total = 0
+                while (total < 250000) {
+                    val read = input.read(chunk)
+                    if (read < 0) break
+                    val allowed = minOf(read, 250000 - total)
+                    buffer.write(chunk, 0, allowed)
+                    total += allowed
+                }
+            }
+            buffer.toString("UTF-8")
+        } catch (e: IOException) {
+            throw IOException(e.message ?: "could not fetch URL")
+        } finally {
+            conn.disconnect()
+        }
+
+        val titleMatch = Regex("""(?is)<title[^>]*>(.*?)</title>""").find(raw)
+        val title = titleMatch?.groupValues?.get(1)?.let { fragment ->
+            Html.fromHtml(fragment, Html.FROM_HTML_MODE_LEGACY).toString()
+        }?.replace(Regex("""\s+"""), " ")?.trim() ?: ""
+        var text = raw.replace(
+            Regex("""(?is)<(script|style|noscript|svg|template)[^>]*>.*?</\1>"""),
+            " "
+        )
+        text = text.replace(Regex("""(?is)<!--.*?-->"""), " ")
+        text = text.replace(Regex("""(?s)<[^>]+>"""), " ")
+        text = Html.fromHtml(text, Html.FROM_HTML_MODE_LEGACY).toString()
+        text = text.replace(Regex("""\s+"""), " ").trim()
+        if (text.isEmpty()) return "Fetched $u but no readable text was found."
+        val header = if (title.isNotEmpty()) "Title: $title\nURL: $u\n" else "URL: $u\n"
+        val limit = maxChars.coerceIn(300, 6000)
+        return (header + text).take(limit + header.length)
+    }
+
+    fun getWeather(location: String): String {
+        val loc = location.trim()
+        if (loc.isEmpty()) throw IllegalArgumentException("location required")
+        val url = "https://wttr.in/" + enc(loc) + "?format=j1"
+        val data = try {
+            httpGetJson(url, timeoutMs = 10000)
+        } catch (e: Exception) {
+            throw IOException("weather service unavailable: ${e.message ?: e.javaClass.simpleName}")
+        }
+        try {
+            val current = data.optJSONArray("current_condition")?.optJSONObject(0) ?: JSONObject()
+            val desc = current.optJSONArray("weatherDesc")
+                ?.optJSONObject(0)
+                ?.optString("value", "")
+                ?.trim()
+                ?: ""
+            val parts = ArrayList<String>()
+            parts.add("$loc now: ${current.optString("temp_C", "?")}°C")
+            parts.add("feels like ${current.optString("FeelsLikeC", "?")}°C")
+            if (desc.isNotEmpty()) parts.add(desc)
+            parts.add("humidity ${current.optString("humidity", "?")}%")
+            parts.add("wind ${current.optString("windspeedKmph", "?")} km/h")
+            val lines = ArrayList<String>()
+            lines.add(parts.joinToString(", "))
+            val days = data.optJSONArray("weather")
+            if (days != null) {
+                for (i in 0 until minOf(days.length(), 3)) {
+                    val day = days.optJSONObject(i) ?: continue
+                    var line = "${day.optString("date", "")}: " +
+                        "${day.optString("mintempC", "?")}°C to ${day.optString("maxtempC", "?")}°C"
+                    val hourly = day.optJSONArray("hourly")
+                    if (hourly != null && hourly.length() > 0) {
+                        val mid = hourly.optJSONObject(hourly.length() / 2)
+                        val hdesc = mid?.optJSONArray("weatherDesc")
+                            ?.optJSONObject(0)
+                            ?.optString("value", "")
+                            ?.trim()
+                            ?: ""
+                        if (hdesc.isNotEmpty()) line += ", $hdesc"
+                    }
+                    lines.add(line)
+                }
+            }
+            if (lines.size == 1) throw IOException("weather service returned no forecast")
+            return lines.joinToString("\n").take(1200)
+        } catch (e: Exception) {
+            throw IOException("invalid weather response: ${e.message ?: e.javaClass.simpleName}")
+        }
+    }
+
+    private fun memoryFile(memoryPath: String?): File {
+        if (!memoryPath.isNullOrBlank()) return File(memoryPath)
+        val tmp = System.getProperty("java.io.tmpdir") ?: "."
+        return File(tmp, "ilyan_agent_memory.json")
+    }
+
+    private fun loadMemory(memoryPath: String?): MutableList<String> {
+        val file = memoryFile(memoryPath)
+        if (!file.exists()) return ArrayList()
+        return try {
+            val array = JSONArray(file.readText(Charsets.UTF_8))
+            val items = ArrayList<String>()
+            for (i in 0 until array.length()) {
+                val item = array.optString(i, "").trim()
+                if (item.isNotEmpty()) items.add(item)
+            }
+            items
+        } catch (_: Exception) {
+            ArrayList()
+        }
+    }
+
+    private fun saveMemory(items: List<String>, memoryPath: String?) {
+        try {
+            val file = memoryFile(memoryPath)
+            file.parentFile?.mkdirs()
+            val array = JSONArray()
+            for (item in items) array.put(item)
+            val temp = File(file.absolutePath + ".tmp")
+            temp.writeText(array.toString(), Charsets.UTF_8)
+            if (!temp.renameTo(file)) {
+                file.writeText(array.toString(), Charsets.UTF_8)
+                temp.delete()
+            }
+        } catch (e: Exception) {
+            throw IOException("could not save memory: ${e.message ?: e.javaClass.simpleName}")
+        }
+    }
+
+    fun remember(rawText: String, memoryPath: String? = null): String {
+        val fact = rawText.replace(Regex("""\s+"""), " ").trim()
+        if (fact.isEmpty()) throw IllegalArgumentException("nothing to remember")
+        val items = loadMemory(memoryPath)
+        if (items.any { it.lowercase(Locale.US) == fact.lowercase(Locale.US) }) {
+            return "Already remembered: $fact"
+        }
+        items.add(fact.take(1000))
+        val trimmed = if (items.size > 200) items.takeLast(200) else items
+        saveMemory(trimmed, memoryPath)
+        return "Remembered: $fact"
+    }
+
+    fun recall(rawQuery: String = "", rawLimit: Int = 5, memoryPath: String? = null): String {
+        val items = loadMemory(memoryPath)
+        if (items.isEmpty()) return "No memories stored yet."
+        val count = rawLimit.coerceIn(1, 10)
+        val query = rawQuery.trim()
+        if (query.isNotEmpty()) {
+            val words = Regex("""[\w'-]+""").findAll(query.lowercase(Locale.US))
+                .map { it.value }
+                .filter { it.length > 1 }
+                .toList()
+            val scored = ArrayList<Pair<Int, Int>>()
+            for ((idx, item) in items.withIndex()) {
+                val low = item.lowercase(Locale.US)
+                var score = 0
+                if (low.contains(query.lowercase(Locale.US))) score += 2
+                score += words.count { low.contains(it) }
+                if (score > 0) scored.add(score to idx)
+            }
+            if (scored.isEmpty()) return "No matching memories for \"$query\"."
+            scored.sortWith(compareByDescending<Pair<Int, Int>> { it.first }.thenByDescending { it.second })
+            val lines = ArrayList<String>()
+            lines.add("Memories matching \"$query\":")
+            for (pair in scored.take(count)) lines.add("- " + items[pair.second])
+            return lines.joinToString("\n").take(1600)
+        }
+        val selected = items.takeLast(count)
+        val lines = ArrayList<String>()
+        lines.add("Stored memories:")
+        for (item in selected) lines.add("- $item")
+        return lines.joinToString("\n").take(1600)
+    }
+
+    fun forget(rawQuery: String, memoryPath: String? = null): String {
+        val query = rawQuery.trim()
+        if (query.isEmpty()) throw IllegalArgumentException("memory query required")
+        val items = loadMemory(memoryPath)
+        val queryLower = query.lowercase(Locale.US)
+        val keep = if (queryLower in setOf(
+                "everything", "all", "all memories", "my memories", "all of my memories"
+            )
+        ) {
+            emptyList()
+        } else {
+            items.filterNot { it.lowercase(Locale.US).contains(queryLower) }
+        }
+        val removed = items.size - keep.size
+        if (removed == 0) return "No memories matched \"$query\"."
+        saveMemory(keep, memoryPath)
+        return "Forgot $removed memory item(s) matching \"$query\"."
+    }
+
+    private fun enc(value: String): String =
+        URLEncoder.encode(value, "UTF-8").replace("+", "%20")
+
+    private fun httpGetJson(url: String, timeoutMs: Int = 8000): JSONObject {
+        val conn = URL(url).openConnection() as HttpURLConnection
+        conn.requestMethod = "GET"
+        conn.connectTimeout = timeoutMs
+        conn.readTimeout = timeoutMs
         conn.setRequestProperty("User-Agent", "ilyan-agent/1.0")
         conn.setRequestProperty("Accept", "application/json")
         try {

@@ -194,7 +194,7 @@ private fun OnboardingScreen(
         ) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 FeatureRow("Runs locally", "Import a GGUF model once. Chats and models stay on this device.")
-                FeatureRow("Agent tools", "Calculator, date/time and web search are available inside the Ilyan app.")
+                FeatureRow("Agent tools", "Calculator, Python, date/time, weather, page reading, memory and web search are available inside the Ilyan app.")
                 FeatureRow("Normal LLM too", "The same GGUF file remains a general chat model for any other app.")
             }
         }
@@ -1115,7 +1115,7 @@ private fun SettingsScreen(
                 Column(Modifier.padding(14.dp)) {
                     SwitchRow(
                         title = "Use tools in chat",
-                        detail = "Let Ilyan call calculator, date/time and web search when helpful.",
+                        detail = "Let Ilyan use calculator, Python, date/time, weather, page reading, memory and web search when helpful.",
                         checked = settings.agentEnabled,
                         enabled = true,
                         onChange = { onSettings(settings.copy(agentEnabled = it)) }
@@ -1125,8 +1125,8 @@ private fun SettingsScreen(
                         color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
                     )
                     SwitchRow(
-                        title = "Allow web search",
-                        detail = "Uses the internet only when the model calls the web_search tool.",
+                        title = "Allow web access",
+                        detail = "Uses the internet only when needed for web search, weather or reading a URL.",
                         checked = settings.webSearchEnabled && settings.agentEnabled,
                         enabled = settings.agentEnabled,
                         onChange = { onSettings(settings.copy(webSearchEnabled = it)) }

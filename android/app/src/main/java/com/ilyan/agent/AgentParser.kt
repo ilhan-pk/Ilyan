@@ -1,5 +1,6 @@
 package com.ilyan.agent
 
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
 
@@ -7,30 +8,115 @@ import java.util.Locale
  * Robust parser for Ilyan's one-line `TOOL: {...}` protocol.
  *
  * Mirrors agent/tools.py so the Android app and the Python interface accept the
- * same tool calls, including fenced/multi-line JSON, `<tool_call>` tags, bare
- * JSON objects and the `TOOL: calculator(17 * 6)` shorthand.
+ * same tool calls, including fenced/multi-line JSON, `<tool_call>` tags,
+ * JSON arrays, bare JSON objects, common model-invented aliases and the
+ * `TOOL: calculator(17 * 6)` shorthand.
  */
 object AgentParser {
     data class ParsedCall(val name: String, val arguments: JSONObject)
 
-    private val TOOL_TAG = Regex("""<tool_call>\s*(\{.*?\})\s*</tool_call>""", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+    private val TOOL_TAG = Regex(
+        """<tool_call>\s*(.*?)\s*</tool_call>""",
+        setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
+    )
+    private val TOOL_TAG_BLOCK = Regex(
+        """<tool_call\b[^>]*>.*?</tool_call>""",
+        setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
+    )
+    private val TOOL_TAG_OPEN = Regex(
+        """<tool_call\b.*""",
+        setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
+    )
     private val TOOL_LINE = Regex("""(?im)^\s*(?:TOOL|ACTION)\s*:\s*(.+?)\s*$""")
     private val TOOL_MARKER = Regex("""(?is)(?:TOOL|ACTION)\s*:""")
     private val TOOL_FUNC = Regex("""(?is)^\s*(?:TOOL|ACTION)\s*:\s*([A-Za-z_][\w-]*)\s*\((.*)\)\s*$""")
     private val FENCE = Regex("""^```(?:json)?\s*|\s*```$""", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+
+    private val PLACEHOLDER_TOOLS = setOf(
+        "tool_name", "tool", "system", "function", "none", "null"
+    )
+
+    private val ALIASES = mapOf(
+        "calculator" to "calculator",
+        "calc" to "calculator",
+        "calculate" to "calculator",
+        "math" to "calculator",
+        "arithmetic" to "calculator",
+        "python" to "python",
+        "run_python" to "python",
+        "python_exec" to "python",
+        "exec_python" to "python",
+        "get_datetime" to "get_datetime",
+        "datetime" to "get_datetime",
+        "date_time" to "get_datetime",
+        "get_date" to "get_datetime",
+        "get_time" to "get_datetime",
+        "current_time" to "get_datetime",
+        "current_date" to "get_datetime",
+        "date" to "get_datetime",
+        "time" to "get_datetime",
+        "clock" to "get_datetime",
+        "web_search" to "web_search",
+        "websearch" to "web_search",
+        "search" to "web_search",
+        "search_web" to "web_search",
+        "web" to "web_search",
+        "browse" to "web_search",
+        "google" to "web_search",
+        "internet_search" to "web_search",
+        "web_lookup" to "web_search",
+        "fetch_url" to "fetch_url",
+        "fetch" to "fetch_url",
+        "open_url" to "fetch_url",
+        "read_url" to "fetch_url",
+        "visit_url" to "fetch_url",
+        "browser" to "fetch_url",
+        "url" to "fetch_url",
+        "weather" to "weather",
+        "forecast" to "weather",
+        "get_weather" to "weather",
+        "remember" to "remember",
+        "save_memory" to "remember",
+        "memory_save" to "remember",
+        "store_memory" to "remember",
+        "recall" to "recall",
+        "get_memory" to "recall",
+        "memory_recall" to "recall",
+        "retrieve_memory" to "recall",
+        "search_memory" to "recall",
+        "forget" to "forget",
+        "delete_memory" to "forget",
+        "memory_forget" to "forget"
+    )
+
+    fun canonicalToolName(raw: String): String {
+        val cleaned = raw.trim().lowercase(Locale.US)
+            .replace(Regex("""[-\s]+"""), "_")
+            .trim('_')
+        return ALIASES[cleaned] ?: cleaned
+    }
 
     fun parse(text: String?): ParsedCall? {
         val raw = (text ?: "").trim()
         if (raw.isEmpty()) return null
 
         val candidates = ArrayList<String>()
-        TOOL_TAG.find(raw)?.let { candidates.add(it.groupValues[1]) }
+        for (match in TOOL_TAG.findAll(raw)) {
+            val value = match.groupValues[1].trim()
+            if (value.isNotEmpty()) candidates.add(value)
+        }
         for (match in TOOL_LINE.findAll(raw)) {
             val line = match.groupValues[1].trim()
             if (line.isNotEmpty()) candidates.add(line)
         }
-        if (candidates.isEmpty() && raw.startsWith("{") && raw.endsWith("}")) {
+        if (candidates.isEmpty() && (raw.startsWith("{") || raw.startsWith("["))) {
             candidates.add(raw)
+        }
+        if (candidates.isEmpty() && raw.startsWith("```")) {
+            val fenced = raw.replace(FENCE, "").trim()
+            if (fenced.startsWith("{") || fenced.startsWith("[")) {
+                candidates.add(fenced)
+            }
         }
 
         for (candidate in candidates) {
@@ -38,8 +124,8 @@ object AgentParser {
             if (cand.startsWith("```")) {
                 cand = cand.replace(FENCE, "").trim()
             }
-            val obj = parseJsonObject(cand)
-            val call = normalize(obj)
+            val value = parseJsonValue(cand)
+            val call = normalize(value)
             if (call != null) return call
         }
 
@@ -47,8 +133,8 @@ object AgentParser {
         val marker = TOOL_MARKER.find(raw)
         if (marker != null) {
             val after = raw.substring(marker.range.last + 1)
-            if (after.contains("{")) {
-                val call = normalize(firstJsonObject(after))
+            if (after.contains("{") || after.contains("[")) {
+                val call = normalize(parseJsonValue(after))
                 if (call != null) return call
             }
         }
@@ -56,7 +142,8 @@ object AgentParser {
         // TOOL: calculator(17 * 6) fallback.
         val func = TOOL_FUNC.matchEntire(raw)
         if (func != null) {
-            val name = func.groupValues[1].trim().lowercase(Locale.US).replace('-', '_')
+            val name = canonicalToolName(func.groupValues[1])
+            if (name.isEmpty() || name in PLACEHOLDER_TOOLS) return null
             val rawArgs = func.groupValues[2].trim()
             val parsedArgs = try {
                 parseArguments(JSONObject(rawArgs))
@@ -69,25 +156,72 @@ object AgentParser {
     }
 
     fun looksLikeToolCall(reply: String): Boolean =
-        parse(reply) != null || reply.contains("TOOL:", ignoreCase = true) ||
-            reply.contains("<tool_call", ignoreCase = true)
+        parse(reply) != null ||
+            reply.contains("TOOL:", ignoreCase = true) ||
+            reply.contains("ACTION:", ignoreCase = true) ||
+            reply.contains("<tool_call", ignoreCase = true) ||
+            reply.contains("\"tool_name\"", ignoreCase = true)
 
-    private fun parseJsonObject(text: String): Any? {
-        try {
-            return JSONObject(text)
-        } catch (_: Exception) {
-            // Continue with extraction below.
+    /** Remove leaked XML tool tags, TOOL/ACTION lines and tool JSON from final text. */
+    fun cleanFinalText(text: String?): String {
+        var out = text ?: ""
+        out = TOOL_TAG_BLOCK.replace(out, " ")
+        out = TOOL_TAG_OPEN.replace(out, " ")
+        val fencedTool = Regex(
+            """```(?:json)?\s*(?:\[|\{).*?```""",
+            setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
+        )
+        out = fencedTool.replace(out) { match ->
+            val block = match.value
+            if (parse(block) != null) " " else block
         }
-        val start = text.indexOf('{')
-        val end = text.lastIndexOf('}')
-        if (start >= 0 && end > start) {
+        val lines = out.lines().filterNot { line ->
+            val trimmed = line.trim()
+            val upper = trimmed.uppercase(Locale.US)
+            upper.startsWith("TOOL:") || upper.startsWith("ACTION:") ||
+                upper.startsWith("<TOOL_CALL") ||
+                ((trimmed.startsWith("{\"name\"") || trimmed.startsWith("[{\"name\"") ||
+                    trimmed.startsWith("{\n") || trimmed.startsWith("[{")) &&
+                    trimmed.contains("\"name\"") && trimmed.contains("\"arguments\"") &&
+                    (parse(trimmed) != null || trimmed.contains("\"tool_name\"")))
+        }
+        return lines.joinToString("\n")
+            .replace(Regex("""[ \t]+\n"""), "\n")
+            .replace(Regex("""\n{3,}"""), "\n\n")
+            .trim()
+    }
+
+    private fun parseJsonValue(text: String): Any? {
+        val trimmed = text.trim()
+        try {
+            return JSONObject(trimmed)
+        } catch (_: Exception) {
+            // Continue below.
+        }
+        try {
+            return JSONArray(trimmed)
+        } catch (_: Exception) {
+            // Continue below.
+        }
+        val startObj = trimmed.indexOf('{')
+        val endObj = trimmed.lastIndexOf('}')
+        if (startObj >= 0 && endObj > startObj) {
             try {
-                return JSONObject(text.substring(start, end + 1))
+                return JSONObject(trimmed.substring(startObj, endObj + 1))
             } catch (_: Exception) {
-                // Continue with balanced extraction below.
+                // Continue below.
             }
         }
-        return firstJsonObject(text)
+        val startArr = trimmed.indexOf('[')
+        val endArr = trimmed.lastIndexOf(']')
+        if (startArr >= 0 && endArr > startArr) {
+            try {
+                return JSONArray(trimmed.substring(startArr, endArr + 1))
+            } catch (_: Exception) {
+                // Continue below.
+            }
+        }
+        return firstJsonObject(trimmed)
     }
 
     private fun firstJsonObject(text: String): JSONObject? {
@@ -129,20 +263,39 @@ object AgentParser {
     }
 
     private fun normalize(obj: Any?): ParsedCall? {
+        if (obj is JSONArray) {
+            for (i in 0 until obj.length()) {
+                val call = normalize(obj.opt(i))
+                if (call != null) return call
+            }
+            return null
+        }
         val json = obj as? JSONObject ?: return null
         val function = json.optJSONObject("function")
         var rawName: Any? = if (function != null) function.opt("name") else null
         if (rawName == null || rawName == JSONObject.NULL || (rawName as? String)?.isBlank() == true) {
             rawName = firstValue(json, "name", "tool", "function")
         }
-        val name = when (rawName) {
+        val rawNameText = when (rawName) {
             is String -> rawName
             is JSONObject -> rawName.optString("name", "")
             else -> ""
-        }.trim().lowercase(Locale.US).replace('-', '_')
-        if (name.isEmpty()) return null
+        }.trim()
+        val name = canonicalToolName(rawNameText)
+        if (name.isEmpty() || name in PLACEHOLDER_TOOLS) return null
 
-        val rawArgs = firstValue(json, "arguments", "args", "input", "parameters")
+        var rawArgs = firstValue(json, "arguments", "args", "input", "parameters")
+        if (rawArgs == null) {
+            val rest = JSONObject()
+            val keys = json.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                if (key != "name" && key != "tool" && key != "function") {
+                    rest.put(key, json.opt(key))
+                }
+            }
+            rawArgs = if (rest.length() > 0) rest else null
+        }
         return ParsedCall(name, parseArguments(rawArgs))
     }
 
@@ -156,6 +309,7 @@ object AgentParser {
     private fun parseArguments(raw: Any?): JSONObject {
         if (raw == null) return JSONObject()
         if (raw is JSONObject) return raw
+        if (raw is JSONArray) return JSONObject().put("input", raw)
         if (raw is String) {
             val text = raw.trim()
             if (text.isEmpty()) return JSONObject()
@@ -175,6 +329,10 @@ object AgentParser {
             "python" -> "code"
             "get_datetime" -> "timezone"
             "web_search" -> "query"
+            "fetch_url" -> "url"
+            "weather" -> "location"
+            "remember", "forget" -> "text"
+            "recall" -> "query"
             else -> "input"
         }
         return JSONObject().put(key, value)

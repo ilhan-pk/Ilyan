@@ -7,10 +7,12 @@ auto-detection.
 
 from __future__ import annotations
 
+import json
 from typing import Any, Callable
 
+from .planner import plan_tool_calls
 from .prompt import SYSTEM_PROMPT
-from .tools import execute_tool, parse_tool_call
+from .tools import execute_tool, parse_tool_call, strip_tool_markup
 
 DEFAULT_STOP = ["<|im_end|>", "<|endoftext|>"]
 
@@ -129,6 +131,70 @@ class LlamaChat:
                 pass
 
 
+def _answer_mentions(text: str, value: str) -> bool:
+    if value in text:
+        return True
+    if "." not in value:
+        return False
+    short = value.split(".", 1)[0][:4] + "."
+    return len(short) > 1 and short in text
+
+
+def _tool_result_answer(name: str, result: str) -> str:
+    if name == "get_datetime":
+        return f"The current date and time is {result}."
+    if name == "web_search":
+        return f"Here is what I found:\n{result}"
+    if name == "weather":
+        return f"Here is the weather:\n{result}"
+    if name == "fetch_url":
+        return f"Here is what the page says:\n{result}"
+    if name == "calculator":
+        return f"The answer is {result}."
+    return result
+
+
+def _finalize_answer(raw: str, trace: list[dict[str, Any]]) -> str:
+    """Sanitise final text and guard against ignoring a successful tool result."""
+    text = strip_tool_markup(raw)
+    success = [
+        t for t in trace
+        if t.get("type") == "tool" and not str(t.get("result", "")).startswith("Error:")
+    ]
+    lower = text.lower()
+    refusal_phrases = (
+        "no live", "no internet", "no real-time", "no real time",
+        "cannot access the internet", "can't access the internet",
+        "cannot access live", "can't access live",
+        "cannot provide real-time", "can't provide real-time",
+        "cannot provide real time", "can't provide real time",
+        "do not have access", "don't have access",
+        "do not have real-time", "don't have real-time",
+        "do not have live", "don't have live",
+        "i am offline", "i'm offline", "unable to access live",
+        "unable to access real-time", "unable to browse",
+    )
+    refusal = not text or any(phrase in lower for phrase in refusal_phrases)
+    if refusal and success:
+        if len(success) == 1:
+            last = success[0]
+            return _tool_result_answer(str(last.get("name", "")), str(last.get("result", "")))
+        return "\n\n".join(
+            _tool_result_answer(str(t.get("name", "")), str(t.get("result", "")))
+            for t in success
+        )
+
+    calc = next((t for t in reversed(success) if t.get("name") == "calculator"), None)
+    if calc is not None:
+        value = str(calc.get("result", "")).strip()
+        if value and len(value) <= 80 and not _answer_mentions(text, value):
+            calc_answer = f"The answer is {value}."
+            if len(success) <= 1 or not text:
+                return calc_answer
+            return text + "\n\n" + calc_answer
+    return text
+
+
 class IlyanAgent:
     """Small tool-calling agent loop around any chat function."""
 
@@ -137,7 +203,7 @@ class IlyanAgent:
         chat_fn: Callable[..., str],
         *,
         system_prompt: str = SYSTEM_PROMPT,
-        max_tool_rounds: int = 3,
+        max_tool_rounds: int = 4,
         max_history_messages: int = 6,
         max_observation_chars: int = 1600,
         temperature: float = 0.7,
@@ -146,6 +212,7 @@ class IlyanAgent:
         repeat_penalty: float = 1.1,
         allow_python: bool = True,
         allow_web: bool = True,
+        memory_path: str | None = None,
     ) -> None:
         self.chat_fn = chat_fn
         self.system_prompt = system_prompt
@@ -158,6 +225,7 @@ class IlyanAgent:
         self.repeat_penalty = float(repeat_penalty)
         self.allow_python = bool(allow_python)
         self.allow_web = bool(allow_web)
+        self.memory_path = memory_path
 
     def _complete(
         self, messages: list[dict[str, str]], temperature: float | None = None
@@ -195,10 +263,56 @@ class IlyanAgent:
         tool_calls = 0
         parse_failures = 0
 
+        # Deterministic pre-routing for clear tool intents (small models
+        # sometimes invent names like "search", "weather" or "tool_name").
+        planned = plan_tool_calls(user_message) if self.max_tool_rounds > 0 else []
+        for name, args in planned[: self.max_tool_rounds]:
+            tool_calls += 1
+            result = execute_tool(
+                name,
+                args,
+                allow_python=self.allow_python,
+                allow_web=self.allow_web,
+                memory_path=self.memory_path,
+            )
+            trace.append(
+                {
+                    "type": "tool",
+                    "round": tool_calls,
+                    "name": name,
+                    "arguments": args,
+                    "result": result,
+                    "planned": True,
+                }
+            )
+            observation = result[: self.max_observation_chars]
+            if len(result) > self.max_observation_chars:
+                observation += "\n[truncated]"
+            payload = json.dumps({"name": name, "arguments": args}, ensure_ascii=False)
+            messages.append({"role": "assistant", "content": "TOOL: " + payload})
+            messages.append(
+                {
+                    "role": "user",
+                    "content": (
+                        f"OBSERVATION ({name}):\n{observation}\n\n"
+                        "If more tool work is needed, call one more tool with a single "
+                        "TOOL line. Otherwise answer the user now."
+                    ),
+                }
+            )
+
         while True:
             reply = self._complete(messages)
             call = parse_tool_call(reply)
-            looks_like_tool = bool(call) or "TOOL:" in reply.upper() or "<tool_call" in reply.lower()
+            upper_reply = reply.upper()
+            lowered_reply = reply.lstrip().lower()
+            looks_like_tool = (
+                bool(call)
+                or "TOOL:" in upper_reply
+                or "ACTION:" in upper_reply
+                or "<tool_call" in reply.lower()
+                or (lowered_reply.startswith(("{", "[")) and '"name"' in reply and '"arguments"' in reply)
+            )
 
             if call is not None:
                 if tool_calls >= self.max_tool_rounds:
@@ -212,8 +326,8 @@ class IlyanAgent:
                             ),
                         }
                     )
-                    final = self._complete(messages, temperature=0.0)
-                    return final.strip() or "I could not complete the request.", trace
+                    final = _finalize_answer(self._complete(messages, temperature=0.0), trace)
+                    return final or "I could not complete the request.", trace
 
                 tool_calls += 1
                 name, args = call
@@ -222,6 +336,7 @@ class IlyanAgent:
                     args,
                     allow_python=self.allow_python,
                     allow_web=self.allow_web,
+                    memory_path=self.memory_path,
                 )
                 trace.append(
                     {
@@ -260,12 +375,7 @@ class IlyanAgent:
                     }
                 )
                 if parse_failures >= 2:
-                    lines = [
-                        ln
-                        for ln in reply.splitlines()
-                        if not ln.strip().upper().startswith(("TOOL:", "ACTION:"))
-                    ]
-                    final = "\n".join(lines).strip()
+                    final = _finalize_answer(reply, trace)
                     return final or "Sorry, I could not format that tool call correctly.", trace
                 messages.append({"role": "assistant", "content": reply})
                 messages.append(
@@ -280,5 +390,5 @@ class IlyanAgent:
                 )
                 continue
 
-            answer = reply.strip()
+            answer = _finalize_answer(reply, trace)
             return answer or "Sorry, I could not generate an answer.", trace

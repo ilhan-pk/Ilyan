@@ -37,7 +37,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val persistence = Persistence(application)
     private val repository = ModelRepository(application)
     private val engine = LlamaEngine()
-    private val agent = IlyanAgent(engine)
+    private val agent = IlyanAgent(
+        engine,
+        java.io.File(application.filesDir, "agent_memory.json").absolutePath
+    )
     private val cleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var generationJob: Job? = null
 

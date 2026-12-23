@@ -155,7 +155,7 @@ def build_gradio_app(args: argparse.Namespace):
     with gr.Blocks(title="Ilyan Agent") as demo:
         gr.Markdown(
             "# Ilyan Agent\n"
-            "Local GGUF chat with optional tools (`calculator`, `python`, `get_datetime`, `web_search`). "
+            "Local GGUF chat with tools (`calculator`, `python`, `get_datetime`, `web_search`, `fetch_url`, `weather`, `remember`, `recall`, `forget`). "
             "Recommended: template **ChatML**, temp **0.7**, repeat penalty **1.1**, context **2048**."
         )
         with gr.Row():
@@ -180,9 +180,9 @@ def build_gradio_app(args: argparse.Namespace):
                     temperature = gr.Slider(0.0, 1.5, value=args.temp, step=0.05, label="Temperature")
                     top_p = gr.Slider(0.1, 1.0, value=args.top_p, step=0.05, label="Top-p")
                     max_tokens = gr.Slider(64, 768, value=args.max_tokens, step=32, label="Max new tokens")
-                    max_rounds = gr.Slider(0, 5, value=3, step=1, label="Max tool calls per turn")
+                    max_rounds = gr.Slider(0, 5, value=4, step=1, label="Max tool calls per turn")
                     allow_python = gr.Checkbox(value=True, label="Allow Python tool (runs subprocess)")
-                    allow_web = gr.Checkbox(value=True, label="Allow web_search tool (needs internet)")
+                    allow_web = gr.Checkbox(value=True, label="Allow web tools: search, URL fetch and weather (needs internet)")
                 with gr.Accordion("System prompt", open=False):
                     gr.Textbox(value=SYSTEM_PROMPT, lines=14, interactive=False, show_copy_button=True)
                 with gr.Accordion("Tool trace", open=True):
@@ -224,7 +224,7 @@ def run_cli(args: argparse.Namespace) -> None:
     agent = IlyanAgent(
         chat,
         system_prompt=SYSTEM_PROMPT,
-        max_tool_rounds=3,
+        max_tool_rounds=4,
         temperature=args.temp,
         top_p=args.top_p,
         max_tokens=args.max_tokens,
