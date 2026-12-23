@@ -564,6 +564,67 @@ direct("What is an operating system?", "An operating system is the main software
 direct("What is open source?", "Open source software has source code that anyone can inspect, modify and share under its license.")
 direct("What is a bug in software?", "A bug is a mistake in software that makes it behave differently from what was intended.")
 
+# Capability questions are answered directly, never routed to a live tool,
+# and HTML app generation is a direct complete-document output task.
+direct("Do you have a web search tool?", "Yes. I can search the web for current information, and I also have calculator, Python, date/time, weather, page reading and memory tools.")
+direct("Can you search the web?", "Yes. Ask me to search for a topic or look something up, and I will use the web search tool when fresh information is needed.")
+direct(
+    "Build a simple notes app in HTML.",
+    """```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#f5f5f5;color:#111}
+.app{max-width:640px;margin:0 auto;padding:20px}
+h1{font-size:24px;margin:0 0 12px}
+.row{display:flex;gap:8px}
+input{flex:1;padding:12px;border:1px solid #bbb;border-radius:8px;font:inherit}
+button{padding:12px 16px;border:0;border-radius:8px;background:#111;color:#fff;font:inherit;cursor:pointer}
+ul{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+li{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:12px;border-radius:8px;border:1px solid #ddd}
+.del{background:#fff;color:#b00020;border:1px solid #ddd;padding:6px 10px}
+@media(max-width:480px){.row{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>Notes</h1>
+<div class="row">
+<input id="noteInput" placeholder="Write a note" aria-label="Note">
+<button id="addBtn" type="button">Add</button>
+</div>
+<ul id="noteList"></ul>
+</div>
+<script>
+const input=document.getElementById("noteInput");
+const list=document.getElementById("noteList");
+document.getElementById("addBtn").addEventListener("click",()=>{
+  const text=input.value.trim();
+  if(!text)return;
+  const li=document.createElement("li");
+  const span=document.createElement("span");
+  span.textContent=text;
+  const del=document.createElement("button");
+  del.className="del";
+  del.type="button";
+  del.textContent="Delete";
+  del.addEventListener("click",()=>li.remove());
+  li.append(span,del);
+  list.appendChild(li);
+  input.value="";
+  input.focus();
+});
+</script>
+</body>
+</html>
+```"""
+)
+
 # ---------------------------------------------------------------- validation
 assert len(ROWS) >= 250, len(ROWS)
 for row in ROWS:

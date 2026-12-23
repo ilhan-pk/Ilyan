@@ -568,6 +568,13 @@ _TOOL_ALIASES = {
     "memory_forget": "forget",
 }
 _PLACEHOLDER_TOOLS = {"tool_name", "tool", "system", "function", "none", "null"}
+_KNOWN_TOOL_SET = set(TOOL_NAMES)
+
+
+def is_known_tool(name: Any) -> bool:
+    """True if a parsed/aliased tool name is one of Ilyan's real tools."""
+    canonical = normalize_tool_name(name)
+    return bool(canonical) and canonical in _KNOWN_TOOL_SET
 
 
 def normalize_tool_name(name: Any) -> str:

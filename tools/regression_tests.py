@@ -347,18 +347,116 @@ try:
     kerala_time = execute_tool("get_datetime", {"timezone": "Kerala"})
     check(not kerala_time.startswith("Error:") and "IST" in kerala_time,
           f"get_datetime should accept friendly timezone names like Kerala: {kerala_time!r}")
+    from agent.core import _finalize_answer, _is_generic_answer, IlyanAgent
+    from agent.tools import is_known_tool, TOOL_NAMES
+    from agent.webgen import (
+        HTML_RULES, extract_html, is_html_generation_request, validate_html,
+    )
+
+    # Capability/meta questions and web-app generation must never trigger a tool.
+    for q in [
+        "Do you have a web search tool?",
+        "Do you have a web search tool",
+        "Can you search the web?",
+        "What tools do you have?",
+        "What can you do?",
+        "Build a phone design in HTML.",
+        "Create a black-and-white notes app.",
+    ]:
+        check(plan_tool_calls(q) == [], f"planner wrongly routed meta/HTML request {q!r}: {plan_tool_calls(q)!r}")
+    check([p[0] for p in plan_tool_calls("Search about who is Narendra Modi")] == ["web_search"],
+          "planner failed explicit 'search about' lookup")
+    check(is_html_generation_request("Build a phone design in HTML."),
+          "HTML generation request not detected")
+    check(not is_html_generation_request("How do I make a button in HTML?"),
+          "HTML how-to question wrongly treated as generation request")
+    check(not is_html_generation_request("Write a Python script to sort numbers"),
+          "Python request wrongly treated as HTML generation request")
+
+    check(not is_known_tool("phone") and is_known_tool("web_search"),
+          "is_known_tool must accept real tools and reject invented tools")
+    check(execute_tool("phone", {"size": 50}).startswith("Error:"),
+          "unknown tool must return an error instead of executing")
+
+    check(_is_generic_answer("Do you need further assistance?"),
+          "generic filler answer not detected")
+    tool_trace = [{"type": "tool", "name": "web_search", "arguments": {},
+                   "result": "- Narendra Modi is the Prime Minister of India.", "round": 1}]
+    filled = _finalize_answer("Do you need further assistance?", tool_trace)
+    check("Narendra Modi" in filled and "further assistance" not in filled.lower(),
+          f"filler answer was not replaced by tool observation: {filled!r}")
+
+    good_html = (
+        '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<title>Hi</title><style>body{font-family:sans-serif}.card{padding:12px}</style>'
+        '</head><body><div class="card">Hi</div></body></html>'
+    )
+    bad_html = '<!DOCTYPE html><html><head></head><body><div class="missing">Hi</div></body>'
+    errs = validate_html(bad_html)
+    check(any("viewport" in e for e in errs)
+          and any("</html>" in e for e in errs)
+          and any("undefined CSS" in e and "missing" in e for e in errs),
+          f"HTML validation missed expected errors: {errs!r}")
+    check(validate_html(good_html) == [], f"valid HTML reported errors: {validate_html(good_html)!r}")
+    check(extract_html("Here you go:\n```html\n" + good_html + "\n```\nDone.") == good_html,
+          "extract_html failed on fenced HTML document")
+
+    # HTML generation uses a generous budget and one repair pass.
+    html_calls = []
+    html_replies = iter(["<html><body>broken", good_html])
+    def fake_html_chat(messages, **kwargs):
+        html_calls.append(kwargs)
+        return next(html_replies)
+    html_agent = IlyanAgent(fake_html_chat)
+    html_answer, html_trace = html_agent.run("Build a phone design in HTML.")
+    check(html_answer == good_html and html_trace == [],
+          f"HTML generation/repair returned wrong result: {html_answer[:80]!r}")
+    check(len(html_calls) == 2 and html_calls[0].get("max_tokens", 0) >= 1024,
+          f"HTML generation should use >=1024 tokens and one repair pass: {html_calls!r}")
+
+    # Invented tools must never be executed and never loop error cards.
+    unknown_calls = []
+    def fake_unknown_chat(messages, **kwargs):
+        unknown_calls.append(messages)
+        return 'TOOL: {"name": "phone", "arguments": {"size": 50}}'
+    unknown_answer, unknown_trace = IlyanAgent(fake_unknown_chat).run("Tell me about classic phones.")
+    check(len(unknown_calls) == 2 and unknown_trace == []
+          and unknown_answer.strip() and "Error:" not in unknown_answer,
+          f"unknown tool guard failed: calls={len(unknown_calls)}, trace={unknown_trace!r}, ans={unknown_answer!r}")
+
+    recover_calls = []
+    recover_replies = iter([
+        'TOOL: {"name": "phone", "arguments": {"size": 50}}',
+        "I can answer that directly without a tool.",
+    ])
+    def fake_recover_chat(messages, **kwargs):
+        recover_calls.append(messages)
+        return next(recover_replies)
+    recover_answer, recover_trace = IlyanAgent(fake_recover_chat).run("Tell me about classic phones.")
+    check(recover_answer == "I can answer that directly without a tool."
+          and recover_trace == [] and len(recover_calls) == 2,
+          f"unknown tool recovery failed: {recover_answer!r}, {recover_trace!r}")
 except Exception as exc:
     check(False, f"python agent planner/parser self-test crashed: {type(exc).__name__}: {exc}")
 
 android_dir = os.path.join("android", "app", "src", "main", "java", "com", "ilyan", "agent")
 for filename, needles in {
     "AgentPlanner.kt": ["object AgentPlanner", "get_datetime", "web_search", "calculator",
-                        "weather", "fetch_url", "remember", "recall", "forget"],
+                        "weather", "fetch_url", "remember", "recall", "forget",
+                        "isCapabilityOrMeta", "isHtmlGenerationRequest"],
     "AgentParser.kt": ["fun cleanFinalText", "JSONArray", "canonicalToolName", "web_search",
-                       "fetch_url", "weather", "remember", "recall", "forget"],
-    "IlyanAgent.kt": ["AgentPlanner.plan", "cleanFinalText", "finalizeAnswer", "memoryPath"],
-    "Tools.kt": ["fetchUrl", "getWeather", "remember", "recall", "forget", "memoryPath"],
-    "AgentPrompt.kt": ["weather", "fetch_url", "remember", "recall", "forget"],
+                       "fetch_url", "weather", "remember", "recall", "forget",
+                       "KNOWN_TOOLS", "isKnownTool"],
+    "IlyanAgent.kt": ["AgentPlanner.plan", "cleanFinalText", "finalizeAnswer", "memoryPath",
+                      "isKnownTool", "unknownToolReply", "HTML_RULES", "isGenericAnswer"],
+    "Tools.kt": ["fetchUrl", "getWeather", "remember", "recall", "forget", "memoryPath",
+                 "PythonBridge.run"],
+    "AgentPrompt.kt": ["weather", "fetch_url", "remember", "recall", "forget",
+                       "HTML_RULES", "unknownToolReply"],
+    "HtmlQuality.kt": ["isHtmlGenerationRequest", "isHtmlDocument", "validate", "extractHtml"],
+    "PythonBridge.kt": ["run_code", "chaquo"],
+    "IlyanApplication.kt": ["class IlyanApplication", "instance"],
 }.items():
     path = os.path.join(android_dir, filename)
     check(os.path.exists(path), f"missing Android agent fix file: {filename}")
@@ -366,6 +464,32 @@ for filename, needles in {
         text = open(path, encoding="utf-8").read()
         for needle in needles:
             check(needle in text, f"{filename} missing expected fix token: {needle!r}")
+
+# Android embedded Python + Chaquopy setup and app enrollment wiring
+py_path = os.path.join("android", "app", "src", "main", "python", "ilyan_python.py")
+check(os.path.exists(py_path), "missing Android on-device Python module ilyan_python.py")
+if os.path.exists(py_path):
+    py_text = open(py_path, encoding="utf-8").read()
+    for needle in ["def run_code", "TimeoutError", "settrace", "MAX_OUTPUT_CHARS"]:
+        check(needle in py_text, f"ilyan_python.py missing {needle!r}")
+for path, needles in {
+    "android/app/build.gradle.kts": ['id("com.chaquo.python")', 'version = "3.12"',
+                                     'buildPython("python3")', "arm64-v8a", "x86_64"],
+    "android/build.gradle.kts": ['id("com.chaquo.python") version "17.2.0"'],
+    "android/app/src/main/AndroidManifest.xml": ['android:name=".IlyanApplication"'],
+    "android/app/src/main/java/com/ilyan/agent/ui/IlyanApp.kt": [
+        "HtmlQuality", "HtmlPreviewView", "AssistantContent", "CopyButton", "onCancelImport",
+        "splitContentBlocks", "WebView",
+    ],
+    "android/app/src/main/java/com/ilyan/agent/MainViewModel.kt": [
+        "freeBytes", "cancelImport", "importJob",
+    ],
+}.items():
+    check(os.path.exists(path), f"missing Android wiring file: {path}")
+    if os.path.exists(path):
+        text = open(path, encoding="utf-8").read()
+        for needle in needles:
+            check(needle in text, f"{path} missing expected token: {needle!r}")
 
 # ------------------------------------------------------- pipeline safeguards
 src = open("train_llm.py", encoding="utf-8").read()

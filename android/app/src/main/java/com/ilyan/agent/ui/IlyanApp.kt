@@ -102,6 +102,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ilyan.agent.AppSettings
 import com.ilyan.agent.ChatMessage
 import com.ilyan.agent.ChatSession
+import com.ilyan.agent.HtmlQuality
 import com.ilyan.agent.MainViewModel
 import com.ilyan.agent.ModelInfo
 import com.ilyan.agent.ModelRepository
@@ -851,7 +852,6 @@ private fun splitContentBlocks(content: String): List<ContentBlock> {
     return blocks
 }
 
-@Composable
 private fun copyText(context: Context, label: String, text: String) {
     try {
         val manager = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager

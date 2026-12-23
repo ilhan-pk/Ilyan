@@ -12,7 +12,20 @@ from typing import Any, Callable
 
 from .planner import plan_tool_calls
 from .prompt import SYSTEM_PROMPT
-from .tools import execute_tool, parse_tool_call, strip_tool_markup
+from .tools import (
+    TOOL_NAMES,
+    execute_tool,
+    is_known_tool,
+    parse_tool_call,
+    strip_tool_markup,
+)
+from .webgen import (
+    HTML_RULES,
+    REPAIR_PREFIX,
+    extract_html,
+    is_html_generation_request,
+    validate_html,
+)
 
 DEFAULT_STOP = ["<|im_end|>", "<|endoftext|>"]
 
@@ -154,6 +167,40 @@ def _tool_result_answer(name: str, result: str) -> str:
     return result
 
 
+_REFUSAL_PHRASES = (
+    "no live", "no internet", "no real-time", "no real time",
+    "cannot access the internet", "can't access the internet",
+    "cannot access live", "can't access live",
+    "cannot provide real-time", "can't provide real-time",
+    "cannot provide real time", "can't provide real time",
+    "do not have access", "don't have access",
+    "do not have real-time", "don't have real-time",
+    "do not have live", "don't have live",
+    "i am offline", "i'm offline", "unable to access live",
+    "unable to access real-time", "unable to browse",
+    "i don't know", "i do not know", "i couldn't find", "i could not find",
+    "i'm not sure", "i am not sure",
+)
+_GENERIC_FILLERS = (
+    "do you need further assistance", "do you need any further assistance",
+    "is there anything else", "anything else i can help",
+    "how can i help you", "how may i help you", "how can i assist you",
+    "let me know if you need anything else", "let me know if you need more help",
+    "i hope this helps", "hope this helps", "feel free to ask",
+)
+
+
+def _is_generic_answer(text: str) -> bool:
+    normalized = " ".join(text.lower().split()).strip(" .!?,:;-")
+    if not normalized:
+        return True
+    if normalized in {"ok", "okay", "sure", "yes", "no", "done"} and len(normalized) <= 20:
+        return True
+    if len(normalized) <= 140 and any(normalized == p or normalized.startswith(p) for p in _GENERIC_FILLERS):
+        return True
+    return False
+
+
 def _finalize_answer(raw: str, trace: list[dict[str, Any]]) -> str:
     """Sanitise final text and guard against ignoring a successful tool result."""
     text = strip_tool_markup(raw)
@@ -162,19 +209,11 @@ def _finalize_answer(raw: str, trace: list[dict[str, Any]]) -> str:
         if t.get("type") == "tool" and not str(t.get("result", "")).startswith("Error:")
     ]
     lower = text.lower()
-    refusal_phrases = (
-        "no live", "no internet", "no real-time", "no real time",
-        "cannot access the internet", "can't access the internet",
-        "cannot access live", "can't access live",
-        "cannot provide real-time", "can't provide real-time",
-        "cannot provide real time", "can't provide real time",
-        "do not have access", "don't have access",
-        "do not have real-time", "don't have real-time",
-        "do not have live", "don't have live",
-        "i am offline", "i'm offline", "unable to access live",
-        "unable to access real-time", "unable to browse",
+    refusal = (
+        not text
+        or any(phrase in lower for phrase in _REFUSAL_PHRASES)
+        or _is_generic_answer(text)
     )
-    refusal = not text or any(phrase in lower for phrase in refusal_phrases)
     if refusal and success:
         if len(success) == 1:
             last = success[0]
@@ -228,15 +267,51 @@ class IlyanAgent:
         self.memory_path = memory_path
 
     def _complete(
-        self, messages: list[dict[str, str]], temperature: float | None = None
+        self,
+        messages: list[dict[str, str]],
+        temperature: float | None = None,
+        max_tokens: int | None = None,
     ) -> str:
         return self.chat_fn(
             messages,
             temperature=self.temperature if temperature is None else temperature,
             top_p=self.top_p,
-            max_tokens=self.max_tokens,
+            max_tokens=int(max_tokens or self.max_tokens),
             repeat_penalty=self.repeat_penalty,
         )
+
+    def _run_html_generation(self, messages: list[dict[str, str]]) -> str:
+        """Generate, validate and (if needed) repair a complete HTML document."""
+        ctx = [dict(m) for m in messages]
+        ctx[0]["content"] = str(ctx[0].get("content") or "") + "\n\n" + HTML_RULES
+        max_tokens = max(self.max_tokens, 1024)
+        last = ""
+        for attempt in range(2):
+            reply = self._complete(
+                ctx,
+                temperature=0.2 if attempt == 0 else 0.0,
+                max_tokens=max_tokens,
+            )
+            cleaned = strip_tool_markup(reply)
+            html = extract_html(cleaned) or cleaned
+            errors = validate_html(html) if html.strip() else ["no HTML document was returned"]
+            last = html
+            if not errors:
+                return html.strip()
+            if attempt == 0:
+                ctx.append({"role": "assistant", "content": reply})
+                ctx.append(
+                    {
+                        "role": "user",
+                        "content": (
+                            REPAIR_PREFIX
+                            + "; ".join(errors)
+                            + ". Return the complete corrected HTML document only.\n"
+                            + HTML_RULES
+                        ),
+                    }
+                )
+        return last.strip() or "Sorry, I could not generate valid HTML. Please try again."
 
     def run(
         self, user_message: str, history: list[dict[str, Any]] | None = None
@@ -262,6 +337,10 @@ class IlyanAgent:
         trace: list[dict[str, Any]] = []
         tool_calls = 0
         parse_failures = 0
+
+        # Web-app / UI generation is a direct-output task, not a tool task.
+        if is_html_generation_request(user_message):
+            return self._run_html_generation(messages), trace
 
         # Deterministic pre-routing for clear tool intents (small models
         # sometimes invent names like "search", "weather" or "tool_name").
@@ -313,6 +392,29 @@ class IlyanAgent:
                 or "<tool_call" in reply.lower()
                 or (lowered_reply.startswith(("{", "[")) and '"name"' in reply and '"arguments"' in reply)
             )
+
+            if call is not None and not is_known_tool(call[0]):
+                # Never execute invented tools or show an error-loop card.
+                # Ask the model once to answer directly, then stop.
+                parse_failures += 1
+                if parse_failures >= 2:
+                    final = _finalize_answer(reply, trace)
+                    return (
+                        final
+                        or "Sorry, I could not select a valid tool. Please try rephrasing your request."
+                    ), trace
+                messages.append({"role": "assistant", "content": reply})
+                messages.append(
+                    {
+                        "role": "user",
+                        "content": (
+                            f"SYSTEM: The tool {call[0]!r} does not exist. Use only these tools: "
+                            + ", ".join(TOOL_NAMES)
+                            + " — or answer the user directly without any tool."
+                        ),
+                    }
+                )
+                continue
 
             if call is not None:
                 if tool_calls >= self.max_tool_rounds:
@@ -371,7 +473,7 @@ class IlyanAgent:
                         "round": tool_calls + 1,
                         "name": "parse_error",
                         "arguments": {},
-                        "result": reply[:400],
+                        "result": "Malformed tool call — asking the model to retry.",
                     }
                 )
                 if parse_failures >= 2:

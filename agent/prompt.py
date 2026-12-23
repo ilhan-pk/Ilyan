@@ -36,7 +36,8 @@ Rules:
 4. Never invent tool output and never write a TOOL line inside your final answer.
 5. Use at most 4 tool calls, then answer the user clearly.
 6. Base tool-based answers strictly on the observation. If the observation is missing the answer, say so honestly instead of guessing.
-7. Keep answers concise and use the user's language."""
+7. Keep answers concise and use the user's language.
+8. For a request to build or design a web page, HTML/CSS/JS app or UI, do not call any tool. Output one complete, valid, responsive HTML document in a ```html code block: include <!DOCTYPE html>, a viewport meta tag, balanced tags, every CSS class defined, and working JavaScript after the elements it uses."""
 
 SYSTEM_PROMPT = IDENTITY + "\n\n" + AGENT_RULES
 

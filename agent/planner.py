@@ -12,6 +12,7 @@ import re
 from typing import Any
 
 from .tools import calculator
+from .webgen import is_html_generation_request
 
 DATETIME_INTENT = re.compile(
     r"\b(?:"
@@ -28,11 +29,68 @@ DATETIME_INTENT = re.compile(
     re.I,
 )
 
+# Explicit search verbs. A bare noun like "search bar" or "web search tool"
+# must never trigger a live lookup.
 EXPLICIT_SEARCH = re.compile(
-    r"\b(?:search(?:\s+(?:the\s+)?(?:web|internet|online))?|look\s+up|google|"
-    r"browse(?:\s+(?:the\s+)?(?:web|internet))?|find\s+(?:out\s+)?online|search\s+online)\b",
-    re.I,
+    r"(?ix)\b(?:"
+    r"search\s+(?:the\s+)?(?:web|internet|online)\b|"
+    r"search\s+(?:for|about)\b|"
+    r"look\s+up\b|"
+    r"google\b|"
+    r"browse\s+(?:the\s+)?(?:web|internet)\b|"
+    r"find\s+out\s+online\b"
+    r")"
 )
+EXPLICIT_SEARCH_CMD = re.compile(
+    r"(?is)^\s*(?:(?:please|can\s+you|could\s+you|would\s+you)\s+)*"
+    r"(?:search|google|look\s+up)\b"
+    r"(?!\s+(?:bar|box|input|app|engine|tool|function|feature|results?|field|button|page)\b)"
+)
+
+def _is_capability_or_meta(text: str) -> bool:
+    """Questions about Ilyan's tools/capabilities should be answered, not routed."""
+    lower = text.strip().lower()
+    if re.match(
+        r"(?is)^(?:what|which|list|tell\s+me\s+(?:about\s+)?)"
+        r"(?:\s+all)?(?:\s+your)?\s*(?:tools|capabilities|features|functions)\b",
+        lower,
+    ):
+        return True
+    if re.match(
+        r"(?is)^(?:what\s+can\s+you\s+do|what\s+are\s+you\s+able\s+to\s+do|"
+        r"how\s+(?:can|do)\s+you\s+help|what\s+do\s+you\s+support)\b",
+        lower,
+    ):
+        return True
+    if re.search(r"\btools?\b", lower):
+        if re.search(
+            r"\b(?:do\s+you\s+have|have\s+you\s+got|can\s+you\s+use|"
+            r"are\s+you\s+able\s+to\s+use|how\s+do\s+i\s+use|how\s+do\s+you\s+use|"
+            r"what\s+tools|which\s+tools|list\s+(?:your\s+)?tools|"
+            r"available\s+tools|your\s+tools|use\s+any\s+tools|using\s+tools|"
+            r"can\s+you\s+access)\b",
+            lower,
+        ):
+            return True
+    if re.match(
+        r"(?is)^(?:can\s+you|do\s+you)\s+(?:search|browse|access)\s+"
+        r"(?:the\s+)?(?:web|internet|online)\s*\??\s*$",
+        lower,
+    ):
+        return True
+    if re.match(
+        r"(?is)^(?:do\s+you\s+have|can\s+you\s+access|can\s+you\s+use|"
+        r"are\s+you\s+able\s+to\s+use)\s+(?:a\s+|an\s+|any\s+)?"
+        r"(?:web|internet|online|weather|calculator|python|memory|search|"
+        r"browsing|fetching)\b[^?]*\??\s*$",
+        lower,
+    ):
+        return True
+    return False
+
+
+def _has_explicit_search(text: str) -> bool:
+    return bool(EXPLICIT_SEARCH.search(text) or EXPLICIT_SEARCH_CMD.search(text))
 FRESH_SEARCH = re.compile(
     r"\b(?:latest|breaking|most\s+recent|recent\s+news|news\s+about|today'?s\s+news|"
     r"current\s+(?:price|news|score|temperature|weather)|"
@@ -276,7 +334,9 @@ def _needs_web_search(text: str) -> bool:
     for clause in _clauses(text):
         if _weather_only_query(clause):
             continue
-        if EXPLICIT_SEARCH.search(clause) or FRESH_SEARCH.search(clause):
+        if _is_capability_or_meta(clause):
+            continue
+        if _has_explicit_search(clause) or FRESH_SEARCH.search(clause):
             return True
     return False
 
@@ -288,7 +348,9 @@ def search_query_source(text: str) -> str:
         for clause in clauses:
             if skip_weather_only and _weather_only_query(clause):
                 continue
-            if EXPLICIT_SEARCH.search(clause) or FRESH_SEARCH.search(clause):
+            if _is_capability_or_meta(clause):
+                continue
+            if _has_explicit_search(clause) or FRESH_SEARCH.search(clause):
                 q = clean_search_query(clause)
                 if q and q.lower() not in ("search the web", "search online", "web", "search"):
                     return clause
@@ -335,6 +397,11 @@ def plan_tool_calls(message: str) -> list[tuple[str, dict[str, Any]]]:
         return []
 
     lower = text.lower()
+
+    # Capability/meta questions and web-app generation requests are answered
+    # directly by the model, never routed to a tool.
+    if _is_capability_or_meta(text) or is_html_generation_request(text):
+        return []
 
     # Persistent memory: explicit recall / forget / remember requests.
     if RECALL_INTENT.search(text):
