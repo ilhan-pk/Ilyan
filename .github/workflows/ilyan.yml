@@ -33,6 +33,14 @@ jobs:
           path: ~/.cache/pip
           key: ilyan-pip-${{ hashFiles('train_llm.py', 'python.jsonl', 'python_advanced.jsonl', 'coding.jsonl', 'reasoning.jsonl', 'arith.jsonl', 'ilhanmade.jsonl', 'web_lessons.jsonl', 'agent_lessons.jsonl', 'probe_fixes.jsonl') }}
 
+      - name: Cache Hugging Face datasets/models
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-qwen3-v1-${{ hashFiles('train_llm.py') }}
+          restore-keys: |
+            hf-qwen3-v1-
+
       - name: Regression checks
         run: python tools/regression_tests.py
 
@@ -46,8 +54,10 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           PYTHONUNBUFFERED: "1"
-          TIME_BUDGET_SECONDS: "15000"
+          TIME_BUDGET_SECONDS: "13200"
           EWC_LAMBDA: "0"
+          NEW_DOCS: "3000"
+          EVAL_EVERY: "400"
         run: |
           set -o pipefail
           python train_llm.py 2>&1 | tee train.log
@@ -83,28 +93,23 @@ jobs:
             git push origin HEAD:main
           fi
 
-      - name: Convert to GGUF
+      - name: Convert to GGUF (Q4_K_M direct from merged)
         run: |
           # Qwen3ForCausalLM GGUF conversion is supported by current llama.cpp.
+          # One direct Q4_K_M conversion from the fp32 merge replaces the old
+          # Q8 intermediate + separate llama-quantize build (saves ~15 min and
+          # avoids double quantization). The adapter artifact can regenerate
+          # other outtypes locally at any time.
           git clone --depth 1 https://github.com/ggml-org/llama.cpp /tmp/llama.cpp
           python -m venv /tmp/conv
           /tmp/conv/bin/pip install -r /tmp/llama.cpp/requirements/requirements-convert_hf_to_gguf.txt
-          /tmp/conv/bin/python /tmp/llama.cpp/convert_hf_to_gguf.py merged --outfile ilyan.gguf --outtype q8_0 --model-name Ilyan
-
-      - name: Quantize Q4_K_M (fast phone build)
-        run: |
-          cmake -S /tmp/llama.cpp -B /tmp/llama.cpp/build \
-            -DLLAMA_CURL=OFF -DGGML_NATIVE=OFF \
-            -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF
-          cmake --build /tmp/llama.cpp/build --target llama-quantize -j 4
-          /tmp/llama.cpp/build/bin/llama-quantize --allow-requantize ilyan.gguf ilyan-q4.gguf Q4_K_M
+          /tmp/conv/bin/python /tmp/llama.cpp/convert_hf_to_gguf.py merged --outfile ilyan-q4.gguf --outtype q4_k_m --model-name Ilyan
 
       - name: Upload model
         uses: actions/upload-artifact@v4
         with:
           name: ilyan-llm
           path: |
-            ilyan.gguf
             ilyan-q4.gguf
             probe_report.md
             failure_report.md

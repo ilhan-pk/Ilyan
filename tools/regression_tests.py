@@ -750,7 +750,7 @@ check("MAX_LEN_AGENT" in src and "agent_lessons" in src and "0.04" in src,
       "agent lessons need a dedicated length limit and modest 4% share")
 
 flow = open(".github/workflows/ilyan.yml", encoding="utf-8").read()
-check("TIME_BUDGET_SECONDS: \"15000\"" in flow,
+check("TIME_BUDGET_SECONDS: \"13200\"" in flow,
       "workflow time budget must cap the Qwen3 run inside the 6-hour job limit")
 for needle in [
     "default: \"800\"", "tools/regression_tests.py", "tools/update_probe_history.py",

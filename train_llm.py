@@ -85,10 +85,12 @@ lora = LoraConfig(
 # different base architecture must never be loaded or merged onto Qwen3.
 model = get_peft_model(base, lora)
 try:
-    # CPU memory saver for the 28-layer / 151936-vocab model (trades ~30% speed).
-    model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
-    model.enable_input_require_grads()
-    print("gradient checkpointing enabled (CPU memory saver)", flush=True)
+    if os.environ.get("GRAD_CKPT", "1") != "0":
+        # CPU memory saver for the 28-layer / 151936-vocab model (trades ~30% speed).
+        # Set GRAD_CKPT=0 only on a runner with enough RAM for full activations.
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+        model.enable_input_require_grads()
+        print("gradient checkpointing enabled (CPU memory saver)", flush=True)
 except Exception as e:
     print("gradient checkpointing unavailable, continuing without:", repr(e)[:200], flush=True)
 model.print_trainable_parameters()
