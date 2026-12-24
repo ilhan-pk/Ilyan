@@ -1077,6 +1077,218 @@ add("How do I debounce a search input in JavaScript?",
 add("How do I validate a form with JavaScript before submit?",
     "```js\nform.addEventListener(\"submit\", event => {\n  const email = emailInput.value.trim();\n  if (!email.includes(\"@\")) {\n    event.preventDefault();  // stop the reload/submit\n    errorBox.textContent = \"Enter a valid email\";\n    emailInput.focus();\n    return;\n  }\n  // valid: let the form submit normally\n});\n```\n\n`preventDefault()` stops submission when checks fail. Combine with native HTML validation (`required`, `type=email`) and always re-validate on the server - client checks are only for instant user feedback.")
 
+# ------------------------------------------------------ mastery apps (shop/chat)
+page("Build a small shop app in HTML with products, add to cart and a total.", """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShopHub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#f7f7f5;color:#111}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#111;color:#fff;position:sticky;top:0}
+.top h1{font-size:20px;margin:0}
+.cartinfo{font-weight:700}
+main{max-width:900px;margin:0 auto;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.card{background:#fff;border:1px solid #ddd;border-radius:14px;padding:16px}
+.card h3{margin:0 0 6px;font-size:16px}
+.price{color:#555;font-weight:700;margin:0 0 12px}
+.btn{background:#111;color:#fff;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600}
+.cartbox{background:#fff;border:1px solid #ddd;border-radius:14px;padding:16px;margin-top:18px}
+.cartbox h2{margin:0 0 10px;font-size:17px}
+.cartbox ul{margin:0 0 12px;padding-left:18px}
+.crow{margin:4px 0;color:#333}
+</style>
+</head>
+<body>
+<header class="top"><h1>ShopHub</h1><div class="cartinfo">Cart: <span id="cartCount">0</span> items · ₹<span id="cartTotal">0</span></div></header>
+<main>
+<div id="grid" class="grid"></div>
+<section class="cartbox"><h2>Your cart</h2><ul id="cartList"></ul><button id="clearBtn" class="btn">Clear cart</button></section>
+</main>
+<script>
+const products=[
+ {name:"Notebook",price:120},{name:"Pen set",price:250},
+ {name:"Water bottle",price:499},{name:"Backpack",price:1499}
+];
+const cart={};
+const grid=document.getElementById("grid");
+products.forEach((p,i)=>{
+ const card=document.createElement("div");card.className="card";
+ const h=document.createElement("h3");h.textContent=p.name;
+ const pr=document.createElement("p");pr.className="price";pr.textContent="₹"+p.price;
+ const btn=document.createElement("button");btn.className="btn";btn.textContent="Add to cart";
+ btn.onclick=()=>{cart[i]=(cart[i]||0)+1;renderCart();};
+ card.append(h,pr,btn);grid.appendChild(card);
+});
+function renderCart(){
+ let count=0,total=0;const list=document.getElementById("cartList");list.innerHTML="";
+ Object.keys(cart).forEach(i=>{
+  const p=products[i],q=cart[i];count+=q;total+=p.price*q;
+  const li=document.createElement("li");li.className="crow";
+  li.textContent=p.name+" x"+q+" = ₹"+(p.price*q);list.appendChild(li);
+ });
+ document.getElementById("cartCount").textContent=count;
+ document.getElementById("cartTotal").textContent=total;
+}
+document.getElementById("clearBtn").onclick=()=>{
+ for(const k in cart)delete cart[k];renderCart();
+};
+renderCart();
+</script>
+</body>
+</html>""")
+
+page("Build a chat app UI in HTML with sending messages and an auto reply.", """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#f4f4f2;color:#111;display:flex;flex-direction:column;height:100vh}
+.top{background:#111;color:#fff;padding:14px 18px;font-weight:700;font-size:17px}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:75%;padding:10px 14px;border-radius:16px;line-height:1.4}
+.bot{background:#fff;border:1px solid #ddd;align-self:flex-start;border-bottom-left-radius:4px}
+.mine{background:#111;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.row{display:flex;gap:8px;padding:12px;background:#fff;border-top:1px solid #ddd}
+.field{flex:1;border:1px solid #ccc;border-radius:12px;padding:11px 14px;font-size:15px}
+.btn{background:#111;color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<header class="top">Ilyan Chat</header>
+<div id="msgs" class="msgs"></div>
+<form id="form" class="row"><input id="text" class="field" placeholder="Type a message" autocomplete="off"><button class="btn">Send</button></form>
+<script>
+const msgs=document.getElementById("msgs");
+const form=document.getElementById("form");
+const input=document.getElementById("text");
+const replies=["Got it! Tell me more.","Interesting - what else?","I can help with that.","Nice! Anything else?"];
+let nextReply=0;
+function addMsg(text,mine){
+ const d=document.createElement("div");
+ d.className=mine?"bubble mine":"bubble bot";
+ d.textContent=text;msgs.appendChild(d);
+ msgs.scrollTop=msgs.scrollHeight;
+}
+addMsg("Hi! Send me a message.",false);
+form.onsubmit=e=>{
+ e.preventDefault();
+ const text=input.value.trim();if(!text)return;
+ addMsg(text,true);input.value="";
+ setTimeout(()=>addMsg(replies[nextReply++%replies.length],false),700);
+};
+</script>
+</body>
+</html>""")
+
+page("Build a kanban board in HTML with three columns and move buttons.", """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanban</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#f4f4f2;color:#111}
+.top{background:#111;color:#fff;padding:14px 18px;font-weight:700;font-size:17px}
+.controls{display:flex;gap:8px;padding:14px 18px;max-width:1000px;margin:0 auto}
+.field{flex:1;border:1px solid #ccc;border-radius:10px;padding:10px 12px;font-size:15px}
+.btn{background:#111;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:0 18px 18px;max-width:1000px;margin:0 auto}
+.col{background:#eceae6;border-radius:14px;padding:12px;min-height:200px}
+.col h2{font-size:15px;margin:2px 0 12px}
+.card{background:#fff;border:1px solid #ddd;border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.move{border:1px solid #ccc;background:#fff;border-radius:8px;width:28px;height:28px;cursor:pointer;font-weight:700}
+@media (max-width:640px){.board{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">Kanban Board</header>
+<div class="controls"><input id="newTitle" class="field" placeholder="New card title"><button id="addBtn" class="btn">Add card</button></div>
+<main id="board" class="board"></main>
+<script>
+const names=["To do","Doing","Done"];
+const columns=[["Plan the trip"],["Write the code"],["Ship the app"]];
+const board=document.getElementById("board");
+function render(){
+ board.innerHTML="";
+ columns.forEach((cards,col)=>{
+  const sec=document.createElement("section");sec.className="col";
+  const h=document.createElement("h2");h.textContent=names[col];sec.appendChild(h);
+  cards.forEach((title,idx)=>{
+   const card=document.createElement("div");card.className="card";
+   const label=document.createElement("span");label.textContent=title;card.appendChild(label);
+   [-1,1].forEach(dir=>{
+    const target=col+dir;if(target<0||target>2)return;
+    const b=document.createElement("button");b.className="move";
+    b.textContent=dir<0?"‹":"›";b.dataset.col=col;b.dataset.idx=idx;b.dataset.dir=dir;
+    card.appendChild(b);
+   });
+   sec.appendChild(card);
+  });
+  board.appendChild(sec);
+ });
+}
+board.addEventListener("click",e=>{
+ const b=e.target.closest("button.move");if(!b)return;
+ const col=+b.dataset.col,idx=+b.dataset.idx,dir=+b.dataset.dir;
+ const card=columns[col].splice(idx,1)[0];
+ columns[col+dir].push(card);render();
+});
+document.getElementById("addBtn").onclick=()=>{
+ const input=document.getElementById("newTitle");
+ const text=input.value.trim();if(!text)return;
+ columns[0].push(text);input.value="";render();
+};
+render();
+</script>
+</body>
+</html>""")
+
+# ------------------------------------------------- web mastery short lessons
+add("How does the CSS box model work?",
+    "Every element is four nested boxes: **content** (text/image), **padding** (space inside, around content), **border**, then **margin** (space outside).\n\n```css\n.card {\n  width: 200px;          /* content width */\n  padding: 16px;         /* inside the border */\n  border: 2px solid #333;\n  margin: 12px;          /* outside the border */\n  box-sizing: border-box; /* width INCLUDES padding+border = 200px total */\n}\n```\n\n`box-sizing: border-box` is essential: without it, `width: 200px` plus padding overflows the intended size. Set it globally with `* { box-sizing: border-box; }` on most projects. Margins of siblings can collapse; padding never does.")
+add("How does CSS specificity decide which style wins?",
+    "When rules conflict, the browser compares **specificity** (a vector, compared left to right): inline style > IDs > classes/attributes/pseudo-classes > elements > universal `*`.\n\n```css\np { color: black; }        /* 0-0-1 */\n.note { color: blue; }      /* 0-1-0 beats element */\n#main .note { color: red; } /* 1-1-0 beats class */\n```\n\n`!important` beats everything but is a smell - fix specificity instead. Later rules win ties at equal specificity. Keep selectors short (`.card`, `#saveBtn`) so styles stay predictable; deep chains like `nav ul li a.active` are brittle.")
+add("How do position sticky and z-index work for a navbar/ad?",
+    "```css\n.nav { position: sticky; top: 0; z-index: 100; }\n.modal-backdrop { position: fixed; inset: 0; z-index: 200; }\n.modal { position: relative; z-index: 210; }\n```\n\n`sticky` sticks when scrolling reaches `top: 0` but still occupies layout space. `z-index` only works on positioned elements (`relative`/`absolute`/`fixed`/`sticky`) and orders overlap within the same stacking context. Higher = closer. Modals need a higher index than navs; tooltips higher still.")
+add("How do I make fluid typography with clamp()?",
+    "```css\nh1 { font-size: clamp(1.5rem, 4vw + 1rem, 3rem); }\np { font-size: clamp(1rem, 1vw + 0.8rem, 1.25rem); }\n```\n\n`clamp(min, preferred, max)` grows smoothly between the limits: on phones it stays near `min`, on desktops it caps at `max`, and in between it scales with viewport width (`vw`). This replaces bursts of media queries with one fluid rule - the modern responsive type technique.")
+add("How do CSS transitions differ from animations?",
+    "A **transition** animates *between two states on demand* (hover, focus, class change). A **keyframe animation** runs a named multi-stage timeline automatically.\n\n```css\n.btn { transition: transform .2s ease, background .2s; }\n.btn:hover { transform: scale(1.05); }\n\n@keyframes pulse { 0%,100% {opacity:1} 50% {opacity:.5} }\n.dot { animation: pulse 2s infinite; }\n```\n\nRule: reacting to events -> transition; looping/entrance effects -> animation. Both should respect `prefers-reduced-motion` for accessibility.")
+add("How do I support dark mode automatically with prefers-color-scheme?",
+    "```css\n:root { --bg:#fff; --text:#111; }\n@media (prefers-color-scheme: dark) {\n  :root { --bg:#111; --text:#f2f2f2; }\n}\nbody { background: var(--bg); color: var(--text); }\n```\n\nThe media query mirrors the *operating system* setting - zero JavaScript needed. For a manual toggle, combine variables with a `data-theme` attribute override (separate lesson). Also set `<meta name=\"theme-color\">` so mobile browser chrome matches.")
+add("How do skeleton loading screens work in CSS?",
+    "```css\n.skel {\n  height: 18px; border-radius: 6px;\n  background: linear-gradient(90deg, #e5e5e5 25%, #f3f3f3 50%, #e5e5e5 75%);\n  background-size: 200% 100%;\n  animation: shimmer 1.2s infinite;\n}\n@keyframes shimmer { to { background-position: -200% 0; } }\n```\n\nWhile data loads, show grey placeholder blocks shaped like the real content, with a moving shine gradient. It feels faster than a spinner because the layout is already visible - no layout jump when results arrive.")
+add("How do I make a website accessible with ARIA and semantics?",
+    "Start with native HTML (`button`, `a`, `label` for inputs) - they are accessible for free. Add ARIA only for gaps:\n\n```html\n<button aria-label=\"Close dialog\">×</button>\n<nav aria-label=\"Main\">...</nav>\n<input aria-describedby=\"hint\" >\n<p id=\"hint\">At least 8 characters</p>\n```\n\n`aria-label` names icon-only controls for screen readers; `aria-describedby` links help text to fields. Also ensure visible focus styles, sufficient contrast, and full keyboard operation. Semantics first, ARIA second - never ARIA instead of a real button.")
+add("Explain JavaScript closures with a counter factory.",
+    "```js\nfunction makeCounter(start = 0) {\n  let count = start;          // private state\n  return {\n    inc() { return ++count; },\n    get() { return count; }\n  };\n}\n\nconst a = makeCounter(10);\nconst b = makeCounter();\nconsole.log(a.inc(), a.get(), b.get());  // 11 11 0\n```\n\nA closure is a function that remembers variables from where it was *created*, even after that scope returns. Each `makeCounter` call creates a fresh `count` - independent private state, no classes needed. Modules, hooks and event handlers all rely on closures.")
+add("What is the difference between promises and async/await?",
+    "They are the same machinery: `async/await` is readable syntax *over* promises.\n\n```js\n// Promise chains\nfetch(url).then(r => r.json()).then(data => render(data))\n  .catch(err => showError(err));\n\n// async/await (usually clearer for multi-step logic)\nasync function load() {\n  try {\n    const data = await (await fetch(url)).json();\n    render(data);\n  } catch (err) { showError(err); }\n}\n```\n\n`await` pauses an async function until the promise settles. Sequential steps read top-to-bottom; for parallel work use `Promise.all([...])`. Errors: `.catch` vs `try/catch` - pick one style per function.")
+add("How does event delegation work in JavaScript?",
+    "Instead of a listener per button, put ONE listener on the parent and check what was clicked:\n\n```js\nlist.addEventListener(\"click\", e => {\n  const btn = e.target.closest(\"button[data-action]\");\n  if (!btn) return;\n  const id = btn.dataset.id;\n  if (btn.dataset.action === \"delete\") deleteItem(id);\n});\n```\n\nWorks for dynamically added elements, uses one handler, and scales to long lists. `closest()` climbs from the clicked node to the matching button (clicks often land on inner spans). Essential for tables, feeds and kanban boards.")
+add("How do I draw a bar chart with the Canvas API?",
+    "```js\nconst ctx = document.getElementById(\"chart\").getContext(\"2d\");\nconst data = [120, 250, 90, 320];\nconst max = Math.max(...data);\nconst barW = 60, gap = 20;\nctx.font = \"13px sans-serif\";\ndata.forEach((v, i) => {\n  const h = (v / max) * 180;\n  const x = 20 + i * (barW + gap), y = 200 - h;\n  ctx.fillStyle = \"#111\";\n  ctx.fillRect(x, y, barW, h);\n  ctx.fillText(v, x, y - 6);\n});\n```\n\nCanvas is immediate-mode: you draw pixels, the browser does not track shapes. Scale values to pixels, then `fillRect` bars and `fillText` labels. For serious charts use a library (Chart.js) - hand canvas is for simple visuals.")
+add("How do I reveal elements on scroll with IntersectionObserver?",
+    "```js\nconst items = document.querySelectorAll(\".reveal\");\nconst io = new IntersectionObserver(entries => {\n  entries.forEach(en => {\n    if (en.isIntersecting) {\n      en.target.classList.add(\"shown\");\n      io.unobserve(en.target);\n    }\n  });\n}, { threshold: 0.2 });\nitems.forEach(el => io.observe(el));\n```\n\n```css\n.reveal { opacity: 0; transform: translateY(16px); transition: .5s; }\n.reveal.shown { opacity: 1; transform: none; }\n```\n\nThe observer watches viewport intersection efficiently (no scroll listeners). Add the class once, then unobserve to save work.")
+add("How do I format money and dates for users with Intl?",
+    "```js\nconst money = new Intl.NumberFormat(\"en-IN\", {\n  style: \"currency\", currency: \"INR\"\n});\nconsole.log(money.format(123456));  // ₹1,23,456\n\nconst day = new Intl.DateTimeFormat(\"en-IN\", {\n  day: \"numeric\", month: \"short\", year: \"numeric\"\n});\nconsole.log(day.format(new Date()));  // e.g. 24 Dec 2026\n```\n\n`Intl` handles locale grouping (Indian lakh system!), currency symbols and date styles correctly for the user's region. Never hand-format money/dates - locale rules are subtle and `Intl` already knows them.")
+add("How do I throttle a scroll or resize listener in JavaScript?",
+    "```js\nlet ticking = false;\nwindow.addEventListener(\"scroll\", () => {\n  if (ticking) return;          // already scheduled\n  ticking = true;\n  requestAnimationFrame(() => {\n    onScroll();                  // do the work once per frame\n    ticking = false;\n  });\n});\n```\n\nScroll fires far more often than frames render. Throttling with `requestAnimationFrame` caps work at ~60fps and aligns it with painting, keeping scrolling smooth. Debounce (wait for pause) fits search inputs; throttle (max rate) fits scroll/resize.")
+add("How do ES modules work with import and export?",
+    "```js\n// math.js\nexport function add(a, b) { return a + b; }\nexport const PI = 3.14159;\n\n// main.js\nimport { add, PI } from \"./math.js\";\nconsole.log(add(2, PI));\n```\n\n`export` exposes names; `import { name }` brings them in (named imports must match exactly). A default export (`export default ...`) is imported without braces. Modules are deferred by default and have their own scope - no global pollution. Load with `<script type=\"module\" src=\"main.js\">`.")
+add("How do I handle keyboard shortcuts in JavaScript?",
+    "```js\ndocument.addEventListener(\"keydown\", e => {\n  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === \"k\") {\n    e.preventDefault();          // stop browser default\n    searchInput.focus();\n  }\n  if (e.key === \"Escape\") closeDialog();\n});\n```\n\nCheck modifiers (`ctrlKey`/`metaKey` for Ctrl vs Cmd on Mac), normalize `e.key` case, and always `preventDefault` when hijacking browser shortcuts. Ignore shortcuts while typing in inputs unless they are global by design.")
+add("How do I POST JSON to an API with fetch?",
+    "```js\nasync function sendTodo(title) {\n  const res = await fetch(\"/api/todos\", {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ title, done: false })\n  });\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  return res.json();\n}\n```\n\nPOST sends data in the body as a JSON string with the matching `Content-Type`. Check `res.ok` before trusting the response, and handle errors with `try/catch`. GET is for reading; POST creates - APIs expect the method to match the intent.")
+
 # make sure every app has at least one debugging/checklist lesson; report summary
 with open("web_lessons.jsonl", "w", encoding="utf-8") as f:
     for row in rows:

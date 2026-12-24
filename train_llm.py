@@ -205,6 +205,26 @@ with open("data.jsonl", encoding="utf-8") as f:
                     replay.append(pair)
 print("replay lessons:", len(replay), flush=True)
 
+# Reasoning lessons (reasoning.jsonl): structured problem-solving, joined to
+# the replay pool (same pool/share, no mix changes). Kept short to fit MAX_LEN.
+reasoning_lessons = []
+try:
+    with open("reasoning.jsonl", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            user, answer = row["user"].strip(), row["assistant"].strip()
+            pair = encode_turns(
+                [{"role": "user", "content": user}, {"role": "assistant", "content": answer}])
+            if pair[0]:
+                reasoning_lessons.append(pair)
+                replay.append(pair)
+except FileNotFoundError:
+    pass
+print("reasoning lessons:", len(reasoning_lessons), flush=True)
+
 # Kerala lessons: own pool so capital, districts, culture and history stay sharp
 kerala = []
 try:
@@ -1495,6 +1515,7 @@ report = [
     f"- Focused arithmetic lessons: **{len(arith)}**",
     f"- IlhanMade lessons: **{len(ilhanmade)}**",
     f"- Python lessons: **{len(python_lessons)}**",
+    f"- Reasoning lessons: **{len(reasoning_lessons)}**",
     f"- Advanced Python lessons: **{len(python_advanced)}**",
     f"- Java coding lessons: **{len(coding_lessons)}**",
     f"- Python code examples: **{len(python_code)}**",

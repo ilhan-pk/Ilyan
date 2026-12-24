@@ -47,7 +47,7 @@ def expect_matches(expect, answer):
 for path, minimum in [
     ("data.jsonl", 200), ("kerala.jsonl", 100), ("math.jsonl", 1000),
     ("arith.jsonl", 200), ("ilhanmade.jsonl", 2060), ("python.jsonl", 400),
-    ("python_advanced.jsonl", 100), ("coding.jsonl", 35), ("web_lessons.jsonl", 30),
+    ("python_advanced.jsonl", 100), ("coding.jsonl", 35), ("reasoning.jsonl", 25), ("web_lessons.jsonl", 30),
     ("agent_lessons.jsonl", 250), ("probe_fixes.jsonl", 77), ("probe_history.jsonl", 1),
 ]:
     check(os.path.exists(path), f"missing {path}")
@@ -182,7 +182,8 @@ check(any("localStorage" in r["user"] and ("refresh" in r["user"] or "disappear"
 web_text = "\n".join((r["user"] + " " + r["assistant"]).lower() for r in web)
 for topic in ["flexbox", "grid-template-columns", "@keyframes", "@media", "semantic",
               "validation", "debounce", "localstorage",
-              "async", "destructuring"]:
+              "async", "destructuring", "clamp(", "intersectionobserver",
+              "sticky", "specificity", "box-sizing", "canvas", "intl"]:
     check(topic in web_text, f"web_lessons.jsonl missing HTML/CSS/JS lesson topic: {topic}")
 
 # ------------------------------------------------------------ agent lessons
@@ -362,6 +363,16 @@ try:
         check(topic in coding_text, f"coding.jsonl missing Java lesson topic: {topic}")
     check(sum("```java" in r["assistant"] for r in coding_rows) >= 25,
           "coding.jsonl has too few complete Java programs")
+    reasoning_rows = load_jsonl("reasoning.jsonl")
+    reasoning_text = "\n".join((r["user"] + " " + r["assistant"]).lower() for r in reasoning_rows)
+    for topic in ["counterexample", "piano tuner", "inclusion", "harmonic",
+                  "work backwards", "confounder", "brute force"]:
+        check(topic in reasoning_text, f"reasoning.jsonl missing lesson topic: {topic}")
+    check(sum("```python" in r["assistant"] for r in reasoning_rows) >= 2,
+          "reasoning.jsonl missing code-verified lessons")
+    check(all(len(r["assistant"]) <= 1500 for r in reasoning_rows),
+          "reasoning lesson too long for the 512-token replay budget")
+
     prompt_text = open("agent/prompt.py", encoding="utf-8").read()
     check("runnable snippet" in prompt_text and "python tool only when the user asks" in prompt_text,
           "agent/prompt.py missing the coding-quality rule")
