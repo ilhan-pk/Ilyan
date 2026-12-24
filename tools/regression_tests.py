@@ -721,7 +721,7 @@ for needle in [
     "encode_fable_row", "MAX_LEN_APP",
     "agent_lessons.jsonl", "AGENT_SYSTEM", "encode_agent_dialogue",
     "MAX_LEN_AGENT", "agent/prompt.py",
-    "EVAL_EVERY = int(os.environ.get(\"EVAL_EVERY\", \"500\"))",
+    "EVAL_EVERY = int(os.environ.get(\"EVAL_EVERY\", \"250\"))",
     "probe score after restore", "restoring best probe checkpoint",
     "no_forgetting = after_ok >= before_ok",
 ]:
@@ -750,16 +750,38 @@ check("MAX_LEN_AGENT" in src and "agent_lessons" in src and "0.04" in src,
       "agent lessons need a dedicated length limit and modest 4% share")
 
 flow = open(".github/workflows/ilyan.yml", encoding="utf-8").read()
-check("TIME_BUDGET_SECONDS: \"18800\"" in flow,
-      "workflow time budget should allow the full 1600 steps")
+check("TIME_BUDGET_SECONDS: \"15000\"" in flow,
+      "workflow time budget must cap the Qwen3 run inside the 6-hour job limit")
 for needle in [
-    "default: \"1600\"", "tools/regression_tests.py", "tools/update_probe_history.py",
+    "default: \"800\"", "tools/regression_tests.py", "tools/update_probe_history.py",
     "probe_history.jsonl", "failure_report.md", "[skip ci]", "run_probe_record.json",
-    "probe_ok.txt",
 ]:
     check(needle in flow, f"workflow missing regression/history step: {needle!r}")
 check("probe_fixes.jsonl" in flow and "web_lessons.jsonl" in flow and "agent_lessons.jsonl" in flow,
-      "workflow push paths should include probe_fixes, web_lessons and agent_lessons")
+      "workflow cache key should include probe_fixes, web_lessons and agent_lessons")
+
+# Qwen3-1.7B-Base migration: fresh SFT every run, manual dispatch only, bounded CPU knobs.
+train_src = open("train_llm.py", encoding="utf-8").read()
+_old_model = "Smol" + "LM2"
+_state_name = "ilyan-" + "state"
+check("Qwen/Qwen3-1.7B-Base" in train_src, "train_llm.py must default to Qwen/Qwen3-1.7B-Base")
+check(_old_model not in train_src and _old_model not in flow,
+      "old base model references must be removed from trainer and workflow")
+check(("PREV_" + "ADAPTER") not in train_src and ("PREV_" + "ADAPTER") not in flow,
+      "trainer/workflow must never restore a previous adapter")
+check(_state_name not in flow, "workflow must not depend on the archived continual-state release")
+check("\n  push:" not in flow and "workflow_dispatch" in flow,
+      "training workflow must be manual-only (no push trigger)")
+check("gradient_checkpointing_enable" in train_src,
+      "Qwen3 CPU training needs gradient checkpointing for memory")
+check('tok.eos_token = "<|im_end|>"' in train_src,
+      "Qwen3 chat EOS must be <|im_end|> for labels/generation/GGUF agreement")
+check('os.environ.get("MAX_LEN", "384")' in train_src,
+      "MAX_LEN must stay bounded for the 151936-token Qwen3 vocab on CPU")
+check('os.environ.get("EWC_LAMBDA", "0.0")' in train_src,
+      "EWC must default off for fresh-base training (no prior adapter to protect)")
+check('os.environ.get("STEPS", "800")' in train_src,
+      "default STEPS must fit the Qwen3 CPU time budget")
 
 # failure report exists and mentions recurring failures when history is nonempty
 if os.path.exists("failure_report.md"):

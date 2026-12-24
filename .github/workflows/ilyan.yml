@@ -1,37 +1,14 @@
 name: Ilyan
 
 on:
+  # Manual only: training is NEVER auto-triggered by a push. Verify the
+  # configuration first (regression tests), then dispatch deliberately.
   workflow_dispatch:
     inputs:
       steps:
-        description: "Training steps"
+        description: "Training steps (Qwen3-1.7B CPU run; the time budget also caps it)"
         required: false
-        default: "1600"
-  push:
-    paths:
-      - data.jsonl
-      - kerala.jsonl
-      - math.jsonl
-      - python.jsonl
-      - python_advanced.jsonl
-      - coding.jsonl
-      - reasoning.jsonl
-      - arith.jsonl
-      - ilhanmade.jsonl
-      - probe.jsonl
-      - probe_fixes.jsonl
-      - web_lessons.jsonl
-      - agent_lessons.jsonl
-      - agent/prompt.py
-      - tools/gen_agent_lessons.py
-      - tools/gen_probe_fixes.py
-      - tools/gen_web.py
-      - tools/gen_coding.py
-      - tools/gen_reasoning.py
-      - tools/regression_tests.py
-      - tools/update_probe_history.py
-      - train_llm.py
-      - .github/workflows/ilyan.yml
+        default: "800"
 
 permissions:
   contents: write
@@ -42,7 +19,7 @@ jobs:
     timeout-minutes: 360
     env:
       GH_TOKEN: ${{ github.token }}
-      STEPS: ${{ github.event.inputs.steps || '1600' }}
+      STEPS: ${{ github.event.inputs.steps || '800' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -54,7 +31,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/pip
-          key: ilyan-pip-${{ hashFiles('train_llm.py', 'python.jsonl', 'python_advanced.jsonl', 'arith.jsonl', 'ilhanmade.jsonl', 'web_lessons.jsonl', 'agent_lessons.jsonl', 'probe_fixes.jsonl') }}
+          key: ilyan-pip-${{ hashFiles('train_llm.py', 'python.jsonl', 'python_advanced.jsonl', 'coding.jsonl', 'reasoning.jsonl', 'arith.jsonl', 'ilhanmade.jsonl', 'web_lessons.jsonl', 'agent_lessons.jsonl', 'probe_fixes.jsonl') }}
 
       - name: Regression checks
         run: python tools/regression_tests.py
@@ -65,22 +42,12 @@ jobs:
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install "transformers>=4.46,<5" "peft>=0.14,<1" "datasets>=3" accelerate pillow
 
-      - name: Restore continual-learning state
-        run: |
-          mkdir -p /tmp/prev
-          if gh release download ilyan-state -p adapter.zip -D /tmp/prev 2>/dev/null; then
-            unzip -q /tmp/prev/adapter.zip -d /tmp/prev/adapter
-            echo "PREV_ADAPTER=/tmp/prev/adapter" >> "$GITHUB_ENV"
-            echo "Continuing from previous adapter."
-          else
-            echo "No previous adapter yet - first continual run."
-          fi
-
       - name: Train Ilyan
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           PYTHONUNBUFFERED: "1"
-          TIME_BUDGET_SECONDS: "18800"
+          TIME_BUDGET_SECONDS: "15000"
+          EWC_LAMBDA: "0"
         run: |
           set -o pipefail
           python train_llm.py 2>&1 | tee train.log
@@ -116,21 +83,9 @@ jobs:
             git push origin HEAD:main
           fi
 
-      - name: Save continual-learning state
-        continue-on-error: true
-        run: |
-          if [ "$(cat probe_ok.txt 2>/dev/null)" != "1" ]; then
-            echo "::warning::Probe score dropped - keeping the previous adapter as continual state."
-            exit 0
-          fi
-          (cd adapter && zip -q -r /tmp/adapter.zip .)
-          gh release view ilyan-state >/dev/null 2>&1 || \
-            gh release create ilyan-state --title "Ilyan continual state" \
-              --notes "Adapter checkpoint, updated automatically by every training run."
-          gh release upload ilyan-state /tmp/adapter.zip --clobber
-
       - name: Convert to GGUF
         run: |
+          # Qwen3ForCausalLM GGUF conversion is supported by current llama.cpp.
           git clone --depth 1 https://github.com/ggml-org/llama.cpp /tmp/llama.cpp
           python -m venv /tmp/conv
           /tmp/conv/bin/pip install -r /tmp/llama.cpp/requirements/requirements-convert_hf_to_gguf.txt

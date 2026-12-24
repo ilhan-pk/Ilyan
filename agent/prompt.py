@@ -1,7 +1,7 @@
 """System prompts for Ilyan's tool-using agent mode.
 
-The prompt is deliberately short and line-oriented because Ilyan is a 360M
-model with a small context window. A single-line JSON tool call is much easier
+The prompt is deliberately short and line-oriented because Ilyan runs on-device
+with a small context window. A single-line JSON tool call is much easier
 for a small model to produce (and for us to parse) than nested chat markup.
 """
 

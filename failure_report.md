@@ -62,4 +62,4 @@ into the next run as targeted corrective rehearsal from `probe_fixes.jsonl`.
 
 - Any probe that fails in a run is added to the next run's failure-rehearsal pool.
 - `tools/regression_tests.py` verifies probe coverage, fix coverage, web-app validity and the EWC/replay gate.
-- A lower final probe score never replaces `ilyan-state`; the workflow keeps the previous adapter.
+- The best in-run probe checkpoint is selected; no adapter state is carried between runs (fresh Qwen3-1.7B training).

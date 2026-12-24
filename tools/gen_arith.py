@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate arith.jsonl: multiplication methods and focused arithmetic drills.
 
-The broad math pool teaches many facts, but a 360M model still confuses close
+The broad math pool teaches many facts, but a small model still confuses close
 facts such as 17 x 6 with 16 x 6. This pool is small and targeted, so every
 lesson is rehearsed several times per training run. It teaches the method
 (decompose by place value, repeated addition, check with division) instead of

@@ -98,9 +98,9 @@ and owned by Ilhan PK / Ilhan Payyanakkadavan, student developer from
 Malappuram, Kerala, India; Muhammed Salih owns JDC Community Clinic, Wayanad,
 but did not create Ilyan; never say Jacinto Diakos/Diakos created or owns him).
 
-## Notes for a 360M model
+## Notes for a small on-device model
 
-- Tool calling is a hard format for a 360M model. The UI shows a **Tool trace**
+- Tool calling is a hard format for a small model. The UI shows a **Tool trace**
   panel so you can see every parse/tool step. Keeping prompts short and using
   the retry-to-final path matters more than adding many tools.
 - If you later fine-tune for agent mode, teach the exact `TOOL:` line format
@@ -124,7 +124,7 @@ and license before adding it to Ilyan's training mix.
 
 ### Highest-value step for Ilyan
 
-External datasets mostly use a different tool-call schema. For a 360M model the
+External datasets mostly use a different tool-call schema. For a small model the
 best data is **aligned synthetic agent lessons** for our exact prompt:
 
 - 300–600 examples of `user -> TOOL: {...}`, `OBSERVATION -> final answer`,

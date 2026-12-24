@@ -1,12 +1,12 @@
-"""Train Ilyan with continual learning.
+"""Train Ilyan on Qwen3-1.7B-Base with LoRA SFT.
 
-Each run:
-  1. optionally restores the previous LoRA adapter (continual state)
+Each run is FRESH (no adapter is ever restored or carried over):
+  1. starts from Qwen/Qwen3-1.7B-Base (a base model, so every pool is SFT-formatted)
   2. mixes new FineWeb-Edu text with replayed Ilyan lessons + instruction data
-  3. optimises with an L2 anchor so the model does not drift from what it knew
-  4. scores a fixed probe set before/after and prints a forgetting report
+  3. keeps a gentle L2 anchor to the fresh LoRA init; EWC is off by default
+  4. scores a fixed probe set before/after and keeps the best-probe checkpoint
 
-Usage:  PREV_ADAPTER=/path/to/adapter python train_llm.py
+Usage:  python train_llm.py        (env knobs: BASE_MODEL, STEPS, LR, MAX_LEN, ...)
 Output: adapter/  merged/  probe_report.md
 """
 import json
@@ -19,22 +19,25 @@ from html.parser import HTMLParser
 
 import torch
 from datasets import load_dataset
-from peft import LoraConfig, PeftModel, get_peft_model
+from peft import LoraConfig, get_peft_model
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-BASE = os.environ.get("BASE_MODEL", "HuggingFaceTB/SmolLM2-360M-Instruct")
+BASE = os.environ.get("BASE_MODEL", "Qwen/Qwen3-1.7B-Base")
 SYSTEM = (
     "You are Ilyan, a small helpful AI assistant created by Ilhan. "
     "Be friendly, honest and clear. If you are not sure about something, say so."
 )
-MAX_LEN = 512
-MAX_LEN_WEB = int(os.environ.get("MAX_LEN_WEB", "768"))  # web pages are longer
-MAX_LEN_APP = int(os.environ.get("MAX_LEN_APP", "1536"))  # complete curated apps
+# Qwen3-1.7B on a 4-core CPU runner: shorter sequences bound the logits and
+# activation memory (151936-token vocab), and the time budget in the workflow
+# stops training cleanly inside the 6-hour job limit.
+MAX_LEN = int(os.environ.get("MAX_LEN", "384"))
+MAX_LEN_WEB = int(os.environ.get("MAX_LEN_WEB", "512"))  # web pages are longer
+MAX_LEN_APP = int(os.environ.get("MAX_LEN_APP", "1280"))  # complete curated apps
 MAX_LEN_AGENT = int(os.environ.get("MAX_LEN_AGENT", "1024"))  # app/interface agent lessons
-STEPS = int(os.environ.get("STEPS", "500"))
-BATCH = 4
-L2 = float(os.environ.get("L2_ANCHOR", "0.02"))          # keeps new weights near the old ones
-EWC_LAMBDA = float(os.environ.get("EWC_LAMBDA", "0.05"))  # Fisher-weighted protection of old knowledge
+STEPS = int(os.environ.get("STEPS", "800"))
+BATCH = 4  # single-sequence micro-batches per optimizer step (gradient accumulation)
+L2 = float(os.environ.get("L2_ANCHOR", "0.005"))          # gentle pull toward the fresh LoRA init
+EWC_LAMBDA = float(os.environ.get("EWC_LAMBDA", "0.0"))  # fresh base: no prior adapter to protect
 EWC_SAMPLES = int(os.environ.get("EWC_SAMPLES", "64"))
 NEW_DOCS = int(os.environ.get("NEW_DOCS", "6000"))
 TIME_BUDGET = int(os.environ.get("TIME_BUDGET_SECONDS", "0"))  # 0 = unlimited
@@ -45,9 +48,14 @@ torch.manual_seed(1)
 tok = AutoTokenizer.from_pretrained(BASE)
 if tok.pad_token is None:
     tok.pad_token = tok.eos_token
+# Qwen3 chat convention: <|im_end|> ends a turn. The Base tokenizer ships
+# eos=<|endoftext|>; switching eos makes training labels, generation stopping
+# and the exported GGUF agree that <|im_end|> ends a reply.
+if "<|im_end|>" in tok.get_vocab():
+    tok.eos_token = "<|im_end|>"
 
-# The SmolLM2 template injects "You are a helpful AI assistant named SmolLM,
-# trained by Hugging Face" when no system message is present. Bake Ilyan in.
+# Qwen3-Base ships a ChatML template but no Ilyan identity. Bake the Ilyan
+# system prompt in so clients that send no system message still get Ilyan.
 _tpl = tok.chat_template
 if isinstance(_tpl, dict):
     _tpl = _tpl.get("default") or next(iter(_tpl.values()), "")
@@ -60,6 +68,11 @@ if isinstance(_tpl, str) and "<|im_start|>" in _tpl:
     print("baked the Ilyan system prompt into the chat template", flush=True)
 
 base = AutoModelForCausalLM.from_pretrained(BASE)
+base.config.eos_token_id = tok.eos_token_id
+try:
+    base.generation_config.eos_token_id = tok.eos_token_id
+except Exception:
+    pass
 lora = LoraConfig(
     r=16,
     lora_alpha=32,
@@ -68,16 +81,16 @@ lora = LoraConfig(
     target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
 )
 
-prev = os.environ.get("PREV_ADAPTER", "")
-model = None
-if prev and os.path.isdir(prev) and os.path.exists(os.path.join(prev, "adapter_config.json")):
-    try:
-        model = PeftModel.from_pretrained(base, prev, is_trainable=True)
-        print("restored continual adapter from", prev, flush=True)
-    except Exception as e:                       # shape/config mismatch -> start clean, never crash
-        print("could not restore adapter, starting fresh:", repr(e)[:200], flush=True)
-if model is None:
-    model = get_peft_model(base, lora)
+# Fresh LoRA every run. No adapter is ever restored: an adapter trained on a
+# different base architecture must never be loaded or merged onto Qwen3.
+model = get_peft_model(base, lora)
+try:
+    # CPU memory saver for the 28-layer / 151936-vocab model (trades ~30% speed).
+    model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    model.enable_input_require_grads()
+    print("gradient checkpointing enabled (CPU memory saver)", flush=True)
+except Exception as e:
+    print("gradient checkpointing unavailable, continuing without:", repr(e)[:200], flush=True)
 model.print_trainable_parameters()
 
 
@@ -1343,10 +1356,10 @@ before_ok, before_n, before_failed = probe_score(probes)
 print(f"probe score before: {before_ok}/{before_n}", flush=True)
 print("probe failures before:", ", ".join(before_failed) if before_failed else "none", flush=True)
 
-EVAL_EVERY = int(os.environ.get("EVAL_EVERY", "500"))
+EVAL_EVERY = int(os.environ.get("EVAL_EVERY", "250"))
 
 # ------------------------------------------------------------------ training
-# EWC + L2-SP share the same anchor (the continual adapter at run start).
+# EWC + L2-SP share the same anchor (the fresh LoRA weights at run start).
 anchor = {n: p.detach().clone() for n, p in model.named_parameters() if p.requires_grad}
 
 # Estimate a diagonal Fisher information matrix for the trainable LoRA weights
@@ -1387,7 +1400,7 @@ if EWC_LAMBDA > 0 and EWC_SAMPLES > 0:
     )
 
 model.train()
-opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=4e-4)
+opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=float(os.environ.get("LR", "2e-4")))
 
 best_ok, best_step, best_failed = before_ok, 0, before_failed
 best_state = {n: p.detach().cpu().clone() for n, p in model.named_parameters() if p.requires_grad}
@@ -1507,7 +1520,7 @@ with open("run_probe_record.json", "w", encoding="utf-8") as f:
     json.dump(run_record, f, ensure_ascii=False, indent=2)
 
 report = [
-    "# Ilyan continual-learning report",
+    "# Ilyan Qwen3-1.7B training report",
     "",
     f"- FineWeb-Edu documents: **{len(new_docs)}**",
     f"- Kerala lessons: **{len(kerala)}**",
@@ -1544,7 +1557,7 @@ report = [
     "",
     "Probes are held out from the generic pools; every probe that failed in a recorded run is "
     "rehearsed next run from probe_fixes.jsonl and tracked in probe_history.jsonl. "
-    "A lower score after restore means forgetting happened; the workflow keeps the previous adapter.",
+    "The best-probe checkpoint within this run is selected; no adapter state is carried between runs (fresh Qwen3-1.7B training).",
 ]
 with open("probe_report.md", "w", encoding="utf-8") as f:
     f.write("\n".join(report) + "\n")
@@ -1553,9 +1566,8 @@ try:
         f.write("\n".join(report) + "\n")
 except (KeyError, OSError):
     pass
-# Only advance the continual-learning state when probes do not regress at all.
-# A tiny margin used to let a 76/77 adapter be replaced by a 74/77 one; now a
-# drop is reported and the workflow keeps the previous adapter.
+# probe_ok.txt is informational only: it records whether this run regressed
+# against its own starting probe score. No state is saved between runs.
 no_forgetting = after_ok >= before_ok
 with open("probe_ok.txt", "w", encoding="utf-8") as f:
     f.write("1" if no_forgetting else "0")

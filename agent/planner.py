@@ -1,6 +1,6 @@
 """Deterministic tool-intent routing for Ilyan's agent interface.
 
-Small 360M models sometimes forget or invent a tool name. Clear requests for
+Small on-device models sometimes forget or invent a tool name. Clear requests for
 arithmetic, date/time, weather, URLs, memory and web search are therefore
 pre-routed to the real tools by the interface first; the model then phrases the
 final answer from the tool observation. The GGUF itself remains a normal LLM.

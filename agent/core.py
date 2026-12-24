@@ -1,6 +1,6 @@
 """Agent loop and llama.cpp chat wrapper for Ilyan.
 
-Prompt formatting is done manually in SmolLM2's ChatML format so behaviour is
+Prompt formatting is done manually in the Qwen3 ChatML format so behaviour is
 identical to Ilyan's training data regardless of llama.cpp chat-handler
 auto-detection.
 """
@@ -40,7 +40,7 @@ DEFAULT_STOP = ["<|im_end|>", "<|endoftext|>"]
 
 
 def format_chatml(messages: list[dict[str, str]]) -> str:
-    """Format messages with the SmolLM2/Ilyan ChatML chat template."""
+    """Format messages with the Ilyan/Qwen3 ChatML chat template."""
     parts: list[str] = []
     for message in messages:
         role = str(message.get("role") or "user").strip()
