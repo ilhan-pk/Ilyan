@@ -93,30 +93,41 @@ jobs:
             git push origin HEAD:main
           fi
 
-      - name: Convert to GGUF (Q4_K_M direct from merged)
+      # Insurance: upload the adapter BEFORE conversion, always. If GGUF
+      # conversion ever fails, the trained adapter survives as an artifact
+      # and the GGUFs can be rebuilt without retraining.
+      - name: Upload adapter
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ilyan-adapter
+          path: adapter/
+
+      - name: Convert to GGUF
         run: |
           # Qwen3ForCausalLM GGUF conversion is supported by current llama.cpp.
-          # One direct Q4_K_M conversion from the fp32 merge replaces the old
-          # Q8 intermediate + separate llama-quantize build (saves ~15 min and
-          # avoids double quantization). The adapter artifact can regenerate
-          # other outtypes locally at any time.
+          # NOTE: convert_hf_to_gguf.py only accepts f32/f16/bf16/q8_0/tq*
+          # outtypes -- K-quants (q4_k_m) REQUIRE the llama-quantize binary.
           git clone --depth 1 https://github.com/ggml-org/llama.cpp /tmp/llama.cpp
           python -m venv /tmp/conv
           /tmp/conv/bin/pip install -r /tmp/llama.cpp/requirements/requirements-convert_hf_to_gguf.txt
-          /tmp/conv/bin/python /tmp/llama.cpp/convert_hf_to_gguf.py merged --outfile ilyan-q4.gguf --outtype q4_k_m --model-name Ilyan
+          /tmp/conv/bin/python /tmp/llama.cpp/convert_hf_to_gguf.py merged --outfile ilyan.gguf --outtype q8_0 --model-name Ilyan
+
+      - name: Quantize Q4_K_M (fast phone build)
+        run: |
+          cmake -S /tmp/llama.cpp -B /tmp/llama.cpp/build \
+            -DLLAMA_CURL=OFF -DGGML_NATIVE=OFF \
+            -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF
+          cmake --build /tmp/llama.cpp/build --target llama-quantize -j 4
+          /tmp/llama.cpp/build/bin/llama-quantize --allow-requantize ilyan.gguf ilyan-q4.gguf Q4_K_M
 
       - name: Upload model
         uses: actions/upload-artifact@v4
         with:
           name: ilyan-llm
           path: |
+            ilyan.gguf
             ilyan-q4.gguf
             probe_report.md
             failure_report.md
           if-no-files-found: error
-
-      - name: Upload adapter
-        uses: actions/upload-artifact@v4
-        with:
-          name: ilyan-adapter
-          path: adapter/

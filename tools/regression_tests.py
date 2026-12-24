@@ -782,6 +782,14 @@ check('os.environ.get("EWC_LAMBDA", "0.0")' in train_src,
       "EWC must default off for fresh-base training (no prior adapter to protect)")
 check('os.environ.get("STEPS", "800")' in train_src,
       "default STEPS must fit the Qwen3 CPU time budget")
+check("--outtype q8_0" in flow and "llama-quantize" in flow and "Q4_K_M" in flow,
+      "GGUF export must use the converter (q8_0) + llama-quantize (Q4_K_M) path")
+check("--outtype q4_k_m" not in flow,
+      "convert_hf_to_gguf.py rejects K-quant outtypes; Q4_K_M must come from llama-quantize")
+_ad = flow.find("Upload adapter")
+_cn = flow.find("Convert to GGUF")
+check(_ad > 0 and _cn > _ad and "if: always()" in flow[_ad:_ad + 200],
+      "adapter artifact must upload (always) BEFORE GGUF conversion so a convert failure cannot lose the model")
 
 # failure report exists and mentions recurring failures when history is nonempty
 if os.path.exists("failure_report.md"):
