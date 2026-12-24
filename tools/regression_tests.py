@@ -46,8 +46,8 @@ def expect_matches(expect, answer):
 # ------------------------------------------------------------ local datasets
 for path, minimum in [
     ("data.jsonl", 200), ("kerala.jsonl", 100), ("math.jsonl", 1000),
-    ("arith.jsonl", 200), ("ilhanmade.jsonl", 2060), ("python.jsonl", 200),
-    ("python_advanced.jsonl", 100), ("web_lessons.jsonl", 30),
+    ("arith.jsonl", 200), ("ilhanmade.jsonl", 2060), ("python.jsonl", 400),
+    ("python_advanced.jsonl", 100), ("coding.jsonl", 35), ("web_lessons.jsonl", 30),
     ("agent_lessons.jsonl", 250), ("probe_fixes.jsonl", 77), ("probe_history.jsonl", 1),
 ]:
     check(os.path.exists(path), f"missing {path}")
@@ -178,6 +178,12 @@ check(any("undefined" in r["assistant"].lower() and "class" in r["assistant"].lo
 check(any("etElementById" in r["user"] for r in web), "missing fix for truncated JS fragment")
 check(any("localStorage" in r["user"] and ("refresh" in r["user"] or "disappear" in r["user"] or "save" in r["user"])
           for r in web), "missing localStorage debugging lesson")
+
+web_text = "\n".join((r["user"] + " " + r["assistant"]).lower() for r in web)
+for topic in ["flexbox", "grid-template-columns", "@keyframes", "@media", "semantic",
+              "validation", "debounce", "localstorage",
+              "async", "destructuring"]:
+    check(topic in web_text, f"web_lessons.jsonl missing HTML/CSS/JS lesson topic: {topic}")
 
 # ------------------------------------------------------------ agent lessons
 agent_rows = load_jsonl("agent_lessons.jsonl")
@@ -337,6 +343,28 @@ try:
           f"search query cleaning failed: {cleaned!r}")
     check("richest" in clean_search_query("Search about who is the biggest richest man in India").lower(),
           "search query cleaning dropped the key term")
+
+    # Coding curriculum: complete runnable programs, data structures built from
+    # scratch, debugging drills and expert problem-solving workflow lessons.
+    python_rows = load_jsonl("python.jsonl")
+    python_text = "\n".join((r["user"] + " " + r["assistant"]).lower() for r in python_rows)
+    for topic in ["bankaccount", "expense tracker", "linked list", "dijkstra",
+                  "binary search tree", "gradebook", "mutable", "late binding" ,
+                  "password", "time complexity", "edge cases", "refactor",
+                  "lrucache", "trie", "quicksort", "dynamic programming"]:
+        check(topic in python_text, f"python.jsonl missing coding lesson topic: {topic}")
+    check(sum("```python" in r["assistant"] for r in python_rows) >= 300,
+          "python.jsonl has too few complete-code lessons")
+    coding_rows = load_jsonl("coding.jsonl")
+    coding_text = "\n".join((r["user"] + " " + r["assistant"]).lower() for r in coding_rows)
+    for topic in ["javac", "bankaccount", "hashmap", "hashset", "interface",
+                  "generics", "try-catch" ,"enum"]:
+        check(topic in coding_text, f"coding.jsonl missing Java lesson topic: {topic}")
+    check(sum("```java" in r["assistant"] for r in coding_rows) >= 25,
+          "coding.jsonl has too few complete Java programs")
+    prompt_text = open("agent/prompt.py", encoding="utf-8").read()
+    check("runnable snippet" in prompt_text and "python tool only when the user asks" in prompt_text,
+          "agent/prompt.py missing the coding-quality rule")
     multi_plan = plan_tool_calls("Fetch https://example.com and also calculate 12 * 3.")
     check([p[0] for p in multi_plan] == ["fetch_url", "calculator"],
           f"planner failed multi-tool plan: {multi_plan!r}")
@@ -602,7 +630,7 @@ for filename, needles in {
                  "PythonBridge.run", "isWebSearchFailure", "duckduckgoLiteSearch"],
     "AgentPrompt.kt": ["weather", "fetch_url", "remember", "recall", "forget",
                        "HTML_RULES", "HTML_SYSTEM", "unknownToolReply",
-                       "ASK_ME_RULES", "askMeSystem"],
+                       "ASK_ME_RULES", "askMeSystem", "For coding requests", "runnable snippet"],
     "Persistence.kt": ["theme_mode"],
     "ui/Theme.kt": ["ThemeMode", "ClaudeColors", "IlyanTheme"],
     "HtmlQuality.kt": ["isHtmlGenerationRequest", "isHtmlDocument", "validate", "extractHtml",

@@ -318,6 +318,26 @@ except FileNotFoundError:
     pass
 print("python lessons:", len(python_lessons), flush=True)
 
+# Java coding lessons (coding.jsonl): joined to the same pool, shares unchanged.
+coding_lessons = []
+try:
+    with open("coding.jsonl", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            user, answer = row["user"].strip(), row["assistant"].strip()
+            pair = encode_turns(
+                [{"role": "user", "content": user}, {"role": "assistant", "content": answer}],
+                strict=True, max_len=MAX_LEN_WEB)
+            if pair[0]:
+                coding_lessons.append(pair)
+                python_lessons.append(pair)
+except FileNotFoundError:
+    pass
+print("java coding lessons:", len(coding_lessons), flush=True)
+
 python_code = []
 try:
     ds = load_dataset("iamtarun/python_code_instructions_18k_alpaca", split="train").shuffle(seed=1)
@@ -1476,6 +1496,7 @@ report = [
     f"- IlhanMade lessons: **{len(ilhanmade)}**",
     f"- Python lessons: **{len(python_lessons)}**",
     f"- Advanced Python lessons: **{len(python_advanced)}**",
+    f"- Java coding lessons: **{len(coding_lessons)}**",
     f"- Python code examples: **{len(python_code)}**",
     f"- Online Python examples (MBPP/HumanEval/Apps): **{len(python_online)}**",
     f"- Curated web app/debug lessons: **{len(web_lessons)}**",

@@ -2062,6 +2062,1870 @@ if b == 0:
 return a / b
 ```''')
 
+# ------------------------------------------------------- complete programs
+def code_add(q, code, note):
+    add(q, "```python\n" + code + "\n```\n\n" + note)
+
+
+code_add("Write a Python program to calculate a student's grade from marks.", """\
+def percentage(marks):
+    return sum(marks) / len(marks) if marks else 0.0
+
+def grade_for(pct):
+    if pct >= 90: return "A"
+    if pct >= 75: return "B"
+    if pct >= 60: return "C"
+    if pct >= 40: return "D"
+    return "F"
+
+marks = [88, 76, 92, 70, 81]
+pct = percentage(marks)
+print(f"Percentage: {pct:.1f}%")   # 81.4%
+print(f"Grade: {grade_for(pct)}")  # B
+""", "Validate the range first in real code (`0 <= m <= 100`), and note `sum(marks) / len(marks)` would crash on an empty list. Run it: `python grade.py`.")
+
+code_add("Write a Python function to apply a discount to a price.", """\
+def apply_discount(price, percent):
+    if price < 0 or not 0 <= percent <= 100:
+        raise ValueError("price must be >= 0 and percent in 0..100")
+    return round(price * (1 - percent / 100), 2)
+
+print(apply_discount(1000, 15))  # 850.0
+print(apply_discount(499, 10))   # 449.1
+""", "Good functions validate inputs and fail loudly with `ValueError` instead of returning nonsense. `round(..., 2)` keeps money tidy for display; for billing systems, prefer integer cents.")
+
+code_add("Write Python code to convert between Celsius, Fahrenheit and Kelvin.", """\
+def c_to_f(c): return c * 9 / 5 + 32
+def f_to_c(f): return (f - 32) * 5 / 9
+def c_to_k(c): return c + 273.15
+def k_to_c(k): return k - 273.15
+
+print(c_to_f(100))   # 212.0
+print(f_to_c(32))    # 0.0
+print(c_to_k(0))     # 273.15
+print(k_to_c(273.15))  # 0.0
+""", "Conversion pairs should round-trip: `f_to_c(c_to_f(25))` gives `25.0`. Small single-purpose functions like these are easy to test.")
+
+code_add("Write a Python program to split a bill including tip.", """\
+def split_bill(total, tip_percent, people):
+    if people <= 0:
+        raise ValueError("people must be positive")
+    grand = total * (1 + tip_percent / 100)
+    return round(grand / people, 2)
+
+print(split_bill(1200, 10, 4))  # 330.0 per person
+""", "Check the edge case `people == 0` before dividing. Return a rounded value for display, but keep the unrounded total if you need it for further maths.")
+
+code_add("Write a Python program to calculate BMI and its category.", """\
+def bmi(weight_kg, height_m):
+    if weight_kg <= 0 or height_m <= 0:
+        raise ValueError("weight and height must be positive")
+    return weight_kg / height_m ** 2
+
+def category(value):
+    if value < 18.5: return "underweight"
+    if value < 25: return "healthy"
+    if value < 30: return "overweight"
+    return "obese"
+
+value = bmi(70, 1.75)
+print(f"BMI: {value:.1f}")          # BMI: 22.9
+print(f"Category: {category(value)}")  # healthy
+""", "BMI is `kg / m**2`, so height must be in metres, not centimetres. Boundary checks (`< 18.5`, `< 25`) avoid wrong labels at the edges.")
+
+code_add("Write a Python program to check if a year is a leap year.", """\
+def is_leap(year):
+    return year % 400 == 0 or (year % 4 == 0 and year % 100 != 0)
+
+for y in (2000, 1900, 2024, 2023):
+    print(y, is_leap(y))
+# 2000 True / 1900 False / 2024 True / 2023 False
+""", "The trap is 1900: divisible by 4 and 100 but not 400, so it is not a leap year. 2000 is, because it is divisible by 400.")
+
+code_add("Write Python code to find all prime numbers up to n.", """\
+def primes_upto(n):
+    if n < 2:
+        return []
+    sieve = [True] * (n + 1)
+    sieve[0] = sieve[1] = False
+    for i in range(2, int(n ** 0.5) + 1):
+        if sieve[i]:
+            for j in range(i * i, n + 1, i):
+                sieve[j] = False
+    return [i for i, is_p in enumerate(sieve) if is_p]
+
+print(primes_upto(20))  # [2, 3, 5, 7, 11, 13, 17, 19]
+""", "This is the Sieve of Eratosthenes. It only needs checking multiples from `i*i`, because smaller multiples were already crossed out.")
+
+code_add("Write Python code to generate a Fibonacci sequence.", """\
+def fibonacci(count):
+    fibs = []
+    a, b = 0, 1
+    for _ in range(count):
+        fibs.append(a)
+        a, b = b, a + b
+    return fibs
+
+print(fibonacci(8))  # [0, 1, 1, 2, 3, 5, 8, 13]
+""", "The loop version avoids recursion limits and repeated work. The line `a, b = b, a + b` updates both values together using tuple unpacking.")
+
+code_add("Write Python code to find the GCD and LCM of two numbers.", """\
+import math
+
+def lcm(a, b):
+    if a == 0 or b == 0:
+        return 0
+    return abs(a * b) // math.gcd(a, b)
+
+print(math.gcd(48, 36))  # 12
+print(lcm(48, 36))       # 144
+""", "Use `math.gcd` from the standard library instead of writing Euclid's algorithm by hand. LCM = `|a*b| / gcd(a, b)`; handle zero separately to avoid dividing by zero.")
+
+code_add("Write Python code to analyse a paragraph of text.", """\
+from collections import Counter
+import re
+
+text = "Python is fun. Python is powerful, and Python is simple to learn."
+words = re.findall(r"[a-z]+", text.lower())
+counts = Counter(words)
+
+print("words:", len(words))              # 11
+print("most common:", counts.most_common(2))  # [('python', 3), ('is', 3)]
+print("python count:", counts["python"])  # 3
+""", "`re.findall(r\"[a-z]+\", ...)` extracts words and ignores punctuation. Lower-case first so `Python` and `python` count as the same word.")
+
+code_add("Write Python code to test whether a sentence reads the same forwards and backwards.", """\
+def is_palindrome(text):
+    cleaned = "".join(ch.lower() for ch in text if ch.isalnum())
+    return cleaned == cleaned[::-1]
+
+print(is_palindrome("A man, a plan, a canal: Panama"))  # True
+print(is_palindrome("hello"))  # False
+""", "Normalise first (lowercase, drop spaces/punctuation), then compare with the reversed string using `[::-1]` slicing. Check 'racecar' -> True and 'Noon' -> True.")
+
+code_add("Write Python code to test whether two words are anagrams of each other.", """\
+from collections import Counter
+
+def is_anagram(a, b):
+    return Counter(a.lower()) == Counter(b.lower())
+
+print(is_anagram("listen", "silent"))  # True
+print(is_anagram("hello", "world"))    # False
+""", "`Counter` compares character counts, so order does not matter. A faster trick for equal-length strings is `sorted(a) == sorted(b)`, but `Counter` reads clearer.")
+
+code_add("Write Python code for rock, paper, scissors winner logic.", """\
+def winner(a, b):
+    a, b = a.lower(), b.lower()
+    if a == b:
+        return "draw"
+    beats = {"rock": "scissors", "paper": "rock", "scissors": "paper"}
+    return "A wins" if beats[a] == b else "B wins"
+
+print(winner("rock", "scissors"))  # A wins
+print(winner("paper", "rock"))     # A wins
+print(winner("paper", "paper"))    # draw
+""", "A lookup dict beats a long `if/elif` chain here. Validate that inputs are one of the three choices before indexing the dict, or you will get a `KeyError`.")
+
+code_add("Write Python code for a number guessing game logic.", """\
+def hint(secret, guess):
+    if guess < secret: return "too low"
+    if guess > secret: return "too high"
+    return "correct"
+
+secret = 42
+for guess in (10, 75, 42):
+    print(guess, "->", hint(secret, guess))
+# 10 -> too low / 75 -> too high / 42 -> correct
+""", "Separate the game logic (`hint`) from input/output, and the logic becomes testable without a keyboard. Add `input()` in a loop only for the interactive version.")
+
+code_add("Write a Python function to check password strength.", """\
+def strength(pw):
+    score = 0
+    if len(pw) >= 8: score += 1
+    if len(pw) >= 12: score += 1
+    if any(c.isupper() for c in pw): score += 1
+    if any(c.islower() for c in pw): score += 1
+    if any(c.isdigit() for c in pw): score += 1
+    if any(not c.isalnum() for c in pw): score += 1
+    return score  # 0..6
+
+for pw in ("abc", "password123", "Str0ng!Pass"):
+    print(pw, strength(pw))
+""", "Length is the biggest factor, so reward it twice. A real system also checks against common-password lists and never stores the raw password (only a salted hash).")
+
+code_add("Write Python code to generate a strong random password.", """\
+import secrets
+import string
+
+def make_password(length=16):
+    if length < 8:
+        raise ValueError("length must be at least 8")
+    alphabet = string.ascii_letters + string.digits + string.punctuation
+    return "".join(secrets.choice(alphabet) for _ in range(length))
+
+pw = make_password()
+print("length:", len(pw))  # 16
+print("has digit:", any(c.isdigit() for c in pw))
+""", "Use `secrets`, not `random`, for passwords: `random` is predictable. This simple version can rarely miss a character class, so production code guarantees at least one digit and symbol.")
+
+code_add("Write a Python function to convert currency with fixed rates.", """\
+RATES = {"USD": 1.0, "EUR": 0.92, "INR": 83.5, "AED": 3.67}  # per 1 USD
+
+def convert(amount, from_code, to_code):
+    if from_code not in RATES or to_code not in RATES:
+        raise ValueError("unknown currency code")
+    usd = amount / RATES[from_code]
+    return round(usd * RATES[to_code], 2)
+
+print(convert(100, "USD", "EUR"))  # 92.0
+print(convert(8350, "INR", "USD"))  # 100.0
+""", "Convert everything through one base currency (USD here). Real rates change constantly, so fetch them from an API and cache them, and format money with two decimals.")
+
+code_add("Write Python code to find the number of days between two dates.", """\
+from datetime import date
+
+start = date(2026, 1, 1)
+end = date(2026, 12, 25)
+delta = end - start
+
+print(delta.days)          # 358
+print(delta)               # 358 days, 0:00:00
+""", "Subtracting two `date` objects gives a `timedelta`; `.days` is the whole-day count. Use `datetime` instead when you also need hours and minutes.")
+
+code_add("Write a Python function to calculate compound interest.", """\
+def compound(principal, rate, years):
+    if principal < 0 or rate < 0 or years < 0:
+        raise ValueError("values must be non-negative")
+    return round(principal * (1 + rate) ** years, 2)
+
+print(compound(10000, 0.10, 3))  # 13310.0
+""", "Formula: `P * (1 + r) ** t`, where `rate` is a decimal (`0.10` for 10%). `**` is exponentiation. Round only for display, not inside a long calculation chain.")
+
+code_add("Write Python code to show how many days are left until a future date.", """\
+from datetime import date
+
+target = date(2030, 1, 1)
+today = date.today()
+left = (target - today).days
+print(f"Days left until {target}: {left}")
+""", "Avoid hard-coding 'today' in logic you want to test: pass the date in or compute it in one place. If the target is in the past, `left` is negative, which you can report as 'already passed'.")
+
+# ----------------------------------------------------------- data structures
+code_add("Write a Python stack class and use it to check balanced brackets.", """\
+class Stack:
+    def __init__(self):
+        self.items = []
+
+    def push(self, x):
+        self.items.append(x)
+
+    def pop(self):
+        if not self.items:
+            raise IndexError("pop from empty stack")
+        return self.items.pop()
+
+    def is_empty(self):
+        return not self.items
+
+def balanced(text):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = Stack()
+    for ch in text:
+        if ch in "([{":
+            stack.push(ch)
+        elif ch in pairs:
+            if stack.is_empty() or stack.pop() != pairs[ch]:
+                return False
+    return stack.is_empty()
+
+print(balanced("{(a+b)*[x-y]}"))  # True
+print(balanced("(a+b"))           # False
+""", "A stack is LIFO: last in, first out. The `pop` on an empty stack must raise, because silently returning `None` hides bugs. Bracket matching is the classic stack problem.")
+
+code_add("Write a Python queue using collections.deque and simulate a ticket line.", """\
+from collections import deque
+
+line = deque(["Asha", "Bilal", "Chen"])
+line.append("Diya")          # join at the back
+print("now serving:", line.popleft())  # Asha
+print("waiting:", list(line))          # ['Bilal', 'Chen', 'Diya']
+print("front:", line[0])               # Bilal
+""", "Queues are FIFO: first in, first out. `deque.popleft()` is O(1), while `list.pop(0)` shifts every element and is O(n). Always import `deque` for queues.")
+
+code_add("Write a Python singly linked list with insert, search and print.", """\
+class Node:
+    def __init__(self, value, nxt=None):
+        self.value = value
+        self.next = nxt
+
+class LinkedList:
+    def __init__(self):
+        self.head = None
+
+    def append(self, value):
+        node = Node(value)
+        if self.head is None:
+            self.head = node
+            return
+        cur = self.head
+        while cur.next is not None:
+            cur = cur.next
+        cur.next = node
+
+    def contains(self, value):
+        cur = self.head
+        while cur is not None:
+            if cur.value == value:
+                return True
+            cur = cur.next
+        return False
+
+    def to_list(self):
+        out, cur = [], self.head
+        while cur is not None:
+            out.append(cur.value)
+            cur = cur.next
+        return out
+
+lst = LinkedList()
+for x in (10, 20, 30):
+    lst.append(x)
+print(lst.to_list())       # [10, 20, 30]
+print(lst.contains(20))    # True
+print(lst.contains(99))    # False
+""", "Each node holds a value and a link to the next node. Appending walks to the tail (O(n)); keep a tail pointer if you append often. For most jobs a Python `list` is still simpler and faster.")
+
+code_add("Write a Python binary search tree with insert, search and inorder traversal.", """\
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+
+class BST:
+    def __init__(self):
+        self.root = None
+
+    def insert(self, value):
+        if self.root is None:
+            self.root = Node(value)
+            return
+        cur = self.root
+        while True:
+            if value < cur.value:
+                if cur.left is None:
+                    cur.left = Node(value); return
+                cur = cur.left
+            elif value > cur.value:
+                if cur.right is None:
+                    cur.right = Node(value); return
+                cur = cur.right
+            else:
+                return  # duplicate: ignore
+
+    def search(self, value):
+        cur = self.root
+        while cur is not None:
+            if value == cur.value: return True
+            cur = cur.left if value < cur.value else cur.right
+        return False
+
+    def inorder(self):
+        out = []
+        def walk(node):
+            if node is None: return
+            walk(node.left); out.append(node.value); walk(node.right)
+        walk(self.root)
+        return out
+
+tree = BST()
+for x in (8, 3, 10, 1, 6):
+    tree.insert(x)
+print(tree.inorder())   # [1, 3, 6, 8, 10]
+print(tree.search(6))   # True
+print(tree.search(7))   # False
+""", "In a BST, left < node < right, so inorder traversal prints values in sorted order. Worst case is O(n) if the tree degenerates into a line; balanced trees (AVL/red-black) fix that.")
+
+code_add("Write Python code to find the first position of a value with binary search.", """\
+def find_first(nums, target):
+    lo, hi = 0, len(nums) - 1
+    found = -1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if nums[mid] == target:
+            found = mid
+            hi = mid - 1   # keep searching left for the first match
+        elif nums[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return found
+
+print(find_first([1, 2, 2, 2, 3], 2))  # 1
+print(find_first([1, 2, 3], 9))        # -1
+""", "Binary search needs a sorted list. The invariant is: the answer, if it exists, is always inside `nums[lo..hi]`. Return -1 for 'not found' and document that choice.")
+
+code_add("Write Python code to find two numbers that add up to a target (two pointers).", """\
+def pair_sum(nums, target):
+    left, right = 0, len(nums) - 1
+    while left < right:
+        total = nums[left] + nums[right]
+        if total == target:
+            return (nums[left], nums[right])
+        if total < target:
+            left += 1
+        else:
+            right -= 1
+    return None
+
+print(pair_sum([2, 7, 11, 15], 9))   # (2, 7)
+print(pair_sum([1, 2, 3], 99))       # None
+""", "Two pointers work only on a sorted list: if the sum is too small, move the left pointer right; too big, move the right pointer left. O(n) time, O(1) extra space.")
+
+code_add("Write Python code to find two numbers that add up to a target (hash map).", """\
+def two_sum(nums, target):
+    seen = {}
+    for i, x in enumerate(nums):
+        need = target - x
+        if need in seen:
+            return (seen[need], i)
+        seen[x] = i
+    return None
+
+print(two_sum([3, 2, 4], 6))  # (1, 2) indices
+print(two_sum([3, 3], 6))     # (0, 1) indices
+""", "The hash-map version works on unsorted data: for each number, check if its complement was already seen. Trade O(n) space for O(n) time, and it returns indices.")
+
+code_add("Write Python code to find the longest substring without repeating characters.", """\
+def longest_unique(text):
+    last_seen = {}
+    start = 0
+    best = ""
+    for i, ch in enumerate(text):
+        if ch in last_seen and last_seen[ch] >= start:
+            start = last_seen[ch] + 1
+        last_seen[ch] = i
+        if i - start + 1 > len(best):
+            best = text[start:i + 1]
+    return best
+
+print(longest_unique("abcabcbb"))  # abc
+print(longest_unique("pwwkew"))    # wke
+""", "This is the sliding-window pattern: keep a window with no duplicates and remember where each character last appeared. Resetting `start` to just after the previous occurrence keeps it O(n).")
+
+code_add("Write Python code to find the top k frequent words.", """\
+from collections import Counter
+
+def top_k(text, k):
+    counts = Counter(text.lower().split())
+    return counts.most_common(k)
+
+print(top_k("a b a c b a", 2))  # [('a', 3), ('b', 2)]
+""", "`Counter.most_common(k)` sorts by count for you. For huge inputs use `heapq.nlargest`, but for normal text `Counter` is the right tool.")
+
+code_add("Write Python code to merge two sorted lists.", """\
+import heapq
+
+def merge(a, b):
+    return list(heapq.merge(a, b))
+
+print(merge([1, 3, 5], [2, 4, 6]))  # [1, 2, 3, 4, 5, 6]
+""", "`heapq.merge` merges any number of sorted iterables lazily, one item at a time, so it also works on generators. Hand-writing the two-pointer merge is a common interview task - know both.")
+
+code_add("Write Python code to find the shortest path in an unweighted graph (BFS).", """\
+from collections import deque
+
+graph = {
+    "A": ["B", "C"],
+    "B": ["D"],
+    "C": ["D", "E"],
+    "D": ["F"],
+    "E": ["F"],
+    "F": [],
+}
+
+def shortest_path(start, goal):
+    queue = deque([(start, [start])])
+    seen = {start}
+    while queue:
+        node, path = queue.popleft()
+        if node == goal:
+            return path
+        for nxt in graph.get(node, []):
+            if nxt not in seen:
+                seen.add(nxt)
+                queue.append((nxt, path + [nxt]))
+    return None
+
+print(shortest_path("A", "F"))  # ['A', 'B', 'D', 'F']
+print(shortest_path("A", "Z"))  # None
+""", "BFS explores level by level, so the first time it reaches the goal is via a shortest path (in edges). Mark nodes seen when enqueueing, not when dequeuing, to avoid duplicates.")
+
+code_add("Write Python code to check if a node is reachable in a graph (DFS).", """\
+graph = {"A": ["B", "C"], "B": ["D"], "C": [], "D": []}
+
+def reachable(start, goal):
+    stack = [start]
+    seen = set()
+    while stack:
+        node = stack.pop()
+        if node == goal:
+            return True
+        if node in seen:
+            continue
+        seen.add(node)
+        stack.extend(graph.get(node, []))
+    return False
+
+print(reachable("A", "D"))  # True
+print(reachable("D", "A"))  # False (directed edges)
+""", "DFS uses a stack and dives deep first. The `seen` set is essential with cycles, otherwise the search loops forever. Use BFS instead when you need the shortest path.")
+
+code_add("Write Python code to run Dijkstra's shortest path on a weighted graph.", """\
+import heapq
+
+graph = {
+    "A": [("B", 4), ("C", 1)],
+    "B": [("D", 1)],
+    "C": [("B", 2), ("D", 5)],
+    "D": [],
+}
+
+def dijkstra(start):
+    dist = {start: 0}
+    pq = [(0, start)]
+    while pq:
+        d, node = heapq.heappop(pq)
+        if d > dist.get(node, float("inf")):
+            continue
+        for nxt, w in graph.get(node, []):
+            nd = d + w
+            if nd < dist.get(nxt, float("inf")):
+                dist[nxt] = nd
+                heapq.heappush(pq, (nd, nxt))
+    return dist
+
+print(dijkstra("A"))  # {'A': 0, 'C': 1, 'B': 3, 'D': 4}
+""", "Dijkstra needs a priority queue (`heapq`, a min-heap) and non-negative weights. The `if d > dist[...]: continue` line skips stale queue entries, a standard optimization.")
+
+code_add("Write Python code to find the second largest unique number in a list.", """\
+def second_largest(nums):
+    top = second = None
+    for x in nums:
+        if top is None or x > top:
+            second, top = top, x
+        elif x != top and (second is None or x > second):
+            second = x
+    return second
+
+print(second_largest([5, 1, 9, 9, 7]))  # 7
+print(second_largest([4, 4]))           # None
+""", "Track the top two distinct values in one pass. The `sorted(set(nums))[-2]` shortcut works too, but crashes on lists with fewer than two distinct values unless you guard it.")
+
+code_add("Write Python code to merge overlapping intervals.", """\
+def merge_intervals(intervals):
+    if not intervals:
+        return []
+    ordered = sorted(intervals)
+    merged = [list(ordered[0])]
+    for start, end in ordered[1:]:
+        if start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    return merged
+
+print(merge_intervals([[1, 3], [2, 6], [8, 10]]))  # [[1, 6], [8, 10]]
+""", "Sort by start time first. Then extend the current interval if the next one overlaps it, otherwise start a new one. Sorting dominates: O(n log n).")
+
+code_add("Write Python code to rotate a list by k positions.", """\
+def rotate(nums, k):
+    if not nums:
+        return nums
+    k %= len(nums)
+    return nums[-k:] + nums[:-k] if k else list(nums)
+
+print(rotate([1, 2, 3, 4, 5], 2))  # [4, 5, 1, 2, 3]
+print(rotate([1, 2], 5))           # [2, 1]
+""", "`k %= len(nums)` handles k larger than the list. Slicing builds a new list (O(n) space); an in-place version uses three reversals. Guard the empty list first.")
+
+code_add("Write Python code to find a duplicate number in a list.", """\
+def find_duplicate(nums):
+    seen = set()
+    for x in nums:
+        if x in seen:
+            return x
+        seen.add(x)
+    return None
+
+print(find_duplicate([1, 4, 2, 4, 3]))  # 4
+print(find_duplicate([1, 2, 3]))        # None
+""", "A `set` gives O(1) membership tests, so this is O(n) time. Returning `None` for 'no duplicate' is a contract you must document and test.")
+
+code_add("Write Python code to flatten a list of lists.", """\
+data = [[1, 2], [3], [], [4, 5]]
+
+flat = [x for row in data for x in row]
+print(flat)  # [1, 2, 3, 4, 5]
+""", "The nested comprehension reads left-to-right: for each row, for each item in that row. For arbitrarily deep nesting you need recursion or an explicit stack.")
+
+code_add("Write Python code to find the first non-repeating character in a string.", """\
+from collections import Counter
+
+def first_unique(text):
+    counts = Counter(text)
+    for ch in text:
+        if counts[ch] == 1:
+            return ch
+    return None
+
+print(first_unique("aabbcdd"))  # c
+print(first_unique("aabb"))     # None
+""", "Count first, then scan in original order so you return the *first* unique character, not just any one. `Counter` preserves nothing about order of counts, but your loop over `text` does.")
+
+code_add("Write Python code to reverse the order of words in a sentence.", """\
+def reverse_words(sentence):
+    return " ".join(sentence.split()[::-1])
+
+print(reverse_words("I love Python programming"))
+# programming Python love I
+""", "`str.split()` with no argument splits on any whitespace and drops empties, so extra spaces are cleaned automatically. `[::-1]` reverses the word list, not the characters.")
+
+# ------------------------------------------------------------ OOP projects
+code_add("Write a Python BankAccount class with deposit and withdraw.", """\
+class BankAccount:
+    def __init__(self, owner, balance=0):
+        if balance < 0:
+            raise ValueError("balance cannot be negative")
+        self.owner = owner
+        self.balance = balance
+
+    def deposit(self, amount):
+        if amount <= 0:
+            raise ValueError("amount must be positive")
+        self.balance += amount
+        return self.balance
+
+    def withdraw(self, amount):
+        if amount <= 0:
+            raise ValueError("amount must be positive")
+        if amount > self.balance:
+            raise ValueError("insufficient funds")
+        self.balance -= amount
+        return self.balance
+
+    def __repr__(self):
+        return f"BankAccount({self.owner!r}, balance={self.balance})"
+
+acc = BankAccount("Ilhan", 500)
+acc.deposit(250)
+acc.withdraw(100)
+print(acc)  # BankAccount('Ilhan', balance=650)
+""", "Encapsulate state and validate every mutation: the balance can never go negative through the public methods. `__repr__` makes debugging output readable. Real banking also needs transactions, interest and thread safety.")
+
+code_add("Write a Python gradebook class to track student marks.", """\
+class GradeBook:
+    def __init__(self):
+        self.marks = {}
+
+    def add_mark(self, student, subject, mark):
+        if not 0 <= mark <= 100:
+            raise ValueError("mark must be 0..100")
+        self.marks.setdefault(student, {})[subject] = mark
+
+    def average(self, student):
+        subjects = self.marks.get(student, {})
+        return sum(subjects.values()) / len(subjects) if subjects else 0.0
+
+    def top_student(self):
+        best, best_avg = None, -1
+        for name in self.marks:
+            avg = self.average(name)
+            if avg > best_avg:
+                best, best_avg = name, avg
+        return best
+
+book = GradeBook()
+book.add_mark("Asha", "Maths", 90)
+book.add_mark("Asha", "English", 80)
+book.add_mark("Bilal", "Maths", 95)
+print(book.average("Asha"))   # 85.0
+print(book.top_student())     # Bilal
+""", "`setdefault` creates the nested dict on first use, avoiding a KeyError dance. Validate marks at the boundary so averages are always trustworthy.")
+
+code_add("Write a Python shopping cart class with a discount method.", """\
+class Cart:
+    def __init__(self):
+        self.items = []  # (name, price, qty)
+
+    def add(self, name, price, qty=1):
+        if price < 0 or qty <= 0:
+            raise ValueError("price >= 0 and qty > 0 required")
+        self.items.append((name, price, qty))
+
+    def total(self):
+        return round(sum(p * q for _, p, q in self.items), 2)
+
+    def total_with_discount(self, percent):
+        if not 0 <= percent <= 100:
+            raise ValueError("percent must be 0..100")
+        return round(self.total() * (1 - percent / 100), 2)
+
+cart = Cart()
+cart.add("Book", 299, 2)
+cart.add("Pen", 20, 5)
+print(cart.total())                 # 698.0
+print(cart.total_with_discount(10))  # 628.2
+""", "Store quantities with items so totals are a single comprehension. A generator expression inside `sum(...)` avoids building an intermediate list.")
+
+code_add("Write a Python to-do list class (in memory).", """\
+class TodoList:
+    def __init__(self):
+        self.tasks = []
+
+    def add(self, title):
+        self.tasks.append({"title": title, "done": False})
+
+    def complete(self, index):
+        if not 0 <= index < len(self.tasks):
+            raise IndexError("no such task")
+        self.tasks[index]["done"] = True
+
+    def pending(self):
+        return [t["title"] for t in self.tasks if not t["done"]]
+
+todo = TodoList()
+todo.add("Learn Python")
+todo.add("Build an app")
+todo.complete(0)
+print(todo.pending())          # ['Build an app']
+print(todo.tasks[0]["done"])   # True
+""", "This is the testable core of a to-do app. To make it a real program, add a menu loop with `input()` and save tasks to a JSON file (see the JSON lesson).")
+
+code_add("Write a Python library class with borrow and return.", """\
+class Library:
+    def __init__(self):
+        self.books = {}       # title -> copies available
+        self.borrowed = set()  # titles currently out
+
+    def add_book(self, title, copies=1):
+        self.books[title] = self.books.get(title, 0) + copies
+
+    def borrow(self, title):
+        if title not in self.books or self.books[title] == 0:
+            return False
+        self.books[title] -= 1
+        self.borrowed.add(title)
+        return True
+
+    def return_book(self, title):
+        if title not in self.borrowed:
+            return False
+        self.borrowed.discard(title)
+        self.books[title] += 1
+        return True
+
+lib = Library()
+lib.add_book("Python Basics", 1)
+print(lib.borrow("Python Basics"))       # True
+print(lib.borrow("Python Basics"))       # False (none left)
+print(lib.return_book("Python Basics"))  # True
+""", "A dict counts copies, a set tracks borrowed titles. Returning `False` for impossible operations keeps the demo simple; production code would raise a clear exception instead.")
+
+code_add("Write Python shape classes with area using polymorphism.", """\
+class Shape:
+    def area(self):
+        raise NotImplementedError
+
+class Rectangle(Shape):
+    def __init__(self, w, h):
+        self.w, self.h = w, h
+    def area(self):
+        return self.w * self.h
+
+class Circle(Shape):
+    def __init__(self, r):
+        self.r = r
+    def area(self):
+        return round(3.14159 * self.r ** 2, 2)
+
+shapes = [Rectangle(4, 5), Circle(3)]
+for s in shapes:
+    print(type(s).__name__, s.area())
+# Rectangle 20 / Circle 28.27
+""", "Polymorphism: one loop calls `area()` on different types and each behaves correctly. Add a new shape by writing a new class, without editing existing code (open/closed principle).")
+
+code_add("Write a Python inventory using a dataclass.", """\
+from dataclasses import dataclass
+
+@dataclass
+class Product:
+    name: str
+    price: float
+    stock: int = 0
+
+    def value(self):
+        return round(self.price * self.stock, 2)
+
+products = [Product("Pen", 20, 100), Product("Book", 299, 10)]
+print(sum(p.value() for p in products))  # 4990.0
+""", "`@dataclass` generates `__init__`, `__repr__` and equality for you. Use it for plain data holders; add behaviour as methods when the object needs real logic.")
+
+code_add("Write Python inheritance example with Person and Employee.", """\
+class Person:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+    def intro(self):
+        return f"I am {self.name}, {self.age} years old"
+
+class Employee(Person):
+    def __init__(self, name, age, role):
+        super().__init__(name, age)
+        self.role = role
+
+    def intro(self):
+        return super().intro() + f" and I work as a {self.role}"
+
+emp = Employee("Asha", 25, "developer")
+print(emp.intro())  # I am Asha, 25 years old and I work as a developer
+""", "`super().__init__(...)` reuses the parent constructor instead of copying it. Overriding `intro()` and calling `super().intro()` extends behaviour without duplicating strings.")
+
+code_add("Write a Python expense tracker with totals by category.", """\
+class ExpenseTracker:
+    def __init__(self):
+        self.expenses = []  # (category, amount)
+
+    def add(self, category, amount):
+        if amount <= 0:
+            raise ValueError("amount must be positive")
+        self.expenses.append((category, amount))
+
+    def total(self):
+        return sum(amount for _, amount in self.expenses)
+
+    def by_category(self):
+        totals = {}
+        for category, amount in self.expenses:
+            totals[category] = totals.get(category, 0) + amount
+        return totals
+
+tracker = ExpenseTracker()
+tracker.add("food", 250)
+tracker.add("travel", 400)
+tracker.add("food", 150)
+print(tracker.total())        # 800
+print(tracker.by_category())  # {'food': 400, 'travel': 400}
+""", "This core can be saved to JSON or shown in a web UI unchanged. `totals.get(category, 0)` is the safe way to accumulate into a dict that may not have the key yet.")
+
+code_add("Write a Python contact book with add, search and delete.", """\
+class ContactBook:
+    def __init__(self):
+        self.contacts = {}
+
+    def add(self, name, phone):
+        self.contacts[name.lower()] = phone
+
+    def find(self, name):
+        return self.contacts.get(name.lower(), "not found")
+
+    def delete(self, name):
+        return self.contacts.pop(name.lower(), None) is not None
+
+book = ContactBook()
+book.add("Ilhan", "9876500000")
+print(book.find("ilhan"))     # 9876500000
+print(book.delete("Ilhan"))   # True
+print(book.find("Ilhan"))     # not found
+""", "Normalise keys (here: lower-case) so lookups are case-insensitive. `dict.pop(key, default)` deletes safely without raising `KeyError`.")
+
+code_add("Write Python code for a quiz scoring function.", """\
+QUESTIONS = [
+    ("What is the capital of Kerala?", "Thiruvananthapuram"),
+    ("What is 7 x 8?", "56"),
+    ("Which planet is known as the Red Planet?", "Mars"),
+]
+
+def score_quiz(answers):
+    score = 0
+    for (_, correct), given in zip(QUESTIONS, answers):
+        if given.strip().lower() == correct.lower():
+            score += 1
+    return score
+
+print(score_quiz(["Thiruvananthapuram", "56", "venus"]))  # 2
+""", "`zip` pairs questions with answers. Normalising case and whitespace makes grading forgiving. The interactive version only adds `input()` and a print of the result.")
+
+code_add("Write a Python playlist class with next-song playback.", """\
+class Playlist:
+    def __init__(self):
+        self.songs = []
+        self.index = 0
+
+    def add(self, title):
+        self.songs.append(title)
+
+    def play_next(self):
+        if not self.songs:
+            return None
+        song = self.songs[self.index % len(self.songs)]
+        self.index += 1
+        return song
+
+pl = Playlist()
+for title in ("Song A", "Song B"):
+    pl.add(title)
+print([pl.play_next() for _ in range(3)])  # ['Song A', 'Song B', 'Song A']
+""", "Modulo (`% len(...)`) wraps back to the start, giving repeat playback. Guard the empty playlist before dividing/indexing by its length.")
+
+code_add("Write Python code to split shared expenses fairly.", """\
+def split_expenses(total, people):
+    if not people:
+        return {}
+    base = total // len(people)
+    extra = total - base * len(people)  # leftover rupees
+    return {name: base + (1 if i < extra else 0)
+            for i, name in enumerate(people)}
+
+print(split_expenses(1000, ["Asha", "Bilal", "Chen"]))
+# {'Asha': 334, 'Bilal': 333, 'Chen': 333}
+""", "Integer division leaves a remainder: give one extra rupee to the first `extra` people so the parts always sum exactly to the total. This avoids floating-point money errors.")
+
+code_add("Write Python code to analyse daily temperatures.", """\
+temps = [("Mon", 31), ("Tue", 29), ("Wed", 34), ("Thu", 30)]
+
+average = sum(t for _, t in temps) / len(temps)
+hottest = max(temps, key=lambda item: item[1])
+coldest = min(temps, key=lambda item: item[1])
+
+print(f"average: {average}")     # average: 31.0
+print(f"hottest: {hottest}")     # ('Wed', 34)
+print(f"coldest: {coldest}")     # ('Tue', 29)
+""", "`key=` tells `max`/`min` what to compare (here the temperature, not the day name). A tiny lambda is perfect for one-off keys.")
+
+code_add("Write Python code to scale a recipe for more servings.", """\
+def scale_recipe(ingredients, servings, base_servings=4):
+    if base_servings <= 0 or servings <= 0:
+        raise ValueError("servings must be positive")
+    factor = servings / base_servings
+    return {name: round(amount * factor, 2)
+            for name, amount in ingredients.items()}
+
+recipe = {"flour_g": 500, "sugar_g": 200, "milk_ml": 300}
+print(scale_recipe(recipe, 6))  # {'flour_g': 750.0, 'sugar_g': 300.0, 'milk_ml': 450.0}
+""", "Everything scales by one factor: `target / base`. Validate servings before dividing, since `base_servings == 0` is a classic crash.")
+
+code_add("Write a Python function to time how long code takes.", """\
+import time
+
+def timed(fn, *args):
+    start = time.perf_counter()
+    result = fn(*args)
+    elapsed = time.perf_counter() - start
+    return result, round(elapsed, 4)
+
+def total(nums):
+    return sum(nums)
+
+result, seconds = timed(total, list(range(100000)))
+print(result, "took", seconds, "seconds")
+""", "`time.perf_counter()` is the right clock for measuring durations (monotonic, high resolution). Wrapping the call this way measures any function without editing it.")
+
+# ------------------------------------------------------ files, data, debugging
+code_add("Write Python code to save and load a text file with pathlib.", """\
+from pathlib import Path
+
+path = Path("notes.txt")
+path.write_text("first line\\nsecond line\\n", encoding="utf-8")
+
+text = path.read_text(encoding="utf-8")
+print(text)
+print("lines:", len(text.splitlines()))  # lines: 2
+""", "Prefer `pathlib.Path` over `open()` for simple whole-file work: one call writes, one reads. Always pass `encoding=\"utf-8\"` so files behave the same on every system.")
+
+code_add("Write Python code to save and load data as JSON.", """\
+import json
+from pathlib import Path
+
+tasks = ["Learn Python", "Build an app"]
+Path("tasks.json").write_text(json.dumps(tasks, indent=2), encoding="utf-8")
+
+loaded = json.loads(Path("tasks.json").read_text(encoding="utf-8"))
+loaded.append("Ship it")
+print(loaded)  # ['Learn Python', 'Build an app', 'Ship it']
+""", "`json.dumps` turns data into text; `json.loads` turns it back. JSON supports dicts, lists, strings, numbers, booleans and `None` - not arbitrary objects, so lists/dicts are the safe shape.")
+
+code_add("Write Python code to total expenses by category from CSV text.", """\
+import csv, io
+
+data = "category,amount\\nfood,250\\ntravel,400\\nfood,150\\n"
+totals = {}
+for row in csv.DictReader(io.StringIO(data)):
+    totals[row["category"]] = totals.get(row["category"], 0) + int(row["amount"])
+
+print(totals)  # {'food': 400, 'travel': 400}
+""", "`csv.DictReader` gives one dict per row keyed by the header. Using `io.StringIO` makes the same code testable without a real file. Convert numbers with `int()`/`float()` - CSV values are strings.")
+
+code_add("Write Python code to count log levels in a log text.", """\
+from collections import Counter
+
+log = "\\n".join([
+    "INFO started",
+    "ERROR failed to load",
+    "INFO retrying",
+    "ERROR timeout",
+    "WARN low memory",
+])
+levels = Counter(line.split()[0] for line in log.splitlines() if line)
+print(levels.most_common())  # [('INFO', 2), ('ERROR', 2), ('WARN', 1)]
+""", "Split each line and count the first word. Real log parsers also validate the format and guard against empty/malformed lines before indexing `[0]`.")
+
+code_add("Fix this Python bug: a default list argument keeps old items.", """\
+# Buggy: def add_tag(tag, tags=[]): tags.append(tag); return tags
+# Every call shares the SAME list object created once at definition time.
+
+def add_tag(tag, tags=None):
+    if tags is None:   # fresh list per call
+        tags = []
+    tags.append(tag)
+    return tags
+
+print(add_tag("a"))  # ['a']
+print(add_tag("b"))  # ['b']  (buggy version gave ['a', 'b'])
+""", "Cause: default arguments are evaluated once, so `tags=[]` is one shared list. Fix: default to `None` and create the list inside. This is one of the most tested Python pitfalls.")
+
+code_add("Fix this Python bug: lambdas in a loop all return the last value.", """\
+# Buggy: [lambda: i for i in range(3)] -> all return 2 (late binding)
+
+funcs = [(lambda x=i: x) for i in range(3)]
+print([f() for f in funcs])  # [0, 1, 2]
+""", "Cause: closures capture variables by reference, and `i` is 3-ish (2) by the time they run. Fix: bind the current value as a default argument `x=i`, which is evaluated immediately each iteration.")
+
+code_add("Fix this Python bug: removing items while iterating skips elements.", """\
+# Buggy: for x in nums: nums.remove(x)  -> skips items, removed list shifts
+
+nums = [1, 2, 2, 3, 2]
+evens_removed = [x for x in nums if x != 2]  # build a new list instead
+print(evens_removed)  # [1, 3]
+""", "Cause: removing shifts indexes, so the loop jumps over the next item. Fix: iterate over a copy (`nums[:]`) or, cleaner, build a new list with a comprehension as above.")
+
+code_add("Why does 0.1 + 0.2 not equal 0.3 in Python, and how do I handle money?", """\
+print(0.1 + 0.2)          # 0.30000000000000004
+print(0.1 + 0.2 == 0.3)   # False
+
+# Handle money as integer cents:
+price_cents = 1999
+total_cents = price_cents * 3
+print(total_cents)        # 5997  -> Rs 59.97
+""", "Cause: decimals like 0.1 have no exact binary representation. For money, store integer minor units (cents/paise) and format at the end, or use `decimal.Decimal` for exact decimal arithmetic. Never compare floats with `==`. ")
+
+code_add("What is the difference between == and is in Python?", """\
+a = [1, 2]
+b = [1, 2]
+print(a == b)  # True  (equal values)
+print(a is b)  # False (different objects)
+
+x = 1000
+y = int("1000")
+print(x == y)  # True
+print(x is y)  # False (usually) - never rely on identity for values
+""", "`==` compares values; `is` compares identity ('same object?'). Use `is None` / `is not None` for identity checks against singletons, and `==` for everything else. Small ints/strings may be interned, which makes `is` look like it works - until it doesn't.")
+
+code_add("Fix this Python bug: naming a variable `list` breaks later code.", """\
+# Buggy: list = [1, 2, 3]; then list((1, 2)) raises TypeError: 'list' object is not callable
+
+items = [1, 2, 3]
+print(list(items))        # [1, 2, 3]
+print(sum(items))         # 6
+""", "Cause: `list` was rebound from the built-in type to your data. Avoid naming variables after builtins (`list`, `str`, `id`, `type`, `sum` used as a variable). Use plural names like `items`, `names`, `total`.")
+
+code_add("Fix this Python off-by-one bug with range.", """\
+# Buggy: for i in range(1, 5) prints 1..4, missing 5
+
+for i in range(1, 6):   # stop value is exclusive, so use 6
+    print(i, end=" ")
+print()  # 1 2 3 4 5
+""", "`range(start, stop)` includes `start` but excludes `stop`. Most off-by-one bugs are a wrong `stop`, or using `len(items)` where the last valid index is `len(items) - 1`. Test the boundaries every time.")
+
+code_add("Write a Python function that safely parses an integer from text.", """\
+def parse_int(text, default=None):
+    try:
+        return int(text.strip())
+    except (ValueError, AttributeError):
+        return default
+
+print(parse_int("42"))     # 42
+print(parse_int(" 7 "))    # 7
+print(parse_int("abc"))    # None
+print(parse_int("3.5", 0))  # 0
+""", "`int()` raises `ValueError` for non-numbers and `AttributeError` if `text` is not a string. Catching and returning a documented default is safer than crashing on user input. Note `\"3.5\"` is *not* a valid int.")
+
+code_add("Write a Python timer decorator.", """\
+import time
+from functools import wraps
+
+def timed(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        result = fn(*args, **kwargs)
+        print(f"{fn.__name__} took {time.perf_counter() - start:.4f}s")
+        return result
+    return wrapper
+
+@timed
+def add_up(n):
+    return sum(range(n))
+
+print(add_up(100000))  # 4999950000, plus a timing line
+""", "A decorator wraps a function to add behaviour (timing, logging, retry) without editing it. Always use `@functools.wraps` so the wrapper keeps the original name and docstring.")
+
+code_add("Write a Python retry decorator that retries a failing function.", """\
+from functools import wraps
+
+def retry(times=3):
+    def store(fn):
+        @wraps(fn)
+        def wrapper(*args, **kwargs):
+            last_error = None
+            for _ in range(times):
+                try:
+                    return fn(*args, **kwargs)
+                except Exception as e:
+                    last_error = e
+            raise last_error
+        return wrapper
+    return store
+
+attempts = []
+@retry(times=3)
+def flaky():
+    attempts.append(1)
+    if len(attempts) < 3:
+        raise ValueError("not yet")
+    return "ok"
+
+print(flaky(), "attempts:", len(attempts))  # ok attempts: 3
+""", "Retry only *transient* failures (network glitches), with a small delay in real code - never retry permanent errors like wrong passwords. Re-raise the last error so failures are not hidden.")
+
+code_add("Write a Python generator that yields even numbers.", """\
+def evens_upto(n):
+    for x in range(n + 1):
+        if x % 2 == 0:
+            yield x
+
+evens = evens_upto(6)
+print(next(evens))  # 0
+print(list(evens))  # [2, 4, 6]
+""", "A function with `yield` is a generator: calling it creates an iterator that produces values on demand instead of building a whole list. Generators save memory on large or infinite sequences.")
+
+code_add("Write Python code to group students by grade using itertools.groupby.", """\
+from itertools import groupby
+
+students = [
+    ("Asha", "A"), ("Bilal", "B"), ("Chen", "A"), ("Diya", "C"),
+]
+ordered = sorted(students, key=lambda s: s[1])  # groupby needs sorted input
+groups = {grade: [name for name, _ in group]
+          for grade, group in groupby(ordered, key=lambda s: s[1])}
+
+print(groups)  # {'A': ['Asha', 'Chen'], 'B': ['Bilal'], 'C': ['Diya']}
+""", "`itertools.groupby` only groups *consecutive* equal keys, so sort first - forgetting this is the classic `groupby` bug. For simple cases a plain dict loop is clearer.")
+
+code_add("Write Python code with an Enum for traffic lights.", """\
+from enum import Enum
+
+class Light(Enum):
+    RED = "stop"
+    YELLOW = "wait"
+    GREEN = "go"
+
+    def next(self):
+        order = [Light.RED, Light.YELLOW, Light.GREEN]
+        return order[(order.index(self) + 1) % len(order)]
+
+light = Light.RED
+for _ in range(3):
+    print(light.name, "->", light.value)
+    light = light.next()
+""", "`Enum` replaces magic strings/numbers with named, comparable values and catches typos. Store the behaviour (`next`) on the enum when the cycle is fixed.")
+
+code_add("Write a Python dataclass that validates its fields.", """\
+from dataclasses import dataclass
+
+@dataclass
+class Product:
+    name: str
+    price: float
+
+    def __post_init__(self):
+        if self.price < 0:
+            raise ValueError("price cannot be negative")
+        if not self.name.strip():
+            raise ValueError("name cannot be empty")
+
+try:
+    Product("Pen", -5)
+except ValueError as e:
+    print("rejected:", e)  # rejected: price cannot be negative
+
+print(Product("Pen", 20))  # Product(name='Pen', price=20)
+""", "`__post_init__` runs right after the generated `__init__`, so invariants ('price >= 0') are enforced from birth. Invalid objects can never exist - that is the point of validation in constructors.")
+
+code_add("How do I test a discount function with assert in Python?", """\
+def apply_discount(price, percent):
+    if price < 0 or not 0 <= percent <= 100:
+        raise ValueError("invalid input")
+    return round(price * (1 - percent / 100), 2)
+
+assert apply_discount(100, 0) == 100.0      # no discount
+assert apply_discount(100, 100) == 0.0      # free
+assert apply_discount(200, 25) == 150.0     # normal case
+try:
+    apply_discount(-5, 10)
+    raise AssertionError("should have raised")
+except ValueError:
+    pass  # invalid input correctly rejected
+
+print("all tests passed")
+""", "Test the normal case *and* the edges: 0%, 100%, and invalid input. `assert` statements are the quickest tests; pytest/unittest organise the same checks into suites with better reports.")
+
+code_add("How do I write a unittest test case in Python?", """\
+import unittest
+
+def total_price(items):
+    return sum(items)
+
+class TestTotalPrice(unittest.TestCase):
+    def test_empty_cart(self):
+        self.assertEqual(total_price([]), 0)
+
+    def test_normal_cart(self):
+        self.assertEqual(total_price([100, 200, 300]), 600)
+
+if __name__ == "__main__":
+    unittest.main()
+""", "Run it with `python test_cart.py`: it prints `OK` when both tests pass. Test method names must start with `test_`. Use `assertAlmostEqual` for floats, never `assertEqual` on computed decimals.")
+
+# ------------------------------------------------- expert coding workflow
+add("How do you approach a coding problem step by step?", r'''Use the same method every time:
+
+1. **Restate** the problem in one sentence, with inputs and outputs.
+2. **Examples**: write 2-3 concrete cases by hand, including the expected output.
+3. **Edge cases**: empty input, one element, duplicates, negatives, huge input.
+4. **Brute force first**: a correct simple solution beats a clever broken one.
+5. **Optimise only if needed**: then state the time/space complexity honestly.
+6. **Test**: run your examples plus edge cases before declaring it done.
+
+Example - "add up all even numbers in a list": inputs are a list, output is a number. Edge cases: `[]` -> 0, `[1, 3]` -> 0, `[-2, 4]` -> 2.
+
+```python
+def sum_evens(nums):
+    return sum(x for x in nums if x % 2 == 0)
+
+print(sum_evens([]))        # 0
+print(sum_evens([1, 3]))    # 0
+print(sum_evens([-2, 4]))   # 2
+```
+
+Complexity: O(n) time, O(1) extra space. This plan-first habit is what separates reliable code from code that only works on the demo.''')
+
+add("What edge cases should I test in any program?", r'''Before calling code done, test:
+
+- **Empty**: `[]`, `""`, `0`, `None` where allowed
+- **Single**: one element, one character, one item
+- **Boundaries**: 0, -1, 1, max allowed, just past max
+- **Duplicates**: repeated values, already-sorted/reverse-sorted data
+- **Invalid input**: wrong type, negative where positive is required, missing keys
+- **Division**: divisor = 0
+- **Large input**: does it finish quickly enough (complexity)?
+
+```python
+def average(nums):
+    if not nums:
+        return 0.0  # documented choice, not a crash
+    return sum(nums) / len(nums)
+
+print(average([]))       # 0.0
+print(average([5]))      # 5.0
+print(average([1, 2]))   # 1.5
+```
+
+Most real-world bugs live in these cases, not in the happy path. Writing the test cases *first* is the cheapest debugging tool there is.''')
+
+add("Explain the time complexity of common operations.", r'''Big-O describes how work grows with input size `n`:
+
+- List lookup by index `items[0]`: O(1). List lookup by value `x in items`: O(n) - it scans.
+- Set/dict lookup `x in s`: O(1) average - that is why sets exist.
+- Sorting: O(n log n).
+- Nested loop over all pairs: O(n^2) - fine for n=100 (10k ops), painful at n=100,000 (10^10).
+
+```python
+# O(n^2): 5000 items -> 25 million comparisons. Avoid.
+def has_duplicate_slow(items):
+    for i in range(len(items)):
+        for j in range(i + 1, len(items)):
+            if items[i] == items[j]:
+                return True
+    return False
+
+# O(n): one pass with a set.
+def has_duplicate_fast(items):
+    return len(items) != len(set(items))
+
+print(has_duplicate_fast([1, 2, 3, 2]))  # True
+```
+
+Rule: pick the data structure whose operations match your access pattern, and complexity usually fixes itself.''')
+
+add("How do I debug a program systematically?", r'''Do not guess randomly. Follow this loop:
+
+1. **Reproduce** it with the smallest failing input. If you cannot reproduce it, you do not understand it yet.
+2. **Read the traceback**: the last line names the error; the stack shows exactly which line raised it.
+3. **Form one hypothesis**: "this value is `None` here" - then check it with a print of `type(value)` and `value`.
+4. **Fix one thing**, re-run the reproduction.
+5. **Regression-test**: re-run your earlier passing examples so the fix did not break something else.
+
+```python
+def get_name(user):
+    return user["name"].strip()
+
+users = [{"name": " Asha "}, {"age": 30}]  # second dict has no "name"
+for u in users:
+    try:
+        print(get_name(u))
+    except KeyError:
+        print("missing name in:", u)  # handled instead of crashing
+```
+
+Printing types/values at the failure point usually reveals the bug in under a minute. Random changes waste hours.''')
+
+add("What makes code clean and professional?", r'''Clean code is code the next reader (often you) can reason about:
+
+- **Names say intent**: `total_price` not `tp`; `users_over_18` not `u18`.
+- **One job per function**, short enough to read at a glance.
+- **Guard clauses**: handle invalid/empty cases first, then the main path - no deep `else` pyramids.
+- **No magic numbers**: name them (`MAX_ITEMS = 100`).
+- **Validate at boundaries**, trust inside: check types/ranges where data enters.
+- **Comments explain *why***, never restate *what* the code obviously does.
+
+```python
+# Messy
+def f(a,b):
+    if a!=0:
+        if b>10:
+            return a*b*2
+    return 0
+
+# Clean
+def double_if_large(a, b, limit=10):
+    """Return 2*a*b when a is non-zero and b exceeds limit, else 0."""
+    if a == 0 or b <= limit:
+        return 0
+    return a * b * 2
+```
+
+Small functions + honest names + edge-case handling will make beginner code look professional immediately.''')
+
+code_add("Explain this Python code: a loop that builds a total.", """\
+total = 0
+for x in [3, 7, 2, 8]:
+    if x % 2 == 0:
+        total += x
+print(total)  # 10
+""", "Line by line: `total` starts at 0. The loop visits 3, 7, 2, 8. `x % 2 == 0` is true only for even numbers (2 and 8), so `total` becomes 2, then 10. The `print` shows 10. The one-line version is `sum(x for x in [3, 7, 2, 8] if x % 2 == 0)` - same result, clearer intent for many readers.")
+
+code_add("Refactor this messy Python code to be cleaner.", """\
+# Before: def calc(l): ... with cryptic names, flag variable, deep nesting.
+
+def sum_of_evens(numbers):
+    \"\"\"Return the sum of the even numbers in numbers.\"\"\"
+    total = 0
+    for n in numbers:
+        if n % 2 == 0:
+            total += n
+    return total
+
+print(sum_of_evens([1, 2, 3, 4]))  # 6
+""", "Changes made: meaningful names (`numbers`, `total`), a docstring stating the contract, and no flag variable. Behaviour is identical - refactoring must never change results, only readability. Always re-run your examples after refactoring.")
+
+# ---------------------------------------------- powerful coding: hard algorithms
+code_add("Write Python quicksort and mergesort from scratch.", """\
+def quicksort(nums):
+    if len(nums) <= 1:
+        return list(nums)
+    pivot = nums[len(nums) // 2]
+    left = [x for x in nums if x < pivot]
+    mid = [x for x in nums if x == pivot]
+    right = [x for x in nums if x > pivot]
+    return quicksort(left) + mid + quicksort(right)
+
+def mergesort(nums):
+    if len(nums) <= 1:
+        return list(nums)
+    half = len(nums) // 2
+    left, right = mergesort(nums[:half]), mergesort(nums[half:])
+    merged = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            merged.append(left[i]); i += 1
+        else:
+            merged.append(right[j]); j += 1
+    return merged + left[i:] + right[j:]
+
+data = [5, 2, 9, 1, 7, 2]
+print(quicksort(data))   # [1, 2, 2, 5, 7, 9]
+print(mergesort(data))   # [1, 2, 2, 5, 7, 9]
+""", "In practice use built-in `sorted()` (Timsort, O(n log n) worst case). Quicksort averages O(n log n) but degrades to O(n^2) with bad pivots; mergesort guarantees O(n log n) using O(n) extra space. Interviewers want the partition/merge idea, not hand-rolled production sorts.")
+
+code_add("Write a Python LRU cache implementation.", """\
+from collections import OrderedDict
+
+class LRUCache:
+    def __init__(self, capacity):
+        if capacity <= 0:
+            raise ValueError("capacity must be positive")
+        self.capacity = capacity
+        self.cache = OrderedDict()
+
+    def get(self, key):
+        if key not in self.cache:
+            return -1
+        self.cache.move_to_end(key)  # mark most recently used
+        return self.cache[key]
+
+    def put(self, key, value):
+        if key in self.cache:
+            self.cache.move_to_end(key)
+        self.cache[key] = value
+        if len(self.cache) > self.capacity:
+            self.cache.popitem(last=False)  # evict least recently used
+
+c = LRUCache(2)
+c.put("a", 1); c.put("b", 2)
+print(c.get("a"))  # 1  (a is now most recent)
+c.put("c", 3)      # evicts b
+print(c.get("b"))  # -1
+print(c.get("c"))  # 3
+""", "`OrderedDict.move_to_end` + `popitem(last=False)` gives O(1) get/put. This exact design (dict + recency order) is what real LRU caches use; `functools.lru_cache` is the stdlib shortcut for functions.")
+
+code_add("Write a Python trie for prefix search.", """\
+class Trie:
+    def __init__(self):
+        self.children = {}
+        self.end = False
+
+    def insert(self, word):
+        node = self
+        for ch in word:
+            node = node.children.setdefault(ch, Trie())
+        node.end = True
+
+    def search(self, word):
+        node = self._find(word)
+        return node is not None and node.end
+
+    def has_prefix(self, prefix):
+        return self._find(prefix) is not None
+
+    def _find(self, text):
+        node = self
+        for ch in text:
+            if ch not in node.children:
+                return None
+            node = node.children[ch]
+        return node
+
+t = Trie()
+for w in ("cat", "car", "dog"):
+    t.insert(w)
+print(t.search("car"))      # True
+print(t.search("ca"))       # False (not a full word)
+print(t.has_prefix("ca"))   # True
+""", "A trie shares prefixes: 'cat' and 'car' share the 'ca' path. Lookup is O(len(word)) regardless of dictionary size - why search engines and autocomplete use tries.")
+
+code_add("Solve climbing stairs with dynamic programming in Python.", """\
+def climb_stairs(n):
+    # ways(n) = ways(n-1) + ways(n-2); keep only the last two values
+    if n <= 0:
+        return 0
+    a, b = 1, 1  # ways(0), ways(1)
+    for _ in range(2, n + 1):
+        a, b = b, a + b
+    return b
+
+for n in (1, 2, 3, 5, 10):
+    print(n, climb_stairs(n))
+# 1 1 / 2 2 / 3 3 / 5 8 / 10 89
+""", "DP recipe: define the state, write the recurrence, handle base cases, then iterate instead of recursing. The naive recursion repeats subproblems exponentially; this loop is O(n) time, O(1) space.")
+
+code_add("Write Python code to find the fewest coins for an amount (DP).", """\
+def min_coins(amount, coins):
+    INF = amount + 1
+    best = [0] + [INF] * amount  # best[x] = fewest coins for x
+    for x in range(1, amount + 1):
+        for c in coins:
+            if c <= x:
+                best[x] = min(best[x], best[x - c] + 1)
+    return -1 if best[amount] == INF else best[amount]
+
+print(min_coins(11, [1, 2, 5]))  # 3  (5+5+1)
+print(min_coins(3, [2]))         # -1 (impossible)
+""", "Build answers for every amount from 0 upward: each amount is 1 coin plus the best smaller amount. Greedy (largest first) fails on some coin systems, e.g. amount 6 with [1, 3, 4] - DP is guaranteed optimal.")
+
+code_add("Write Python code to generate all subsets with backtracking.", """\
+def subsets(nums):
+    out = []
+    def bt(start, current):
+        out.append(list(current))
+        for i in range(start, len(nums)):
+            current.append(nums[i])
+            bt(i + 1, current)
+            current.pop()  # backtrack
+    bt(0, [])
+    return out
+
+print(subsets([1, 2, 3]))
+# [[], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]]
+""", "Backtracking = choose, recurse, undo. Appending before the loop records the current subset at every depth, giving all 2^n subsets. Time is O(n * 2^n) because of copying lists.")
+
+code_add("Write a Python union-find (disjoint set) with path compression.", """\
+class UnionFind:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.rank = [0] * n
+
+    def find(self, x):
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]  # path halving
+            x = self.parent[x]
+        return x
+
+    def union(self, a, b):
+        ra, rb = self.find(a), self.find(b)
+        if ra == rb:
+            return False
+        if self.rank[ra] < self.rank[rb]:
+            ra, rb = rb, ra
+        self.parent[rb] = ra
+        if self.rank[ra] == self.rank[rb]:
+            self.rank[ra] += 1
+        return True
+
+uf = UnionFind(5)
+print(uf.union(0, 1), uf.union(1, 2))   # True True
+print(uf.find(2) == uf.find(0))         # True
+print(uf.union(0, 2))                   # False (already connected)
+""", "Union-Find tracks connected components (networks, grids, Kruskal's MST algorithm). Union by rank keeps trees shallow; path compression makes finds almost O(1) amortised.")
+
+code_add("Write Python code to evaluate an expression in postfix (RPN) notation.", """\
+def eval_rpn(tokens):
+    stack = []
+    ops = {
+        "+": lambda a, b: a + b,
+        "-": lambda a, b: a - b,
+        "*": lambda a, b: a * b,
+        "/": lambda a, b: int(a / b),  # truncate toward zero
+    }
+    for tok in tokens:
+        if tok in ops:
+            b, a = stack.pop(), stack.pop()  # right operand first!
+            stack.append(ops[tok](a, b))
+        else:
+            stack.append(int(tok))
+    return stack[0]
+
+print(eval_rpn(["2", "1", "+", "3", "*"]))  # 9
+print(eval_rpn(["4", "13", "5", "/", "+"]))  # 6
+""", "Postfix needs no parentheses: numbers push, operators pop two values. Pop order matters: the first pop is the *right* operand. Using a dict of functions replaces long if/elif chains (dispatch pattern).")
+
+code_add("Write Python code to rotate a 2D matrix 90 degrees clockwise.", """\
+def rotate(matrix):
+    # transpose, then reverse each row
+    return [list(reversed(row)) for row in zip(*matrix)]
+
+m = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+for row in rotate(m):
+    print(row)
+# [7, 4, 1] / [8, 5, 2] / [9, 6, 3]
+""", "`zip(*matrix)` transposes rows/columns in one line. For square matrices you can also do it in place (transpose + reverse). Non-square input works too with this version.")
+
+code_add("Write Python code for run-length encoding and decoding a string.", """\
+def encode(text):
+    if not text:
+        return ""
+    parts, count, prev = [], 1, text[0]
+    for ch in text[1:] + " ":
+        if ch == prev:
+            count += 1
+        else:
+            parts.append(f"{prev}{count}")
+            prev, count = ch, 1
+    return "".join(parts)
+
+def decode(text):
+    out, i = [], 0
+    while i < len(text):
+        ch, num = text[i], ""
+        i += 1
+        while i < len(text) and text[i].isdigit():
+            num += text[i]; i += 1
+        out.append(ch * int(num))
+    return "".join(out)
+
+encoded = encode("aaabbc")
+print(encoded)          # a3b2c1
+print(decode(encoded))  # aaabbc
+""", "RLE compresses runs of repeats - great for simple data, useless when nothing repeats. The sentinel space at the end flushes the last run without a special case after the loop.")
+
+code_add("Write Python code to sort students by grade then name.", """\
+students = [
+    ("Chen", "B", 80), ("Asha", "A", 95),
+    ("Bilal", "A", 88), ("Diya", "B", 91),
+]
+
+# grade A before B, then higher marks first, then name
+by_grade_marks = sorted(students, key=lambda s: (s[1], -s[2], s[0]))
+print(by_grade_marks)
+# [('Asha', 'A', 95), ('Bilal', 'A', 88), ('Diya', 'B', 91), ('Chen', 'B', 80)]
+""", "A tuple key sorts lexicographically: first by grade, ties broken by `-marks` (negation reverses numeric order), then name. This one pattern replaces multi-pass sorting hacks.")
+
+code_add("Write Python code to extract emails and phone numbers with regex.", """\
+import re
+
+text = "Contact asha@example.com or call 98765-43210. Support: help@ilyan.app"
+emails = re.findall(r"[\\w.+-]+@[\\w-]+\\.[\\w.]+", text)
+phones = re.findall(r"\\b\\d{5}-\\d{5}\\b", text)
+
+print(emails)  # ['asha@example.com', 'help@ilyan.app']
+print(phones)  # ['98765-43210']
+""", "Patterns: `[\\w.+-]+` = word chars, dots, plus, hyphen (local part); `\\d{5}` is five digits. Regex is for extraction/validation at boundaries - keep patterns simple and test them on real strings.")
+
+code_add("Write Python code to run tasks in threads and collect results.", """\
+from concurrent.futures import ThreadPoolExecutor
+
+def square(x):
+    return x * x
+
+with ThreadPoolExecutor(max_workers=4) as ex:
+    results = list(ex.map(square, range(1, 6)))
+
+print(results)  # [1, 4, 9, 16, 25]
+""", "`ThreadPoolExecutor.map` preserves input order. Threads suit I/O-bound work (network, files); CPU-bound pure Python is slowed by the GIL, so use processes (`ProcessPoolExecutor`) for heavy calculations.")
+
+code_add("Write Python async code that runs two waits concurrently.", """\
+import asyncio
+
+async def greet(name, delay):
+    await asyncio.sleep(delay)
+    return f"Hello {name}"
+
+async def main():
+    results = await asyncio.gather(
+        greet("slow", 0.05),
+        greet("fast", 0.01),
+    )
+    print(results)  # ['Hello slow', 'Hello fast']
+
+asyncio.run(main())
+""", "`await` pauses this coroutine without blocking the thread, letting others run. `gather` runs both together (~0.05s total, not 0.06s sequential) and returns results in argument order. Async shines for I/O-bound code.")
+
+code_add("Write a custom Python iterator class (countdown).", """\
+class Countdown:
+    def __init__(self, start):
+        self.current = start
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        if self.current < 0:
+            raise StopIteration
+        value = self.current
+        self.current -= 1
+        return value
+
+print(list(Countdown(3)))  # [3, 2, 1, 0]
+""", "The iterator protocol: `__iter__` returns the iterator, `__next__` yields values and raises `StopIteration` when done. A generator with `yield` (previous lesson) is the easier way to write the same thing.")
+
+code_add("Write a Python Temperature class using a property with validation.", """\
+class Temperature:
+    def __init__(self, celsius):
+        self.celsius = celsius  # goes through the setter
+
+    @property
+    def celsius(self):
+        return self._celsius
+
+    @celsius.setter
+    def celsius(self, value):
+        if value < -273.15:
+            raise ValueError("below absolute zero")
+        self._celsius = value
+
+    @property
+    def fahrenheit(self):
+        return self.celsius * 9 / 5 + 32
+
+t = Temperature(100)
+print(t.fahrenheit)  # 212.0
+t.celsius = 0
+print(t.fahrenheit)  # 32.0
+try:
+    t.celsius = -300
+except ValueError as e:
+    print("rejected:", e)  # rejected: below absolute zero
+""", "`@property` lets validation run on every assignment while keeping normal attribute syntax. This is the standard Python way to guard invariants without Java-style getters/setters everywhere.")
+
+code_add("Write Python code for a generator pipeline (filter, square, take).", """\
+from itertools import islice
+
+def pipeline(numbers):
+    evens = (x for x in numbers if x % 2 == 0)
+    squares = (x * x for x in evens)
+    return squares
+
+result = list(islice(pipeline(range(20)), 3))
+print(result)  # [0, 4, 16]
+""", "Each generator stage pulls from the previous one only when asked, so `islice(..., 3)` stops after 3 squares - no wasted work on the other 17 numbers. Pipelines like this are Python's Unix pipes.")
+
+code_add("Write a Python memoization example with functools.lru_cache.", """\
+from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def fibonacci(n):
+    if n < 2:
+        return n
+    return fibonacci(n - 1) + fibonacci(n - 2)
+
+print(fibonacci(50))  # 12586269025 (instant, not exponential)
+print(fibonacci.cache_info().hits, "cache hits")
+""", "Without caching, naive recursion repeats fib(48) astronomically many times. `lru_cache` memoises arguments automatically: O(n) time. Use the loop/DP version when mutation or stack depth matters.")
+
+code_add("How do you solve a dynamic programming problem from scratch?", """\
+# Step 1: define F(n) = fewest days to read n pages, reading 1 or 2/day.
+# Step 2: F(0)=0, F(1)=1.  Step 3: F(n) = 1 + min(F(n-1), F(n-2)).
+# Step 4: fill a table bottom-up, so every sub-answer exists when needed.
+
+def min_days(n):
+    if n == 0:
+        return 0
+    table = [0] * (n + 1)
+    table[1] = 1
+    for pages in range(2, n + 1):
+        table[pages] = 1 + min(table[pages - 1], table[pages - 2])
+    return table[n]
+
+print(min_days(10))  # 5
+""", "Always start with the definition 'F(x) means ...', the base cases, then the recurrence in words before code. If you cannot state those three, do not start typing - that discipline is the whole DP skill.")
+
+add("How do you review code like a professional?", r'''Review in this order:
+
+1. **Correctness**: edge cases (empty, zero, huge), error handling, off-by-ones.
+2. **Clarity**: names, one job per function, no dead code or commented-out blocks.
+3. **Safety**: unvalidated input, secrets in code, SQL string-building, unsafe `eval`.
+4. **Performance**: accidental O(n^2), repeated work inside loops, wrong data structure.
+5. **Style**: formatting/linting - let tools (`ruff`, `black`) own this, not comments.
+
+```python
+# Weak code to review:
+def total_a(p):
+    t = 0
+    for x in p:
+        t = t + x["price"]
+    return t
+```
+
+Review notes: rename to `total_amount(products)`; it crashes with `KeyError` if a product lacks `"price"` - validate or use `.get()` with a documented default; `t = t + ...` is fine but `t += ...` reads better. Good reviews explain the *why* and suggest the fix, never just complain.''')
+
+add("Review this code and find the bugs: def avg(nums): return sum(nums)/len(nums)", r'''Bugs and risks:
+
+1. **Crash on empty list**: `avg([])` raises `ZeroDivisionError`. Decide and document the contract: return `0.0`, or raise a clear `ValueError`.
+2. **No type safety**: `avg(["a"])` raises `TypeError` deep inside `sum` - acceptable, but a friendlier check improves the message.
+3. **None input**: `avg(None)` raises `TypeError` - guard if `None` is possible.
+
+```python
+def average(nums):
+    """Return the mean of nums, or 0.0 for an empty sequence."""
+    values = list(nums)
+    if not values:
+        return 0.0
+    return sum(values) / len(values)
+```
+
+`list(nums)` also accepts generators safely (a generator has no `len`). The one-line original works only on the happy path - that is exactly what review exists to catch.''')
+
+code_add("Write a complete Python CLI argument parser for a mini project.", """\
+import argparse
+
+def build_parser():
+    p = argparse.ArgumentParser(description="Expense tracker")
+    p.add_argument("--budget", type=float, default=1000.0, help="monthly budget")
+    p.add_argument("--category", choices=["food", "travel", "other"], default="food")
+    p.add_argument("--verbose", action="store_true")
+    return p
+
+args = build_parser().parse_args(["--budget", "500", "--category", "travel", "--verbose"])
+print(args.budget, args.category, args.verbose)  # 500.0 travel True
+""", "`argparse` gives typed flags, choices, help text and error messages for free. `type=float` converts and validates; `choices=` rejects bad values. This is the standard front-end for serious CLI tools.")
+
+code_add("Write Python code to build a small report file for student marks.", """\
+from pathlib import Path
+
+students = {"Asha": [90, 80, 85], "Bilal": [95, 88, 91]}
+
+lines = ["Marks Report", "=" * 20]
+for name, marks in sorted(students.items()):
+    avg = sum(marks) / len(marks)
+    lines.append(f"{name}: average {avg:.1f}")
+lines.append("=" * 20)
+lines.append(f"class average: {sum(sum(m) for m in students.values()) / sum(len(m) for m in students.values()):.1f}")
+
+report = "\\n".join(lines)
+Path("report.txt").write_text(report, encoding="utf-8")
+print(report)
+""", "Build text with a list of lines + `join` (fast, clean), sort for deterministic output, and format numbers at the end (`:.1f`). Writing via `pathlib` keeps encoding explicit.")
+
+code_add("Write Python todo persistence: save and load tasks from JSON safely.", """\
+import json
+from pathlib import Path
+
+FILE = Path("todo.json")
+
+def load_tasks():
+    if not FILE.exists():
+        return []
+    try:
+        data = json.loads(FILE.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return []  # corrupted file: start fresh instead of crashing
+    return data if isinstance(data, list) else []
+
+def save_tasks(tasks):
+    FILE.write_text(json.dumps(tasks, indent=2), encoding="utf-8")
+
+tasks = load_tasks()
+tasks.append({"title": "Learn DP", "done": False})
+save_tasks(tasks)
+print(load_tasks())
+""", "Real persistence must survive three cases: file missing, file corrupted, wrong shape. Handling all three (exists check, JSONDecodeError, isinstance) is what separates a demo from a usable app.")
+
+code_add("Write Python code to dispatch actions with a dict instead of if-elif.", """\
+def move_forward(state): return {**state, "pos": state["pos"] + 1}
+def turn_left(state): return {**state, "dir": (state["dir"] - 1) % 4}
+def status(state): return f"pos={state['pos']} dir={state['dir']}"
+
+actions = {"forward": move_forward, "left": turn_left, "status": status}
+
+state = {"pos": 0, "dir": 0}
+for cmd in ("forward", "forward", "left", "status"):
+    state = actions[cmd](state)
+    print(cmd, "->", state)
+# forward -> pos 1 / forward -> pos 2 / left -> dir 3 / status -> pos=2 dir=3
+""", "A dict of functions (`dispatch table`) turns a growing if/elif chain into data you can extend, test and even load from config. New command = new entry, zero edits to the loop.")
+
 with open(OUT, "w", encoding="utf-8") as f:
     seen = set()
     count = 0

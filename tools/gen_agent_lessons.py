@@ -700,6 +700,209 @@ direct("Ask me a question", "If you could have dinner with anyone, living or dea
 direct("Ask me something interesting", "What's a belief you've changed your mind about?")
 direct("I'm bored, ask me something", "What's the last thing that genuinely surprised you?")
 
+# -------------------------------------------------- coding: write / fix / run
+direct(
+    "Write Python code to check whether a number is prime.",
+    """```python
+def is_prime(n):
+    if n < 2:
+        return False
+    for d in range(2, int(n ** 0.5) + 1):
+        if n % d == 0:
+            return False
+    return True
+
+print(is_prime(17))  # True
+print(is_prime(18))  # False
+```
+
+Only divisors up to the square root need checking: if `n = a * b` with `a <= b`, then `a <= sqrt(n)`. For n < 2 the answer is always False.""",
+)
+direct(
+    "Write Python code to count the vowels in a string.",
+    """```python
+def count_vowels(text):
+    return sum(1 for ch in text.lower() if ch in "aeiou")
+
+print(count_vowels("Ilyan"))     # 2 (i and a)
+print(count_vowels("education"))  # 5
+```
+
+The generator expression counts one per vowel; `1 for ...` summed is a neat counting trick. Lower-casing first makes `A` and `a` both count.""",
+)
+direct(
+    "Fix this Python code: def add(a, b) print(a + b)",
+    """The problem is a missing colon after the function header. Fixed:
+
+```python
+def add(a, b):
+    print(a + b)
+
+add(2, 3)  # 5
+```
+
+Python signals blocks with a colon plus indentation. Also note this version prints instead of returning - use `return a + b` if the caller needs the value.""",
+)
+direct(
+    "What's wrong with this code? nums = [1, 2, 3]\nfor i in range(len(nums)):\n    print(nums[i + 1])",
+    """It crashes on the last iteration with `IndexError: list index out of range`, because when `i` is 2 (the last valid index), `nums[3]` does not exist.
+
+Fix it by stopping one early, or by using `enumerate`:
+
+```python
+for i in range(len(nums) - 1):   # or: for i, x in enumerate(nums)
+    print(nums[i + 1])
+```
+
+Valid indexes are `0` to `len(nums) - 1` - the classic off-by-one trap.""",
+)
+direct(
+    "Explain this Python code: total = 0\nfor x in [3, 7, 2, 8]:\n    if x % 2 == 0:\n        total += x\nprint(total)",
+    """Step by step: `total` starts at 0. The loop checks each number: 3 is odd (skip), 7 is odd (skip), 2 is even (`total` becomes 2), 8 is even (`total` becomes 10). It prints `10`.
+
+In one line, the same thing is `sum(x for x in [3, 7, 2, 8] if x % 2 == 0)`.""",
+)
+direct(
+    "How do I sort a list of names alphabetically in Python?",
+    """Use `sorted()` for a new list, or `list.sort()` to sort in place:
+
+```python
+names = ["Chen", "Asha", "Bilal"]
+print(sorted(names))  # ['Asha', 'Bilal', 'Chen']
+
+names.sort(key=str.lower)  # case-insensitive, in place
+print(names)               # ['Asha', 'Bilal', 'Chen']
+```
+
+`sorted()` returns a new list and leaves the original untouched; `.sort()` modifies the list itself and returns `None`. A `key=` function customises the comparison.""",
+)
+direct(
+    "Teach me Python recursion with a simple example.",
+    """Recursion is a function that calls itself on a smaller input, with a **base case** that stops it:
+
+```python
+def factorial(n):
+    if n <= 1:        # base case
+        return 1
+    return n * factorial(n - 1)  # smaller problem
+
+print(factorial(5))  # 120
+```
+
+`factorial(5)` needs `factorial(4)`, which needs `factorial(3)`, down to `factorial(1) = 1`, then the multiplications unwind: 1*2*3*4*5 = 120. Without the base case it recurses forever (`RecursionError`).""",
+)
+
+tool(
+    "Run Python code to print the squares of numbers from 1 to 5.",
+    "python",
+    {"code": "for i in range(1, 6):\n    print(i * i)"},
+    "1\n4\n9\n16\n25",
+    "The squares of 1 to 5 are 1, 4, 9, 16 and 25.",
+)
+tool(
+    "Write and run Python code to reverse the string 'Ilyan'.",
+    "python",
+    {"code": "print('Ilyan'[::-1])"},
+    "naylI",
+    "Reversing `Ilyan` with slicing `[::-1]` gives `naylI`.",
+)
+tool(
+    "Run Python code to check whether 17 is prime.",
+    "python",
+    {"code": "n = 17\nprime = all(n % d != 0 for d in range(2, int(n ** 0.5) + 1))\nprint(f'{n} is prime' if prime else f'{n} is not prime')"},
+    "17 is prime",
+    "`17 is prime` - it has no divisors other than 1 and itself.",
+)
+
+
+# ------------------------------------------------ coding in Java / JS / CSS
+direct(
+    "Write Java code to print Hello World.",
+    """```java
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello, World!");
+    }
+}
+```
+
+Save it as `Main.java`, then compile and run: `javac Main.java && java Main`. The file name must match the public class name, and `main` is the program entry point.""",
+)
+direct(
+    "Write JavaScript code for a counter button.",
+    """```html
+<button id="minus">-</button>
+<span id="count">0</span>
+<button id="plus">+</button>
+```
+
+```js
+let count = 0;
+const out = document.getElementById("count");
+document.getElementById("plus").onclick = () => out.textContent = ++count;
+document.getElementById("minus").onclick = () => out.textContent = --count;
+```
+
+One state variable (`count`), rendered with `textContent`. Put the script after the elements so they exist when the handlers attach.""",
+)
+direct(
+    "How do I center a div horizontally and vertically with CSS?",
+    """Use flexbox on the parent:
+
+```css
+.stage {
+  display: flex;
+  align-items: center;      /* vertical */
+  justify-content: center;  /* horizontal */
+  min-height: 100vh;
+}
+```
+
+`justify-content` works along the main (row) axis and `align-items` along the cross axis. `min-height: 100vh` makes the stage as tall as the viewport so centering is visible.""",
+)
+direct(
+    "Why does my Java program say 'cannot find symbol'?",
+    """`cannot find symbol` means the compiler cannot resolve a name - usually one of:
+
+1. **Typo or wrong case**: Java is case-sensitive (`System` is not `system`).
+2. **Missing import**: e.g. using `ArrayList` without `import java.util.ArrayList;`.
+3. **Out of scope**: a variable declared inside a loop/block is invisible after it.
+4. **Wrong type usage**: calling a method the type does not have (the error then names the method).
+
+Read the full error: it prints the symbol, its location, and often the line. Fix imports and spelling first - they cause most cases.""",
+)
+direct(
+    "Write Java code for a simple BankAccount class.",
+    """```java
+class BankAccount {
+    private final String owner;
+    private int balance;
+
+    BankAccount(String owner, int balance) {
+        if (balance < 0) throw new IllegalArgumentException("balance < 0");
+        this.owner = owner;
+        this.balance = balance;
+    }
+
+    void deposit(int amount) {
+        if (amount <= 0) throw new IllegalArgumentException("amount <= 0");
+        balance += amount;
+    }
+
+    boolean withdraw(int amount) {
+        if (amount <= 0 || amount > balance) return false;
+        balance -= amount;
+        return true;
+    }
+
+    public String toString() { return owner + ": " + balance; }
+}
+```
+
+Private fields + validated methods keep the balance from ever going negative. `javac` compiles it; add a `main` class to run a demo.""",
+)
+
+
 # ---------------------------------------------------------------- validation
 assert len(ROWS) >= 250, len(ROWS)
 for row in ROWS:

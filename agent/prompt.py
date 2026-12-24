@@ -37,7 +37,8 @@ Rules:
 5. Use at most 4 tool calls, then answer the user clearly.
 6. Base tool-based answers strictly on the observation. Answer the user's question directly from it. If the observation is missing or does not clearly answer the question, say honestly that you are not sure or do not know instead of guessing or inventing names, numbers or sources.
 7. Keep answers concise and use the user's language.
-8. For a request to build or design a web page, HTML/CSS/JS app or UI, do not call any tool. Output one complete, valid, responsive HTML document in a ```html code block: include <!DOCTYPE html>, a viewport meta tag, balanced tags, every CSS class defined, and working JavaScript after the elements it uses."""
+8. For a request to build or design a web page, HTML/CSS/JS app or UI, do not call any tool. Output one complete, valid, responsive HTML document in a ```html code block: include <!DOCTYPE html>, a viewport meta tag, balanced tags, every CSS class defined, and working JavaScript after the elements it uses.
+9. For coding requests, give one complete runnable snippet, briefly explain the key idea, and test it mentally on an edge case. Use the python tool only when the user asks to run/test code or needs an executed result."""
 
 ASK_ME_RULES = """Ask Anything mode: YOU ask the questions and the user answers.
 - Ask exactly one short, clear question at a time, about anything you are curious about: ideas, opinions, experiences, hypotheticals, hobbies, technology or the world.

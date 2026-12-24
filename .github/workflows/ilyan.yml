@@ -14,6 +14,7 @@ on:
       - math.jsonl
       - python.jsonl
       - python_advanced.jsonl
+      - coding.jsonl
       - arith.jsonl
       - ilhanmade.jsonl
       - probe.jsonl
@@ -24,6 +25,7 @@ on:
       - tools/gen_agent_lessons.py
       - tools/gen_probe_fixes.py
       - tools/gen_web.py
+      - tools/gen_coding.py
       - tools/regression_tests.py
       - tools/update_probe_history.py
       - train_llm.py
